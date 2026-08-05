@@ -512,11 +512,13 @@ def create_route(route: schemas.RouteCreate, db: Session = Depends(database.get_
     return db_route
 
 @app.get("/routes/", response_model=List[schemas.Route])
-def get_routes(skip: int = 0, limit: int = 100, db: Session = Depends(database.get_db)):
+@limiter.limit("120/minute")
+def get_routes(request: Request, skip: int = 0, limit: int = Query(100, le=100), db: Session = Depends(database.get_db)):
     return db.query(models.Route).offset(skip).limit(limit).all()
 
 @app.get("/routes/{route_id}", response_model=schemas.Route)
-def get_route(route_id: int, db: Session = Depends(database.get_db)):
+@limiter.limit("120/minute")
+def get_route(request: Request, route_id: int, db: Session = Depends(database.get_db)):
     route = db.query(models.Route).filter(models.Route.id == route_id).first()
     if route is None:
         raise HTTPException(status_code=404, detail="Route not found")
@@ -546,7 +548,8 @@ def submit_feedback(feedback: schemas.FeedbackCreate, db: Session = Depends(data
     return db_feedback
 
 @app.get("/feedback/", response_model=List[schemas.FeedbackResponse])
-def get_feedback(skip: int = 0, limit: int = 100, db: Session = Depends(database.get_db)):
+@limiter.limit("120/minute")
+def get_feedback(request: Request, skip: int = 0, limit: int = Query(100, le=100), db: Session = Depends(database.get_db)):
     return db.query(models.Feedback).order_by(models.Feedback.submitted_at.desc()).offset(skip).limit(limit).all()
 
 @app.put("/feedback/{feedback_id}/verify")
@@ -606,7 +609,8 @@ def create_auto_contact(auto: schemas.AutoContactCreate, db: Session = Depends(d
     return db_auto
 
 @app.get("/autos/", response_model=List[schemas.AutoContactResponse])
-def get_auto_contacts(verified: Optional[bool] = Query(True), skip: int = 0, limit: int = 100, db: Session = Depends(database.get_db)):
+@limiter.limit("120/minute")
+def get_auto_contacts(request: Request, verified: Optional[bool] = Query(True), skip: int = 0, limit: int = Query(100, le=100), db: Session = Depends(database.get_db)):
     """Returns verified autos by default. Pass ?verified=false to get unverified (admin use)."""
     query = db.query(models.AutoContact)
     if verified is not None:
@@ -659,7 +663,8 @@ def create_cab_driver(cab: schemas.CabDriverCreate, db: Session = Depends(databa
     return db_cab
 
 @app.get("/cabs/", response_model=List[schemas.CabDriverResponse])
-def get_cab_drivers(skip: int = 0, limit: int = 100, db: Session = Depends(database.get_db)):
+@limiter.limit("120/minute")
+def get_cab_drivers(request: Request, skip: int = 0, limit: int = Query(100, le=100), db: Session = Depends(database.get_db)):
     return db.query(models.CabDriver).offset(skip).limit(limit).all()
 
 @app.delete("/cabs/{cab_id}", status_code=204)
