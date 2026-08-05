@@ -1,0 +1,516 @@
+/* ================================================================
+   AuthModal.css — Professional & Realistic Authentication Portal
+   ================================================================ */
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes modalPop {
+  from { transform: scale(0.97) translateY(8px); opacity: 0; }
+  to   { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+.auth-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 1rem;
+  animation: fadeIn 0.18s ease-out;
+}
+
+.auth-modal-content {
+  position: relative;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25), 0 0 0 1px rgba(0, 0, 0, 0.03);
+  border-radius: 16px;
+  width: 100%;
+  max-width: 500px;
+  padding: 32px 32px 24px;
+  animation: modalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  color: #1e293b;
+}
+
+.auth-modal-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: #64748b;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-size: 13px;
+}
+
+.auth-modal-close:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+
+.auth-modal-header {
+  text-align: center;
+  margin-bottom: 22px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.auth-modal-logo {
+  height: 42px;
+  width: auto;
+  margin-bottom: 12px;
+}
+
+.auth-modal-header h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+}
+
+.auth-modal-header p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.5;
+  padding: 0 8px;
+}
+
+/* ── Segmented Control Tabs ── */
+.auth-tabs {
+  display: flex;
+  background: #f1f5f9;
+  padding: 4px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+  border: 1px solid #e2e8f0;
+}
+
+.auth-tab {
+  flex: 1;
+  background: transparent;
+  border: none;
+  padding: 9px 14px;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  letter-spacing: 0.01em;
+}
+
+.auth-tab.active {
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+  font-weight: 700;
+}
+
+.auth-tab:not(.active):hover {
+  color: #1e293b;
+}
+
+/* ── Error Banner ── */
+.auth-error-banner {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  padding: 12px 14px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.auth-error-banner span {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #dc2626;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+/* ── Form Layout ── */
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.auth-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+@media (max-width: 480px) {
+  .auth-row {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-align: left;
+}
+
+.auth-field label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.auth-field input {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 11px 13px;
+  color: #0f172a;
+  font-size: 13px;
+  font-family: var(--font-body, inherit);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.auth-field input::placeholder {
+  color: #94a3b8;
+}
+
+.auth-field input:focus {
+  border-color: #b91c1c;
+  box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.12);
+}
+
+.auth-hint {
+  font-size: 11px;
+  color: #64748b;
+  text-align: right;
+  margin-top: -3px;
+}
+
+.auth-hint strong {
+  color: #334155;
+  font-weight: 600;
+}
+
+.auth-inline-warning {
+  font-size: 12px;
+  color: #dc2626;
+  font-weight: 500;
+  margin-top: -4px;
+}
+
+/* ── Submit Buttons ── */
+.auth-submit-btn {
+  margin-top: 6px;
+  background: #b91c1c;
+  border: none;
+  color: #ffffff;
+  padding: 13px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: 0 4px 12px rgba(185, 28, 28, 0.22);
+}
+
+.auth-submit-btn:hover:not(:disabled) {
+  background: #991b1b;
+  box-shadow: 0 6px 16px rgba(185, 28, 28, 0.28);
+}
+
+.auth-submit-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.signup-btn {
+  background: #0f172a;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+}
+
+.signup-btn:hover:not(:disabled) {
+  background: #1e293b;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.28);
+}
+
+/* ── Footer Trust Note ── */
+.auth-modal-footer {
+  text-align: center;
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px solid #f1f5f9;
+  font-size: 11px;
+  color: #94a3b8;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+/* ================================================================
+   Phone OTP Verification Styling (Premium WOW Aesthetics)
+   ================================================================ */
+.auth-otp-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  animation: fadeIn 0.2s ease-in-out;
+  padding: 8px 0;
+}
+
+.auth-otp-icon-badge {
+  width: 64px;
+  height: 64px;
+  background: #f8fafc;
+  border: 2px solid #e2e8f0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+}
+
+.auth-otp-title {
+  font-size: 22px;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0 0 6px 0;
+  letter-spacing: -0.02em;
+}
+
+.auth-otp-subtitle {
+  font-size: 13px;
+  color: #64748b;
+  margin: 0 0 20px 0;
+  line-height: 1.5;
+  max-width: 400px;
+}
+
+.auth-otp-subtitle strong {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+/* ── Live SMS Simulator Box ── */
+.auth-otp-sms-banner {
+  width: 100%;
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  color: #ffffff;
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin-bottom: 22px;
+  text-align: left;
+  box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  position: relative;
+}
+
+.sms-badge {
+  display: inline-block;
+  background: #22c55e;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 99px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 8px;
+  box-shadow: 0 2px 6px rgba(34, 197, 94, 0.4);
+}
+
+.sms-text {
+  font-size: 14px;
+  margin: 0 0 4px 0;
+  line-height: 1.4;
+  color: #f8fafc;
+}
+
+.sms-text strong {
+  color: #fbbf24;
+  font-size: 18px;
+  letter-spacing: 0.15em;
+  background: rgba(255, 255, 255, 0.12);
+  padding: 2px 8px;
+  border-radius: 6px;
+  margin-left: 4px;
+  font-family: monospace;
+}
+
+.sms-sub {
+  display: block;
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.auth-otp-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.auth-otp-input-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: center;
+}
+
+.auth-otp-input-wrapper label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.auth-otp-input {
+  width: 100%;
+  max-width: 220px;
+  margin: 0 auto;
+  text-align: center;
+  font-size: 28px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.45em !important;
+  padding: 12px 14px !important;
+  border: 2px solid #cbd5e1 !important;
+  border-radius: 12px !important;
+  color: #0f172a !important;
+  background: #f8fafc !important;
+  transition: all 0.2s ease !important;
+  font-family: monospace !important;
+}
+
+.auth-otp-input:focus {
+  border-color: #0f172a !important;
+  background: #ffffff !important;
+  box-shadow: 0 0 0 4px rgba(15, 23, 42, 0.12) !important;
+}
+
+.auth-otp-input::placeholder {
+  color: #cbd5e1;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+}
+
+.otp-confirm-btn {
+  width: 100%;
+  padding: 14px !important;
+  font-size: 15px !important;
+}
+
+.auth-otp-footer-links {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.auth-link-btn {
+  background: transparent;
+  border: none;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 6px;
+  transition: all 0.15s;
+}
+
+.auth-link-btn:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.auth-link-btn.back-btn {
+  color: #64748b;
+  font-weight: 500;
+  font-size: 12px;
+}
+
+/* ── Terms & Conditions Checkbox Row ── */
+.auth-terms-row {
+  margin: 4px 0 12px;
+  padding: 12px 14px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.auth-terms-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 12.5px;
+  color: #374151;
+  line-height: 1.6;
+}
+
+.auth-terms-checkbox {
+  margin-top: 2px;
+  width: 16px;
+  height: 16px;
+  accent-color: #b0412e;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.auth-terms-link {
+  background: none;
+  border: none;
+  color: #b0412e;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color 0.15s;
+}
+
+.auth-terms-link:hover {
+  color: #891f0e;
+}

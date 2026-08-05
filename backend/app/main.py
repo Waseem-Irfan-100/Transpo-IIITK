@@ -1,0 +1,676 @@
+from fastapi import FastAPI, Depends, HTTPException, Query, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.util import get_remote_address
+from slowapi.errors import RateLimitExceeded
+from sqlalchemy.orm import Session
+from sqlalchemy import text
+from typing import List, Optional
+import os
+import smtplib
+from email.mime.text import MIMEText
+from email.mime.image import MIMEImage
+from email.mime.multipart import MIMEMultipart
+import jwt
+from datetime import datetime, timedelta
+import hashlib
+import time
+from dotenv import load_dotenv
+
+# ── Load .env file (must come before reading env vars) ────────────────────────
+load_dotenv(dotenv_path=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '.env'))
+
+# ── Secrets from environment (no hardcoded defaults for sensitive values) ─────
+SECRET_KEY = os.environ.get("SECRET_KEY")
+if not SECRET_KEY:
+    raise RuntimeError("SECRET_KEY environment variable is not set. Create backend/.env from .env.example.")
+
+ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = 1440  # 24 hours
+
+# ── In-memory OTP store  { email: (code, expiry_timestamp) } ─────────────────
+_otp_store: dict = {}
+OTP_TTL_SECONDS = 300  # 5 minutes
+
+# ── Rate limiter ─────────────────────────────────────────────────────────────
+limiter = Limiter(key_func=get_remote_address)
+
+# ── HTTP Bearer auth scheme ───────────────────────────────────────────────────
+bearer_scheme = HTTPBearer(auto_error=False)
+
+# ── Password hashing (PBKDF2-SHA256) ─────────────────────────────────────────
+def hash_password(password: str, salt: bytes = None) -> str:
+    if salt is None:
+        salt = os.urandom(16)
+    hashed = hashlib.pbkdf2_hmac('sha256', password.encode('utf-8'), salt, 100000)
+    return salt.hex() + ":" + hashed.hex()
+
+def verify_password(plain_password: str, hashed_password: str) -> bool:
+    """Constant-time PBKDF2 verification. No plaintext fallback."""
+    try:
+        salt_hex, hash_hex = hashed_password.split(':', 1)
+        salt = bytes.fromhex(salt_hex)
+        expected = hashlib.pbkdf2_hmac('sha256', plain_password.encode('utf-8'), salt, 100000).hex()
+        # Constant-time comparison to prevent timing attacks
+        return hmac_compare(expected, hash_hex)
+    except Exception:
+        return False
+
+def hmac_compare(a: str, b: str) -> bool:
+    """Constant-time string comparison."""
+    import hmac as _hmac
+    return _hmac.compare_digest(a.encode(), b.encode())
+
+def create_access_token(data: dict) -> str:
+    to_encode = data.copy()
+    expire = datetime.utcnow() + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    to_encode.update({"exp": expire})
+    return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+
+# ── JWT Auth Dependencies ─────────────────────────────────────────────────────
+def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme)):
+    """Decode JWT from Authorization header, return roll_number. Raises 401 on failure."""
+    if not credentials or not credentials.credentials:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    try:
+        payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=[ALGORITHM])
+        roll: str = payload.get("sub")
+        if not roll:
+            raise HTTPException(status_code=401, detail="Invalid token")
+        return roll
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Session expired. Please log in again.")
+    except jwt.PyJWTError:
+        raise HTTPException(status_code=401, detail="Invalid token")
+
+def require_admin(roll: str = Depends(get_current_user)):
+    """Allow only users with is_admin=True. Raises 403 for non-admins."""
+    # Import here to avoid circular import
+    from . import models, database
+    db = database.SessionLocal()
+    try:
+        user = db.query(models.User).filter(models.User.roll_number == roll).first()
+        if not user or not user.is_admin:
+            raise HTTPException(status_code=403, detail="Admin access required")
+        return user
+    finally:
+        db.close()
+
+# ── SMTP config from environment ──────────────────────────────────────────────
+SMTP_SERVER = os.getenv("SMTP_SERVER", "smtp.gmail.com")
+SMTP_PORT = int(os.getenv("SMTP_PORT", "587"))
+SMTP_SENDER_EMAIL = os.getenv("SMTP_SENDER_EMAIL", "trendles@iiitkottayam.ac.in")
+SMTP_SENDER_PASSWORD = os.getenv("SMTP_SENDER_PASSWORD", "")
+
+# Import from our other files
+from . import models, schemas, database
+from .database import engine
+
+# This creates the SQLite database tables if they don't exist yet
+models.Base.metadata.create_all(bind=engine)
+
+# Automatically migrate schema columns and seed initial Data & Users
+def seed_initial_data():
+    db = database.SessionLocal()
+    try:
+        # ── Safely add new columns to existing SQLite tables if missing ──
+        try:
+            db.execute(text("ALTER TABLE feedback ADD COLUMN submitted_by VARCHAR(255) DEFAULT NULL;"))
+        except Exception:
+            pass
+        try:
+            db.execute(text("ALTER TABLE feedback ADD COLUMN is_verified BOOLEAN DEFAULT 0;"))
+        except Exception:
+            pass
+        try:
+            db.execute(text("ALTER TABLE auto_contacts ADD COLUMN submitted_by VARCHAR(255) DEFAULT NULL;"))
+        except Exception:
+            pass
+        try:
+            db.execute(text("ALTER TABLE users ADD COLUMN user_type VARCHAR(20) DEFAULT 'student';"))
+        except Exception:
+            pass
+        db.commit()
+
+        # ── Seed Default Users (Admin & Sample Student) ──
+        if db.query(models.User).filter_by(roll_number="admin").first() is None:
+            _seed_pass = os.getenv("ADMIN_SEED_PASSWORD", "")
+            if not _seed_pass:
+                print("[SEED WARNING] ADMIN_SEED_PASSWORD not set. Skipping admin seed. Set it in backend/.env before first deployment.")
+            else:
+                admin_user = models.User(
+                    roll_number="admin",
+                    password=hash_password(_seed_pass),
+                    full_name="Transpo Campus Admin",
+                    score=100,
+                    is_admin=True,
+                    user_type="staff",
+                    phone_number="+91 90000 00000",
+                    college_mail_id="admin@iiitkottayam.ac.in"
+                )
+                db.add(admin_user)
+
+        if db.query(models.User).filter_by(roll_number="2023bcs0100").first() is None:
+            student_user = models.User(
+                roll_number="2023bcs0100",
+                password=hash_password("password"),
+                full_name="Rahul Nair",
+                score=20,
+                is_admin=False,
+                user_type="student",
+                phone_number="+91 98765 43210",
+                college_mail_id="rahul23@iiitkottayam.ac.in"
+            )
+            db.add(student_user)
+
+        # ── Seed Autos ──
+        if db.query(models.AutoContact).count() == 0:
+            initial_autos = [
+                # ── IIIT Auto Stand ──
+                models.AutoContact(name="Aji P N",     phone="9447130645", stand_location="IIITK Gate", is_verified=True),
+                models.AutoContact(name="Binoy KC",    phone="9447140798", stand_location="IIITK Gate", is_verified=True),
+                models.AutoContact(name="Binoy KC (Alt)", phone="9495660798", stand_location="IIITK Gate", is_verified=True),
+                models.AutoContact(name="Biju VT",     phone="9846173459", stand_location="IIITK Gate", is_verified=True),
+                models.AutoContact(name="Saju",        phone="9072818538", stand_location="IIITK Gate", is_verified=True),
+
+                # ── Valavoor Town Auto Stand ──
+                models.AutoContact(name="Vinod (Kochay)",   phone="9446822167", stand_location="Valavoor", is_verified=True),
+                models.AutoContact(name="Nixon",             phone="9961396019", stand_location="Valavoor", is_verified=True),
+                models.AutoContact(name="Prakashan",         phone="9400858545", stand_location="Valavoor", is_verified=True),
+                models.AutoContact(name="Rameshan",          phone="9744839854", stand_location="Valavoor", is_verified=True),
+                models.AutoContact(name="Saju George",       phone="9747252606", stand_location="Valavoor", is_verified=True),
+                models.AutoContact(name="Benny",             phone="9446922020", stand_location="Valavoor", is_verified=True),
+                models.AutoContact(name="Bineesh",           phone="9447869598", stand_location="Valavoor", is_verified=True),
+                models.AutoContact(name="Aneesh",            phone="9946324943", stand_location="Valavoor", is_verified=True),
+                models.AutoContact(name="Biju (Chinnu)",     phone="9495381293", stand_location="Valavoor", is_verified=True),
+                models.AutoContact(name="Manoj",             phone="9446604861", stand_location="Valavoor", is_verified=True),
+                models.AutoContact(name="Joymon",            phone="9447516617", stand_location="Valavoor", is_verified=True),
+                models.AutoContact(name="Anto",              phone="6235451311", stand_location="Valavoor", is_verified=True),
+                models.AutoContact(name="Binu",              phone="9447809645", stand_location="Valavoor", is_verified=True),
+                models.AutoContact(name="Sudheer (Vinod)",   phone="8075997181", stand_location="Valavoor", is_verified=True),
+                models.AutoContact(name="Joy",               phone="7560964081", stand_location="Valavoor", is_verified=True),
+                models.AutoContact(name="Rajappan",          phone="6238707314", stand_location="Valavoor", is_verified=True),
+                models.AutoContact(name="Thankachan",        phone="8943480337", stand_location="Valavoor", is_verified=True),
+                models.AutoContact(name="Reji (Keltron)",    phone="8281045331", stand_location="Valavoor", is_verified=True),
+                models.AutoContact(name="Joby",              phone="9747189470", stand_location="Valavoor", is_verified=True),
+                models.AutoContact(name="Sujeev",            phone="9495334208", stand_location="Valavoor", is_verified=True),
+                models.AutoContact(name="Nishanth",          phone="6238995977", stand_location="Valavoor", is_verified=True),
+                models.AutoContact(name="Rajesh",            phone="6282898849", stand_location="Valavoor", is_verified=True),
+                models.AutoContact(name="Rajesh Kollathu",   phone="8086994922", stand_location="Valavoor", is_verified=True),
+                models.AutoContact(name="Raji",              phone="8086941235", stand_location="Valavoor", is_verified=True),
+                models.AutoContact(name="Shaji",             phone="9744840154", stand_location="Valavoor", is_verified=True),
+                models.AutoContact(name="Mohanan",           phone="7902304783", stand_location="Valavoor", is_verified=True),
+
+                # ── Nechipuzhoor Auto Stand ──
+                models.AutoContact(name="Baby",     phone="9605269961", stand_location="Nechipuzhoor", is_verified=True),
+                models.AutoContact(name="Shine",    phone="9747146002", stand_location="Nechipuzhoor", is_verified=True),
+                models.AutoContact(name="Sanu",     phone="9656152403", stand_location="Nechipuzhoor", is_verified=True),
+                models.AutoContact(name="Bibin",    phone="8921660427", stand_location="Nechipuzhoor", is_verified=True),
+                models.AutoContact(name="Biju",     phone="7510672732", stand_location="Nechipuzhoor", is_verified=True),
+                models.AutoContact(name="Ajimon",   phone="9961406071", stand_location="Nechipuzhoor", is_verified=True),
+                models.AutoContact(name="Appachan", phone="9961588158", stand_location="Nechipuzhoor", is_verified=True),
+
+                # ── Veranal Auto Stand ──
+                models.AutoContact(name="Siby",          phone="9961243187", stand_location="Veranal", is_verified=True),
+                models.AutoContact(name="Aaliparamban",  phone="9747856658", stand_location="Veranal", is_verified=True),
+                models.AutoContact(name="Renjith",       phone="9645034173", stand_location="Veranal", is_verified=True),
+                models.AutoContact(name="Ananthan",      phone="9495234721", stand_location="Veranal", is_verified=True),
+
+                # ── Kottayam Stand ──
+                models.AutoContact(name="Shahul (Kottayam Stand)", phone="7907379578", stand_location="Pala", is_verified=True),
+            ]
+            db.add_all(initial_autos)
+
+        # ── Seed Cabs (Verified Taxi Contacts) ──
+        if db.query(models.CabDriver).count() == 0:
+            initial_cabs = [
+                models.CabDriver(name="Jose Prakash", phone="9447197386", vehicle_type="Taxi / Cab",  base_location="Pala", notes="JP Travels — Airport, Station & outstation trips"),
+                models.CabDriver(name="Renjith",      phone="9447612905", vehicle_type="Taxi / Cab",  base_location="Pala", notes="KC Travels — Available for all routes"),
+                models.CabDriver(name="Sajeev",       phone="9496161737", vehicle_type="Taxi / Cab",  base_location="Pala", notes="Pala Taxi — Local & outstation"),
+                models.CabDriver(name="Prasad",       phone="9645999699", vehicle_type="Taxi / Cab",  base_location="Pala", notes="Panackan Taxi — Group & outstation"),
+                models.CabDriver(name="Taxi Eldho",   phone="9744276878", vehicle_type="Taxi / Cab",  base_location="Pala", notes="Available for campus pickups & drops"),
+                models.CabDriver(name="Anzar",        phone="9567031801", vehicle_type="Taxi / Cab",  base_location="Pala", notes="Anzar Cab Services — Flexible & reliable"),
+            ]
+            db.add_all(initial_cabs)
+
+        # ── Seed Sample Feedback Correction ──
+        if db.query(models.Feedback).count() == 0:
+            sample_fb = models.Feedback(
+                stop_from="Nechipuzhoor",
+                bus_time="08:35",
+                operator="St. Rocky's",
+                comment="Bus arrived 5 mins earlier than scheduled today.",
+                submitted_by="2023bcs0100",
+                is_verified=False
+            )
+            db.add(sample_fb)
+
+        db.commit()
+    except Exception as e:
+        print(f"Error seeding initial data: {e}")
+    finally:
+        db.close()
+
+seed_initial_data()
+
+app = FastAPI(title="Transpo API")
+
+# ── Rate limiting setup ───────────────────────────────────────────────────────
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+# ── CORS: lock down to specific frontend origins ──────────────────────────────
+_raw_origins = os.getenv("ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
+ALLOWED_ORIGINS = [o.strip() for o in _raw_origins.split(",") if o.strip()]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=ALLOWED_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+HTML_TEMPLATE = '<!DOCTYPE html>\n<html lang="en" xmlns="http://www.w3.org/1999/xhtml">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<meta name="color-scheme" content="light dark">\n<meta name="supported-color-schemes" content="light dark">\n<title>Verify Your IIIT Kottayam Email</title>\n<style>\n  body, table, td, p, h1, h2, h3 {{ margin:0; padding:0; }}\n  img {{ border:0; outline:none; text-decoration:none; display:block; }}\n  table {{ border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; }}\n  @media (prefers-color-scheme: dark) {{\n    .email-body  {{ background-color: #0d0d0d !important; }}\n    .email-card  {{ background-color: #1a1a1a !important; border-color: #2d2d2d !important; }}\n    .card-body   {{ background-color: #1a1a1a !important; }}\n    .card-body p {{ color: #d1d5db !important; }}\n    .card-body li {{ color: #d1d5db !important; }}\n    .card-body h2 {{ color: #f3f4f6 !important; }}\n    .card-body h3 {{ color: #f3f4f6 !important; border-color: #374151 !important; }}\n    .otp-cell    {{ background-color: #111827 !important; border-color: #b0412e !important; }}\n    .otp-digits  {{ color: #f87171 !important; }}\n    .validity    {{ background-color: #1f2937 !important; border-color: #374151 !important; }}\n    .validity td {{ color: #fbbf24 !important; }}\n    .card-footer {{ background-color: #111111 !important; border-color: #2d2d2d !important; }}\n    .card-footer p {{ color: #6b7280 !important; }}\n  }}\n</style>\n</head>\n<body class="email-body" style="margin:0;padding:0;background-color:#f0f2f5;\n     font-family:\'Helvetica Neue\',Helvetica,Arial,sans-serif;">\n\n<table width="100%" cellpadding="0" cellspacing="0"\n       style="background-color:#f0f2f5;padding:32px 16px;">\n  <tr><td align="center">\n\n    <table class="email-card" width="600" cellpadding="0" cellspacing="0"\n           style="background:#ffffff;border-radius:14px;overflow:hidden;\n                  border:1px solid #e5e7eb;max-width:600px;width:100%;">\n\n      <!-- HEADER -->\n      <tr>\n        <td style="background:#891f0e;padding:22px 36px;">\n          <table width="100%" cellpadding="0" cellspacing="0"><tr>\n            <td style="vertical-align:middle;">\n              <img src="cid:iiitk_logo" alt="IIIT Kottayam"\n                   height="52" style="height:52px;width:auto;display:block;" />\n            </td>\n            <td style="text-align:right;vertical-align:middle;">\n              <img src="cid:trendles_logo" alt="Trendles"\n                   height="46" style="height:46px;width:auto;display:block;margin-left:auto;" />\n            </td>\n          </tr></table>\n        </td>\n      </tr>\n\n      <!-- ACCENT LINE -->\n      <tr><td style="background:#b0412e;height:3px;font-size:0;line-height:0;">&nbsp;</td></tr>\n\n      <!-- BODY -->\n      <tr>\n        <td class="card-body" style="background:#ffffff;padding:36px 36px 28px;">\n\n          <h2 style="margin:0 0 4px;font-size:21px;font-weight:700;\n                     color:#111827;letter-spacing:-0.3px;">\n            Email Verification Required\n          </h2>\n          <p style="margin:0 0 24px;font-size:13px;color:#9ca3af;">\n            Indian Institute of Information Technology, Kottayam &mdash; TRANSPO Portal\n          </p>\n\n          <p style="margin:0 0 16px;font-size:15px;color:#374151;line-height:1.7;">\n            Dear <strong style="color:#111827;">{full_name}</strong>,\n          </p>\n\n          <p style="margin:0 0 28px;font-size:14.5px;color:#4b5563;line-height:1.75;">\n            Thank you for registering with <strong>TRANSPO</strong> &mdash; the official\n            smart campus mobility platform of IIIT Kottayam, developed by\n            <strong>Trendles</strong>.\n            Please use the One-Time Password below to verify your institutional email\n            address and complete your account setup.\n          </p>\n\n          <!-- OTP BOX -->\n          <table width="100%" cellpadding="0" cellspacing="0">\n            <tr><td align="center" style="padding-bottom:28px;">\n              <table cellpadding="0" cellspacing="0"><tr>\n                <td class="otp-cell"\n                    style="background:#fdf4f4;border:2px solid #b0412e;\n                           border-radius:12px;padding:22px 52px;text-align:center;">\n                  <p style="margin:0 0 6px;font-size:10px;font-weight:700;\n                            color:#9ca3af;letter-spacing:2px;text-transform:uppercase;">\n                    Your One-Time Password\n                  </p>\n                  <p class="otp-digits"\n                     style="margin:0;font-size:48px;font-weight:800;color:#b0412e;\n                            letter-spacing:18px;line-height:1.1;\n                            font-family:\'Courier New\',Courier,monospace;">\n                    {code}\n                  </p>\n                </td>\n              </tr></table>\n            </td></tr>\n          </table>\n\n          <!-- VALIDITY -->\n          <table class="validity" width="100%" cellpadding="0" cellspacing="0"\n                 style="background:#fffbeb;border:1px solid #fde68a;\n                        border-radius:8px;margin-bottom:28px;">\n            <tr><td style="padding:13px 18px;font-size:13.5px;\n                           color:#92400e;line-height:1.65;">\n              &#9200;&ensp;This OTP expires in <strong>5 minutes</strong>.\n              Use the <em>Resend</em> option on the portal to generate a new code.\n              Each OTP can only be used once.\n            </td></tr>\n          </table>\n\n          <!-- SECURITY -->\n          <h3 style="margin:0 0 10px;font-size:11.5px;font-weight:700;color:#374151;\n                     text-transform:uppercase;letter-spacing:1px;\n                     padding-bottom:8px;border-bottom:1px solid #e5e7eb;">\n            Security Notice\n          </h3>\n          <ul style="margin:10px 0 26px 18px;padding:0;\n                     font-size:13.5px;color:#4b5563;line-height:1.8;">\n            <li>Never share this OTP with anyone &mdash; including IIIT Kottayam\n                staff or Trendles team members.</li>\n            <li>TRANSPO will <strong>never</strong> request your OTP via phone call,\n                WhatsApp, or SMS.</li>\n            <li>If you did not initiate this request, discard this email.\n                No account has been created yet.</li>\n            <li>This code cannot be reused once verified or after it expires.</li>\n          </ul>\n\n          <!-- T&C SUMMARY -->\n          <h3 style="margin:0 0 10px;font-size:11.5px;font-weight:700;color:#374151;\n                     text-transform:uppercase;letter-spacing:1px;\n                     padding-bottom:8px;border-bottom:1px solid #e5e7eb;">\n            Terms &amp; Conditions Summary\n          </h3>\n          <ul style="margin:10px 0 28px 18px;padding:0;\n                     font-size:13.5px;color:#4b5563;line-height:1.8;">\n            <li>TRANSPO is exclusively for enrolled students, faculty, and staff\n                of IIIT Kottayam.</li>\n            <li>Your institutional email and roll number are used solely for identity\n                verification and are not shared with third parties.</li>\n            <li>Submission of false schedule corrections may result in account\n                suspension.</li>\n            <li>Contribution points awarded for verified corrections are\n                non-monetary and non-transferable.</li>\n            <li>TRANSPO is not liable for transport delays or inaccuracies in\n                community-reported data.</li>\n          </ul>\n\n          <p style="margin:0;font-size:13.5px;color:#4b5563;line-height:1.7;">\n            Questions? Contact us at\n            <a href="mailto:trendles@iiitkottayam.ac.in"\n               style="color:#b0412e;text-decoration:none;font-weight:600;">\n              trendles@iiitkottayam.ac.in\n            </a>\n          </p>\n        </td>\n      </tr>\n\n      <!-- FOOTER -->\n      <tr>\n        <td class="card-footer"\n            style="background:#f9fafb;border-top:1px solid #e5e7eb;padding:18px 36px;">\n          <p style="margin:0 0 4px;font-size:11.5px;color:#9ca3af;line-height:1.6;">\n            &copy; 2025 Trendles &mdash; IIIT Kottayam. All rights reserved.\n          </p>\n          <p style="margin:0;font-size:10.5px;color:#d1d5db;line-height:1.5;">\n            This is an automated security email. Please do not reply to this message.\n          </p>\n        </td>\n      </tr>\n\n    </table>\n  </td></tr>\n</table>\n</body>\n</html>'
+
+@app.get("/")
+def read_root():
+    return {"message": "Welcome to the Transpo API!"}
+
+# --- Authentication & User Endpoints ---
+
+@app.post("/auth/signup/", response_model=schemas.UserResponse, status_code=201)
+def signup(user_data: schemas.UserCreate, db: Session = Depends(database.get_db)):
+    if user_data.password != user_data.confirm_password:
+        raise HTTPException(status_code=400, detail="Passwords do not match")
+
+    utype = (user_data.user_type or "student").strip().lower()
+    if utype not in ["student", "staff", "guest"]:
+        raise HTTPException(status_code=400, detail="Invalid user type")
+
+    mail_id = user_data.college_mail_id.strip().lower()
+    if utype in ["student", "staff"] and not mail_id.endswith("@iiitkottayam.ac.in"):
+        raise HTTPException(status_code=400, detail="Student and Staff must use a @iiitkottayam.ac.in email address")
+
+    # ── Server-side OTP verification before account creation ──────────────────
+    stored = _otp_store.get(mail_id)
+    if not stored:
+        raise HTTPException(status_code=400, detail="Email not verified. Please request an OTP first.")
+    stored_code, expiry = stored
+    if time.time() > expiry:
+        _otp_store.pop(mail_id, None)
+        raise HTTPException(status_code=400, detail="OTP has expired. Please request a new one.")
+    if not hmac_compare(user_data.otp_code.strip(), stored_code):
+        raise HTTPException(status_code=400, detail="Invalid OTP code.")
+    # Consume OTP so it cannot be reused
+    _otp_store.pop(mail_id, None)
+    
+    # Determine identifier
+    if utype == "student":
+        if not user_data.roll_number:
+            raise HTTPException(status_code=400, detail="Roll number is required for students")
+        clean_roll = user_data.roll_number.strip().lower()
+    else:
+        # Use email prefix or email as roll number for staff/guest to satisfy DB constraints
+        clean_roll = mail_id
+
+    existing_user = db.query(models.User).filter(models.User.roll_number == clean_roll).first()
+    if existing_user:
+        raise HTTPException(status_code=400, detail="User is already registered")
+
+    db_user = models.User(
+        roll_number=clean_roll,
+        password=hash_password(user_data.password),
+        full_name=user_data.full_name.strip(),
+        phone_number=user_data.phone_number.strip(),
+        college_mail_id=mail_id,
+        score=0,
+        is_admin=False,
+        user_type=utype
+    )
+    db.add(db_user)
+    db.commit()
+    db.refresh(db_user)
+    db_user.token = create_access_token({"sub": db_user.roll_number})
+    return db_user
+
+@app.post("/auth/login/", response_model=schemas.UserResponse)
+@limiter.limit("10/minute")
+def login(request: Request, creds: schemas.UserLogin, db: Session = Depends(database.get_db)):
+    clean_roll = creds.roll_number.strip().lower()
+    user = db.query(models.User).filter(models.User.roll_number == clean_roll).first()
+    if not user or not verify_password(creds.password, user.password):
+        raise HTTPException(status_code=401, detail="Invalid credentials")
+    user.token = create_access_token({"sub": user.roll_number})
+    return user
+
+@app.post("/auth/send-otp/")
+@limiter.limit("5/minute")
+def send_otp_email(request: Request, req: schemas.SendOTPRequest):
+    recipient  = req.college_mail_id.strip().lower()
+    # Generate 6-digit OTP server-side using CSPRNG (secrets module)
+    import secrets as _secrets
+    code = str(_secrets.randbelow(900000) + 100000)  # 100000–999999
+    # Store OTP with expiry
+    _otp_store[recipient] = (code, time.time() + OTP_TTL_SECONDS)
+    full_name  = (req.name or "").strip() or recipient.split("@")[0].replace(".", " ").replace("_", " ").title()
+
+    subject    = "Action Required: Verify Your IIIT Kottayam Email — TRANSPO"
+
+    # Resolve logo paths (co-located in email_assets/ alongside main.py)
+    _here       = os.path.dirname(os.path.abspath(__file__))
+    iiitk_path  = os.path.join(_here, "email_assets", "iiitk_logo.png")
+    trendles_path = os.path.join(_here, "email_assets", "trendles_header.png")
+
+    html_body = HTML_TEMPLATE.format(full_name=full_name, code=code)
+
+    plain_fallback = (
+        f"Dear {full_name},\n\n"
+        f"Your TRANSPO email verification OTP is: {code}\n\n"
+        f"This OTP is valid for 5 minutes. Do not share it with anyone.\n"
+        f"If you did not request this, please ignore this email.\n\n"
+        f"-- Trendles Team, IIIT Kottayam"
+    )
+
+    try:
+        # outer: multipart/related so inline CID images are bundled
+        msg_root = MIMEMultipart("related")
+        msg_root["From"]    = f'"TRANSPO - IIIT Kottayam" <{SMTP_SENDER_EMAIL}>'
+        msg_root["To"]      = recipient
+        msg_root["Subject"] = subject
+
+        # inner: multipart/alternative (plain + html)
+        msg_alt = MIMEMultipart("alternative")
+        msg_alt.attach(MIMEText(plain_fallback, "plain"))
+        msg_alt.attach(MIMEText(html_body, "html"))
+        msg_root.attach(msg_alt)
+
+        # Attach IIIT Kottayam logo as CID
+        if os.path.exists(iiitk_path):
+            with open(iiitk_path, "rb") as f:
+                img_iiitk = MIMEImage(f.read(), _subtype="png")
+            img_iiitk.add_header("Content-ID", "<iiitk_logo>")
+            img_iiitk.add_header("Content-Disposition", "inline", filename="iiitk_logo.png")
+            msg_root.attach(img_iiitk)
+
+        # Attach Trendles logo as CID
+        if os.path.exists(trendles_path):
+            with open(trendles_path, "rb") as f:
+                img_trendles = MIMEImage(f.read(), _subtype="png")
+            img_trendles.add_header("Content-ID", "<trendles_logo>")
+            img_trendles.add_header("Content-Disposition", "inline", filename="trendles_logo.png")
+            msg_root.attach(img_trendles)
+
+        if not SMTP_SENDER_PASSWORD or SMTP_SENDER_PASSWORD.strip() == "":
+            print(f"[SMTP WARNING] SMTP_SENDER_PASSWORD not configured.")
+            return {
+                "status": "unconfigured",
+                "message": f"To receive physical emails from {SMTP_SENDER_EMAIL}, open backend/app/main.py and paste your 16-character Google App Password into SMTP_SENDER_PASSWORD."
+            }
+
+        with smtplib.SMTP(SMTP_SERVER, SMTP_PORT, timeout=15) as server:
+            server.starttls()
+            server.login(SMTP_SENDER_EMAIL, SMTP_SENDER_PASSWORD)
+            server.send_message(msg_root)
+            print(f"[SMTP SUCCESS] OTP email sent to {recipient}.")
+            return {"status": "success", "message": f"OTP successfully sent from {SMTP_SENDER_EMAIL} to {recipient}!"}
+
+    except Exception as e:
+        err_str = str(e)
+        print(f"[SMTP ERROR] Failed to send email to {recipient}: {err_str}")
+        return {"status": "error", "message": f"SMTP Delivery Failed: {err_str}"}
+
+
+@app.post("/auth/reset-password/")
+@limiter.limit("5/minute")
+def reset_password(request: Request, req: schemas.PasswordResetRequest, db: Session = Depends(database.get_db)):
+    email = req.college_mail_id.strip().lower()
+    # ── Server-side OTP verification ──────────────────────────────────────────
+    stored = _otp_store.get(email)
+    if not stored:
+        raise HTTPException(status_code=400, detail="No OTP was sent to this address. Please request a new one.")
+    stored_code, expiry = stored
+    if time.time() > expiry:
+        _otp_store.pop(email, None)
+        raise HTTPException(status_code=400, detail="OTP has expired. Please request a new one.")
+    if not hmac_compare(req.otp_code.strip(), stored_code):
+        raise HTTPException(status_code=400, detail="Invalid OTP. Please try again.")
+    # OTP valid — consume it so it can't be reused
+    _otp_store.pop(email, None)
+
+    user = db.query(models.User).filter(models.User.college_mail_id == email).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="No account found with this email address.")
+    user.password = hash_password(req.new_password)
+    db.commit()
+    return {"status": "success", "message": "Password successfully updated."}
+
+@app.get("/users/{roll_number}", response_model=schemas.UserResponse)
+def get_user_profile(
+    roll_number: str,
+    db: Session = Depends(database.get_db),
+    current_user_roll: str = Depends(get_current_user)
+):
+    clean_roll = roll_number.strip().lower()
+    # Only allow a user to view their own profile (or admin)
+    requesting_user = db.query(models.User).filter(models.User.roll_number == current_user_roll).first()
+    if clean_roll != current_user_roll and not (requesting_user and requesting_user.is_admin):
+        raise HTTPException(status_code=403, detail="Access denied")
+    user = db.query(models.User).filter(models.User.roll_number == clean_roll).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    return user
+
+# --- Admin Unified Verification Queue ---
+
+@app.get("/admin/pending/", response_model=schemas.AdminRequestList)
+def get_admin_pending_requests(
+    db: Session = Depends(database.get_db),
+    _admin: models.User = Depends(require_admin)
+):
+    """Fetch all unverified timing corrections and auto contact submissions — admin only."""
+    feedbacks = db.query(models.Feedback).filter(models.Feedback.is_verified == False).order_by(models.Feedback.submitted_at.desc()).all()
+    autos = db.query(models.AutoContact).filter(models.AutoContact.is_verified == False).order_by(models.AutoContact.submitted_at.desc()).all()
+    
+    # Enrich with user details if possible
+    def serialize_fb(fb):
+        return {
+            "id": fb.id,
+            "stop_from": fb.stop_from,
+            "bus_time": fb.bus_time,
+            "operator": fb.operator,
+            "comment": fb.comment,
+            "submitted_by": fb.submitted_by or "Anonymous",
+            "is_verified": fb.is_verified,
+            "submitted_at": fb.submitted_at
+        }
+    def serialize_auto(au):
+        return {
+            "id": au.id,
+            "name": au.name,
+            "phone": au.phone,
+            "stand_location": au.stand_location,
+            "submitted_by": au.submitted_by or "Anonymous",
+            "is_verified": au.is_verified,
+            "submitted_at": au.submitted_at
+        }
+
+    return {
+        "feedbacks": [serialize_fb(f) for f in feedbacks],
+        "autos": [serialize_auto(a) for a in autos]
+    }
+
+# --- Route & Schedule Endpoints ---
+
+@app.post("/routes/", response_model=schemas.Route)
+def create_route(route: schemas.RouteCreate, db: Session = Depends(database.get_db)):
+    db_route = models.Route(name=route.name, route_number=route.route_number)
+    db.add(db_route)
+    db.commit()
+    db.refresh(db_route)
+    return db_route
+
+@app.get("/routes/", response_model=List[schemas.Route])
+def get_routes(skip: int = 0, limit: int = 100, db: Session = Depends(database.get_db)):
+    return db.query(models.Route).offset(skip).limit(limit).all()
+
+@app.get("/routes/{route_id}", response_model=schemas.Route)
+def get_route(route_id: int, db: Session = Depends(database.get_db)):
+    route = db.query(models.Route).filter(models.Route.id == route_id).first()
+    if route is None:
+        raise HTTPException(status_code=404, detail="Route not found")
+    return route
+
+@app.post("/routes/{route_id}/schedules/", response_model=schemas.Schedule)
+def create_schedule_for_route(route_id: int, schedule: schemas.ScheduleCreate, db: Session = Depends(database.get_db)):
+    db_route = db.query(models.Route).filter(models.Route.id == route_id).first()
+    if not db_route:
+        raise HTTPException(status_code=404, detail="Route not found")
+    db_schedule = models.Schedule(**schedule.model_dump(), route_id=route_id)
+    db.add(db_schedule)
+    db.commit()
+    db.refresh(db_schedule)
+    return db_schedule
+
+# --- Feedback & Timing Corrections Endpoints ---
+
+@app.post("/feedback/", response_model=schemas.FeedbackResponse, status_code=201)
+def submit_feedback(feedback: schemas.FeedbackCreate, db: Session = Depends(database.get_db)):
+    data = feedback.model_dump()
+    data["is_verified"] = False
+    db_feedback = models.Feedback(**data)
+    db.add(db_feedback)
+    db.commit()
+    db.refresh(db_feedback)
+    return db_feedback
+
+@app.get("/feedback/", response_model=List[schemas.FeedbackResponse])
+def get_feedback(skip: int = 0, limit: int = 100, db: Session = Depends(database.get_db)):
+    return db.query(models.Feedback).order_by(models.Feedback.submitted_at.desc()).offset(skip).limit(limit).all()
+
+@app.put("/feedback/{feedback_id}/verify")
+def verify_feedback(
+    feedback_id: int,
+    db: Session = Depends(database.get_db),
+    _admin: models.User = Depends(require_admin)
+):
+    """Admin verifies a user's timing correction and awards +10 score points to the contributing student!"""
+    db_fb = db.query(models.Feedback).filter(models.Feedback.id == feedback_id).first()
+    if not db_fb:
+        raise HTTPException(status_code=404, detail="Feedback request not found")
+    
+    if not db_fb.is_verified:
+        db_fb.is_verified = True
+        # Award +10 points to submitting student if logged in
+        if db_fb.submitted_by:
+            user = db.query(models.User).filter(models.User.roll_number == db_fb.submitted_by.strip().lower()).first()
+            if user:
+                user.score = (user.score or 0) + 10
+        db.commit()
+        db.refresh(db_fb)
+    return {"message": "Verified correction and awarded +10 points!", "id": db_fb.id, "is_verified": True}
+
+@app.delete("/feedback/{feedback_id}", status_code=204)
+def delete_feedback(
+    feedback_id: int,
+    db: Session = Depends(database.get_db),
+    _admin: models.User = Depends(require_admin)
+):
+    """Admin rejects or removes invalid feedback."""
+    db_fb = db.query(models.Feedback).filter(models.Feedback.id == feedback_id).first()
+    if not db_fb:
+        raise HTTPException(status_code=404, detail="Feedback not found")
+    db.delete(db_fb)
+    db.commit()
+    return None
+
+# --- Auto Contacts Endpoints ---
+
+@app.post("/autos/request/", response_model=schemas.AutoContactResponse, status_code=201)
+def request_auto_contact(auto: schemas.AutoContactCreate, db: Session = Depends(database.get_db)):
+    data = auto.model_dump()
+    data["is_verified"] = False
+    db_auto = models.AutoContact(**data)
+    db.add(db_auto)
+    db.commit()
+    db.refresh(db_auto)
+    return db_auto
+
+@app.post("/autos/", response_model=schemas.AutoContactResponse, status_code=201)
+def create_auto_contact(auto: schemas.AutoContactCreate, db: Session = Depends(database.get_db)):
+    db_auto = models.AutoContact(**auto.model_dump())
+    db.add(db_auto)
+    db.commit()
+    db.refresh(db_auto)
+    return db_auto
+
+@app.get("/autos/", response_model=List[schemas.AutoContactResponse])
+def get_auto_contacts(verified: Optional[bool] = Query(True), skip: int = 0, limit: int = 100, db: Session = Depends(database.get_db)):
+    """Returns verified autos by default. Pass ?verified=false to get unverified (admin use)."""
+    query = db.query(models.AutoContact)
+    if verified is not None:
+        query = query.filter(models.AutoContact.is_verified == verified)
+    return query.order_by(models.AutoContact.is_verified.desc(), models.AutoContact.id.asc()).offset(skip).limit(limit).all()
+
+@app.put("/autos/{auto_id}/verify", response_model=schemas.AutoContactResponse)
+def verify_auto_contact(
+    auto_id: int,
+    db: Session = Depends(database.get_db),
+    _admin: models.User = Depends(require_admin)
+):
+    """Admin verifies a suggested auto contact and awards +10 score points to the contributing student!"""
+    db_auto = db.query(models.AutoContact).filter(models.AutoContact.id == auto_id).first()
+    if not db_auto:
+        raise HTTPException(status_code=404, detail="Auto contact not found")
+    
+    if not db_auto.is_verified:
+        db_auto.is_verified = True
+        # Award +10 points to contributing user if logged in
+        if db_auto.submitted_by:
+            user = db.query(models.User).filter(models.User.roll_number == db_auto.submitted_by.strip().lower()).first()
+            if user:
+                user.score = (user.score or 0) + 10
+        db.commit()
+        db.refresh(db_auto)
+    return db_auto
+
+@app.delete("/autos/{auto_id}", status_code=204)
+def delete_auto_contact(
+    auto_id: int,
+    db: Session = Depends(database.get_db),
+    _admin: models.User = Depends(require_admin)
+):
+    db_auto = db.query(models.AutoContact).filter(models.AutoContact.id == auto_id).first()
+    if not db_auto:
+        raise HTTPException(status_code=404, detail="Auto contact not found")
+    db.delete(db_auto)
+    db.commit()
+    return None
+
+# --- Cab Drivers Endpoints ---
+
+@app.post("/cabs/", response_model=schemas.CabDriverResponse, status_code=201)
+def create_cab_driver(cab: schemas.CabDriverCreate, db: Session = Depends(database.get_db)):
+    db_cab = models.CabDriver(**cab.model_dump())
+    db.add(db_cab)
+    db.commit()
+    db.refresh(db_cab)
+    return db_cab
+
+@app.get("/cabs/", response_model=List[schemas.CabDriverResponse])
+def get_cab_drivers(skip: int = 0, limit: int = 100, db: Session = Depends(database.get_db)):
+    return db.query(models.CabDriver).offset(skip).limit(limit).all()
+
+@app.delete("/cabs/{cab_id}", status_code=204)
+def delete_cab_driver(
+    cab_id: int,
+    db: Session = Depends(database.get_db),
+    _admin: models.User = Depends(require_admin)
+):
+    db_cab = db.query(models.CabDriver).filter(models.CabDriver.id == cab_id).first()
+    if not db_cab:
+        raise HTTPException(status_code=404, detail="Cab driver not found")
+    db.delete(db_cab)
+    db.commit()
+    return None
