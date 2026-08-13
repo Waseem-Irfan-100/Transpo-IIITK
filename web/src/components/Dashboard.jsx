@@ -1,10 +1,43 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { STOPS } from "../data/stops";
 import { AutoSection, CabSection } from "./AutoCabSection";
 import AuthModal from "./AuthModal";
+import { ProfileSection } from "./Profile";
+import ReactAnimatedWeather from 'react-animated-weather';
 import "./Dashboard.css";
 
-const API_BASE = "http://127.0.0.1:8001";
+const AnimatedWeather = ReactAnimatedWeather.default ? ReactAnimatedWeather.default : ReactAnimatedWeather;
+
+// ── Dark Mode Hook ────────────────────────────────────────────────
+function useDarkMode() {
+  const [isDark, setIsDark] = useState(() => {
+    try {
+      const saved = localStorage.getItem("transpo-theme");
+      if (saved) return saved === "dark";
+      // Respect OS preference on first visit
+      return window.matchMedia("(prefers-color-scheme: dark)").matches;
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (isDark) {
+      root.setAttribute("data-theme", "dark");
+    } else {
+      root.removeAttribute("data-theme");
+    }
+    try {
+      localStorage.setItem("transpo-theme", isDark ? "dark" : "light");
+    } catch { /* ignore */ }
+  }, [isDark]);
+
+  const toggle = useCallback(() => setIsDark((v) => !v), []);
+  return { isDark, toggle };
+}
+
+const API_BASE = import.meta.env.VITE_API_BASE || "http://10.10.0.107:8000";
 
 const pad2 = (n) => String(n).padStart(2, "0");
 
@@ -57,10 +90,10 @@ function getTicketPriceInfo(bus, activeStopName = "") {
   const dest = (bus.destination || "").toLowerCase();
   const note = (bus.note || "").toLowerCase();
   const activeStop = activeStopName.toLowerCase();
-  
+
   const isPala = activeStop.includes("pala");
   const goesToTarget = dest.includes("valavoor") || dest.includes("nechi") || note.includes("valavoor") || note.includes("nechi");
-  
+
   const isTargetStop = activeStop.includes("valavoor") || activeStop.includes("nechi");
   const goesToPala = dest.includes("pala") || note.includes("pala");
 
@@ -70,7 +103,7 @@ function getTicketPriceInfo(bus, activeStopName = "") {
   const womenNote = bus.busClass === "LS" || !bus.busClass ? "Free for Women" : null;
 
   if (!isEligibleRoute) {
-     return { price: "Check fare", note: womenNote };
+    return { price: "Check fare", note: womenNote };
   }
 
   // Eligible route specific pricing (Pala <-> Nechipuzhoor/Valavoor)
@@ -174,7 +207,10 @@ function resolveDepartures(stop, now, destFilter) {
 
 function statusFor(msLeft) {
   const min = msLeft / 60000;
-  if (min < 0) return { label: "Sched. Passed", tone: "passed" };
+  // Buffer zone: schedule passed but within 5 min — bus should be arriving
+  if (min < 0 && min >= -5) return { label: "Arriving", tone: "arriving" };
+  if (min < -5) return { label: "Sched. Passed", tone: "passed" };
+  if (min <= 5) return { label: "Due Now!", tone: "duenow" };
   if (min <= 15) return { label: "Due Soon", tone: "warn" };
   return { label: "Scheduled", tone: "idle" };
 }
@@ -264,9 +300,9 @@ function FeedbackPanel({ dep, stopName, onClose, user, onUserRefresh }) {
         <button className="fb-panel__close" onClick={onClose} aria-label="Close">✕</button>
       </div>
       {status === "success" ? (
-        <div style={{ background: "#f0fdf4", border: "1px solid #bbf7d0", color: "#166534", padding: "14px", borderRadius: "8px", fontWeight: "600", textAlign: "center", margin: "8px 0" }}>
+        <div style={{ background: "var(--signal-live-bg)", border: "1px solid var(--signal-live-border)", color: "var(--signal-live)", padding: "14px", borderRadius: "8px", fontWeight: "600", textAlign: "center", margin: "8px 0" }}>
           <p style={{ margin: "0 0 6px 0", fontSize: "16px" }}>✓ Thank you!</p>
-          <p style={{ margin: 0, fontSize: "13px", fontWeight: "400", color: "#15803d" }}>Your suggested timing correction has been recorded for admin verification.</p>
+          <p style={{ margin: 0, fontSize: "13px", fontWeight: "400", opacity: 0.85 }}>Your suggested timing correction has been recorded for admin verification.</p>
         </div>
       ) : (
         <form className="fb-panel__form" onSubmit={handleSubmit}>
@@ -282,7 +318,7 @@ function FeedbackPanel({ dep, stopName, onClose, user, onUserRefresh }) {
             />
           </div>
           {errorText && (
-            <div style={{ background: "#fef2f2", color: "#b91c1c", border: "1px solid #fecaca", padding: "8px 12px", borderRadius: "6px", fontSize: "13px", margin: "6px 0", fontWeight: "500" }}>
+            <div style={{ background: "var(--signal-warn-bg)", color: "var(--signal-warn)", border: "1px solid var(--signal-warn-border)", padding: "8px 12px", borderRadius: "6px", fontSize: "13px", margin: "6px 0", fontWeight: "500" }}>
               ⚠️ {errorText}
             </div>
           )}
@@ -302,9 +338,67 @@ function FeedbackPanel({ dep, stopName, onClose, user, onUserRefresh }) {
   );
 }
 
+function FlipBox({ items }) {
+  const [index, setIndex] = useState(0);
+  
+  useEffect(() => {
+    if (!items || items.length <= 1) return;
+    const interval = setInterval(() => {
+      setIndex(prev => (prev + 1) % items.length);
+    }, 2500);
+    return () => clearInterval(interval);
+  }, [items]);
+
+  if (!items || items.length === 0) return null;
+
+  return (
+    <div style={{
+      position: "relative",
+      height: "26px",
+      minWidth: "70px",
+      perspective: "1000px",
+      marginLeft: "8px",
+      display: "inline-block"
+    }}>
+      {items.map((item, i) => (
+        <div
+          key={item.id}
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            width: "max-content",
+            height: "100%",
+            background: "rgba(255,255,255,0.2)",
+            border: "1px solid rgba(255,255,255,0.3)",
+            borderRadius: "6px",
+            padding: "2px 10px",
+            fontSize: "13px",
+            fontWeight: 700,
+            color: "white",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            whiteSpace: "nowrap",
+            transition: "all 0.6s cubic-bezier(0.4, 0, 0.2, 1)",
+            transform: i === index ? "rotateX(0deg)" : (i < index ? "rotateX(-90deg)" : "rotateX(90deg)"),
+            opacity: i === index ? 1 : 0,
+            pointerEvents: i === index ? "auto" : "none",
+            transformOrigin: "center center",
+          }}
+        >
+          {item.label}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 // ── BusCard ──────────────────────────────────────────────────────
-function BusCard({ dep, stopName, now, user, onOpenAuth, onUserRefresh, index }) {
+function BusCard({ dep, stopName, now, user, onOpenAuth, onUserRefresh, index, starCount, myVoted, onStarToggle, starLoading }) {
   const [showFeedback, setShowFeedback] = useState(false);
+  const [showStarPanel, setShowStarPanel] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
   const msLeft = dep.depAt.getTime() - now.getTime();
   const status = statusFor(msLeft);
   const isDeparted = msLeft < -(5 * 60000);
@@ -342,26 +436,30 @@ function BusCard({ dep, stopName, now, user, onOpenAuth, onUserRefresh, index })
   return (
     <li className={`bus-card ${isNext ? "bus-card--next" : ""} ${isPassed ? "bus-card--passed" : ""}`}>
       <div className="bus-card__main">
-        <div className="bus-card__time-block">
+        <div className="bus-card__left">
           <img
             src={getBusIcon(dep)}
-            alt={dep.type === "ksrtc" ? "KSRTC" : "Private"}
+            alt={dep.type === 'ksrtc' ? 'KSRTC' : 'Private'}
             className="bus-card__type-img-large"
           />
-          <span className="bus-card__dep-time">{dep.time}</span>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
+            <span className="bus-card__dep-time">{dep.time}</span>
+            <button
+              onClick={() => setIsExpanded(!isExpanded)}
+              className="bus-card__info-toggle"
+              aria-label={isExpanded ? 'Collapse info' : 'Show info'}
+            >
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ transform: isExpanded ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s ease', display: 'block' }}>
+                <path d="M6 9l6 6 6-6"/>
+              </svg>
+              Info
+            </button>
+          </div>
           {dep.isNextDay && <span className="bus-card__tomorrow">tmrw</span>}
         </div>
 
         <div className="bus-card__info">
           <div className="bus-card__top-row">
-            <span className={`bus-card__type-badge bus-card__type-badge--${dep.type}`}>
-              {dep.type === "ksrtc" ? "KSRTC" : "Private"}
-            </span>
-            {dep.busClass && (
-              <span className={`bus-card__class-badge bus-card__class-badge--${dep.busClass.toLowerCase()}`}>
-                {dep.busClass}
-              </span>
-            )}
             <span className="bus-card__operator">{dep.operator}</span>
             {cleanNote && <span className="bus-card__note">· {cleanNote}</span>}
           </div>
@@ -419,13 +517,67 @@ function BusCard({ dep, stopName, now, user, onOpenAuth, onUserRefresh, index })
               </div>
             </div>
           )}
+          {/* ── Expandable Info Panel ── */}
+          {isExpanded && (() => {
+            const info = getTicketPriceInfo(dep, stopName);
+            return (
+              <div className="bus-card__expand">
+                <span className={`bus-card__type-badge bus-card__type-badge--${dep.type}`}>
+                  {dep.type === "ksrtc" ? "KSRTC" : "Private"}
+                </span>
+                <span className="bus-card__price-badge">
+                  {info.price}
+                </span>
+                {info.note && (
+                  <span className="bus-card__women-badge">
+                    {info.note}
+                  </span>
+                )}
+                {dep.busClass && (
+                  <span className={`bus-card__type-badge bus-card__class-badge bus-card__class-badge--${dep.busClass.toLowerCase()}`}>
+                    {dep.busClass}
+                  </span>
+                )}
+              </div>
+            );
+          })()}
+
         </div>
 
         <div className="bus-card__right">
           {dep.isWeekendNoService ? (
-            <span className="bus-card__status" style={{ background: "#fef2f2", color: "#b91c1c", border: "1px solid #fecaca", fontWeight: 700, padding: "6px 10px", borderRadius: "6px", fontSize: "12px" }}>
+            <span className="bus-card__status bus-card__no-service">
               🚫 No Service on Weekends
             </span>
+          ) : status.tone === "arriving" ? (
+            /* ── ARRIVING STATE: bus should be at stop right now (0 to -5 min buffer) ── */
+            <div className="bus-card__arriving-cta">
+              <div className="bus-card__arriving-badge">
+                <span className="bus-card__arriving-pulse" />
+                <span className="bus-card__arriving-label">🚌 Arriving!</span>
+              </div>
+              <p className="bus-card__arriving-hint">Catch it? Tap ⭐ to confirm</p>
+              <button
+                className={`bus-card__star-btn bus-card__star-btn--big ${myVoted ? "bus-card__star-btn--active" : ""}`}
+                title={myVoted ? "Remove your reliability confirmation" : "Confirm you caught this bus"}
+                onClick={() => {
+                  if (!user) { if (onOpenAuth) onOpenAuth(); return; }
+                  setShowStarPanel((v) => !v);
+                }}
+                disabled={starLoading}
+                aria-label={`Confirm bus arrived. ${starCount || 0} people confirmed.`}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24"
+                  fill={myVoted ? 'currentColor' : 'none'}
+                  stroke="currentColor" strokeWidth="2"
+                  strokeLinecap="round" strokeLinejoin="round"
+                  style={{ transition: 'all 0.2s ease' }}
+                >
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                </svg>
+                {starCount > 0 && <span className="bus-card__star-count">{starCount}</span>}
+              </button>
+            </div>
           ) : (
             <>
               <span className={`bus-card__status bus-card__status--${status.tone}`}>
@@ -449,6 +601,36 @@ function BusCard({ dep, stopName, now, user, onOpenAuth, onUserRefresh, index })
                   {showFeedback ? "✕ Close" : "✎ Suggest timing"}
                 </button>
               )}
+              {/* ── Star reliability vote ── */}
+              <button
+                className={`bus-card__star-btn ${myVoted ? "bus-card__star-btn--active" : ""}`}
+                title={myVoted ? "Remove your reliability confirmation" : "Confirm this bus is running today"}
+                onClick={() => {
+                  if (!user) {
+                    if (onOpenAuth) onOpenAuth();
+                    return;
+                  }
+                  setShowStarPanel((v) => !v);
+                }}
+                disabled={starLoading}
+                aria-label={`Reliability star. ${starCount || 0} people confirmed.`}
+              >
+                <svg
+                  width="14" height="14"
+                  viewBox="0 0 24 24"
+                  fill={myVoted ? 'currentColor' : 'none'}
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  style={{ transition: 'all 0.2s ease' }}
+                >
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                </svg>
+                {starCount > 0 && (
+                  <span className="bus-card__star-count">{starCount}</span>
+                )}
+              </button>
             </>
           )}
         </div>
@@ -463,16 +645,64 @@ function BusCard({ dep, stopName, now, user, onOpenAuth, onUserRefresh, index })
           onUserRefresh={onUserRefresh}
         />
       )}
+
+      {showStarPanel && (
+        <div className="fb-panel" role="dialog" aria-label="Confirm Reliability">
+          <div className="fb-panel__header">
+            <span className="fb-panel__title">
+               Reliability Confirmation
+            </span>
+            <button className="fb-panel__close" onClick={() => setShowStarPanel(false)}>✕</button>
+          </div>
+          <div style={{ padding: "0 12px 12px", display: "flex", flexDirection: "column", gap: "10px" }}>
+            <p style={{ margin: 0, fontSize: "14px", color: "var(--text-secondary)" }}>
+              {myVoted 
+                ? "You have marked this bus as reliable. Do you want to remove your confirmation?" 
+                : "Did you travel on this bus today? Confirming helps others know it's running on schedule."}
+            </p>
+            <button
+              style={{
+                padding: "10px",
+                background: myVoted ? "var(--border)" : "var(--brand)",
+                color: myVoted ? "var(--text-primary)" : "#fff",
+                border: "none",
+                borderRadius: "6px",
+                fontWeight: "600",
+                cursor: "pointer",
+                transition: "opacity 0.2s"
+              }}
+              onClick={() => {
+                onStarToggle && onStarToggle(dep.busKey || `${stopName}_${dep.time}_${dep.operator}`);
+                setShowStarPanel(false);
+              }}
+              disabled={starLoading}
+            >
+              {starLoading ? "Processing..." : (myVoted ? "Remove Confirmation" : "Yes, I Confirm")}
+            </button>
+          </div>
+        </div>
+      )}
     </li>
   );
 }
 
+// ── Weather alert severity ────────────────────────────────────────
+function weatherAlert(code, precipMm) {
+  // WMO weather codes: https://open-meteo.com/en/docs
+  if (code >= 95 || precipMm >= 30) return { level: "red", icon: "SLEET", label: "Storm Warning" };
+  if (code >= 80 || precipMm >= 15) return { level: "orange", icon: "RAIN", label: "Rain Alert" };
+  if (code >= 61) return { level: "blue", icon: "RAIN", label: "Drizzle Alert" };
+  return null; // no banner for light rain or clear
+}
+
 // ── Dashboard ────────────────────────────────────────────────────
 export default function Dashboard() {
+  const { isDark, toggle: toggleDark } = useDarkMode();
   const [now, setNow] = useState(new Date());
   const [activeSection, setActiveSection] = useState("buses");
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [showLogoutMenu, setShowLogoutMenu] = useState(false);
+  const [ksrtcData, setKsrtcData] = useState([]);
   const [user, setUser] = useState(() => {
     try {
       const saved = localStorage.getItem("transpo_user");
@@ -525,6 +755,95 @@ export default function Dashboard() {
 
   const listRef = useRef(null);
 
+  // ── Flood / Rain Alert (Open-Meteo — Pala, Kerala) ───────────────
+  const [weatherBanner, setWeatherBanner] = useState(null);
+  const [currentWeather, setCurrentWeather] = useState({ isRain: false, isCloudy: false });
+  const [weatherDismissed, setWeatherDismissed] = useState(false);
+  useEffect(() => {
+    const CACHE_KEY = "transpo_weather_cache";
+    const CACHE_TTL = 30 * 60 * 1000; // 30 minutes
+    
+    const fetchWeather = (bypassCache = false) => {
+      if (!bypassCache) {
+        try {
+          const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY));
+          if (cached && Date.now() - cached.ts < CACHE_TTL) {
+            setWeatherBanner(cached.banner);
+            setCurrentWeather({ isRain: cached.isRain, isCloudy: cached.isCloudy });
+            return;
+          }
+        } catch { /* ignore */ }
+      }
+      
+      // Pala coordinates — Kottayam district, Kerala
+      fetch(
+        "https://api.open-meteo.com/v1/forecast?latitude=9.7167&longitude=76.6333" +
+        "&hourly=precipitation,weathercode&current_weather=true&timezone=Asia%2FKolkata&forecast_days=1",
+        { signal: AbortSignal.timeout(6000) }
+      )
+        .then((r) => r.json())
+        .then((data) => {
+          const weathercode = data?.current_weather?.weathercode || 0;
+          const isRain = weathercode >= 50 && weathercode < 100;
+          const isCloudy = weathercode >= 1 && weathercode <= 3;
+          
+          // Use current weather for alert instead of max forecast for the day
+          const currentPrecip = data?.current_weather?.precipitation || 0;
+          const alert = weatherAlert(weathercode, currentPrecip);
+          const bannerPayload = alert ? { ...alert, precipMm: Math.round(currentPrecip) } : null;
+          setWeatherBanner(bannerPayload);
+          setCurrentWeather({ isRain, isCloudy });
+          try {
+            sessionStorage.setItem(CACHE_KEY, JSON.stringify({ banner: bannerPayload, isRain, isCloudy, ts: Date.now() }));
+          } catch { /* ignore */ }
+        })
+        .catch(() => { /* no banner on error */ });
+    };
+
+    fetchWeather(); // Initial fetch
+    
+    // Set up live polling every 15 minutes (bypass cache)
+    const intervalId = setInterval(() => {
+      fetchWeather(true);
+    }, 15 * 60 * 1000);
+    
+    return () => clearInterval(intervalId);
+  }, []);
+
+  // ── Bus Stars (community reliability votes) ────────────────────
+  const [starCounts, setStarCounts] = useState({});   // bus_key → count
+  const [myStars, setMyStars] = useState({});          // bus_key → bool (did I vote?)
+  const [starLoading, setStarLoading] = useState({}); // bus_key → bool
+
+  useEffect(() => {
+    fetch(`${API_BASE}/bus-stars/today/`, { signal: AbortSignal.timeout(4000) })
+      .then((r) => r.ok ? r.json() : null)
+      .then((data) => { if (data?.stars) setStarCounts(data.stars); })
+      .catch(() => { });
+  }, []);
+
+  const handleStarToggle = useCallback(async (busKey) => {
+    if (!user) { setIsAuthModalOpen(true); return; }
+    const key = busKey.toLowerCase();
+    setStarLoading((s) => ({ ...s, [key]: true }));
+    try {
+      const res = await fetch(`${API_BASE}/bus-stars/`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ bus_key: key, roll_number: user.roll_number }),
+        signal: AbortSignal.timeout(4000),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setStarCounts((s) => ({ ...s, [data.bus_key]: data.count }));
+        setMyStars((s) => ({ ...s, [data.bus_key]: data.user_voted }));
+      }
+    } catch { /* ignore network err */ }
+    finally {
+      setStarLoading((s) => ({ ...s, [key]: false }));
+    }
+  }, [user]);
+
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(t);
@@ -534,11 +853,25 @@ export default function Dashboard() {
     if (listRef.current) listRef.current.scrollTop = 0;
   }, [activeStopId, busView]);
 
+  useEffect(() => {
+    if (activeStopId === "ernakulam") {
+      fetch(`${API_BASE}/ksrtc/schedule?source=Ernakulam&destination=Pala`, { signal: AbortSignal.timeout(6000) })
+        .then((r) => r.json())
+        .then((data) => {
+          if (data && data.buses) setKsrtcData(data.buses);
+        })
+        .catch(console.error);
+    }
+  }, [activeStopId]);
+
   const activeStop = STOPS.find((s) => s.id === activeStopId) || STOPS[0];
 
   const departures = useMemo(
     () => {
-      let deps = resolveDepartures(activeStop, now, destFilter);
+      // Inject dynamically fetched KSRTC data if Ernakulam is selected
+      const stopData = activeStop.id === "ernakulam" ? { ...activeStop, departures: ksrtcData } : activeStop;
+      
+      let deps = resolveDepartures(stopData, now, destFilter);
       if (activeStop.id === "pala" && boardingFilter !== "All") {
         deps = deps.filter(dep => {
           const note = (dep.note || "").toLowerCase();
@@ -556,7 +889,7 @@ export default function Dashboard() {
       }
       return deps;
     },
-    [activeStop.id, now, destFilter, boardingFilter]
+    [activeStop, ksrtcData, now, destFilter, boardingFilter]
   );
 
   const nextBus = departures.find((d) => d.msLeft >= -60000 && !d.isWeekendNoService);
@@ -658,76 +991,89 @@ export default function Dashboard() {
     <div className="dash">
       {/* ── Header ── */}
       <header className="dash__header">
-        <div className="dash__brand">
-          <img src="/transpo-logo.png" alt="Transpo" className="dash__logo" />
-          <div className="dash__brand-text">
-            <span className="dash__brand-name">TRANSPO</span>
-            <span className="dash__brand-sub">IIIT Kottayam · Smart Campus Mobility</span>
+        {/* Top Row: Brand & Partner Logos */}
+        <div className="dash__header-top">
+          <div className="dash__brand">
+            <img src="/transpo-logo.png" alt="Transpo" className="dash__logo" />
+            <div className="dash__brand-text">
+              <span className="dash__brand-name">TRANSPO</span>
+              <span className="dash__brand-sub">IIIT Kottayam · Smart Campus Mobility</span>
+            </div>
+          </div>
+          <div className="dash__header-logos">
+            <img src={isDark ? "/Trendles-dark-text-alt.png" : "/trendles_logo.png"} alt="Trendles" className="dash__partner-img--trendles" title="Trendles" />
+            <img src={isDark ? "/iiitkottayam_logo_white.PNG" : "/iiitk_logo.png"} alt="IIIT Kottayam" className="dash__partner-img--iiitk" title="IIIT Kottayam" />
           </div>
         </div>
-        <div className="dash__header-right">
-          <div className="dash__header-logos">
-            <img src="/trendles_logo.png" alt="Trendles" className="dash__partner-img--trendles" title="Trendles" />
-            <img src="/iiitk_logo.png" alt="IIIT Kottayam" className="dash__partner-img--iiitk" title="IIIT Kottayam" />
+
+        {/* Bottom Row: Clock & Controls */}
+        <div className="dash__header-bottom">
+          <div className="dash__header-clock" aria-live="polite">
+            <span className="dash__clock-dot"></span>
+            {formatClock(now)}
           </div>
-          <div className="dash__time-auth-stack">
-            <div className="dash__clock-wrap">
-              <span className="dash__clock-dot" />
-              <span className="dash__clock">{formatClock(now)}</span>
-            </div>
+          <div className="dash__header-controls">
+            <button
+              className="dark-toggle"
+              onClick={toggleDark}
+              aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+              title={isDark ? "Light mode" : "Dark mode"}
+            >
+              <span className="dark-toggle__track-icon dark-toggle__track-icon--sun">🌙</span>
+              <span className="dark-toggle__track-icon dark-toggle__track-icon--moon">☀️</span>
+              <span className="dark-toggle__knob" />
+            </button>
             {user ? (
-              <div className="dash__user-badge" style={{ position: "relative", display: "flex", alignItems: "center", gap: "6px", background: "#f8fafc", border: "1px solid #cbd5e1", padding: "4px 10px", borderRadius: "16px" }}>
-                <span className="dash__user-info" style={{ fontWeight: 700, color: "#1e293b", fontSize: "12px", margin: 0, textTransform: "capitalize" }}>
+              <div 
+                className="dash__user-badge-inner" 
+                onClick={() => setShowLogoutMenu(!showLogoutMenu)}
+                title="Account Menu"
+                style={{ position: "relative", display: "flex", alignItems: "center", gap: "6px", padding: "4px 10px", borderRadius: "16px", border: "1px solid var(--border-mid)", background: "var(--surface-1)", cursor: "pointer", userSelect: "none" }}
+              >
+                <span className="dash__user-name" style={{ fontWeight: 700, color: "var(--text-primary)", fontSize: "12px", margin: 0, textTransform: "capitalize" }}>
                   {formatUserName(user)}
                 </span>
-                <button
-                  className="dash__dots-btn"
-                  onClick={() => setShowLogoutMenu(!showLogoutMenu)}
-                  title="Account Menu"
-                  style={{ background: "transparent", border: "none", cursor: "pointer", fontSize: "18px", lineHeight: 1, color: "#475569", padding: "0 2px" }}
-                >
-                  ⋮
-                </button>
+                <span style={{ fontSize: "14px" }}>👤</span>
                 {showLogoutMenu && (
-                  <div style={{
+                  <div className="dash__logout-dropdown" style={{
                     position: "absolute",
                     right: 0,
                     top: "100%",
                     marginTop: "6px",
-                    background: "#ffffff",
-                    border: "1px solid #e2e8f0",
                     borderRadius: "8px",
-                    boxShadow: "0 10px 25px rgba(15, 23, 42, 0.15)",
                     padding: "6px",
-                    zIndex: 999,
-                    minWidth: "110px"
+                    zIndex: 1100,
+                    minWidth: "140px",
+                    background: isDark ? "#1f2937" : "#ffffff",
+                    border: "1px solid var(--border)",
+                    boxShadow: "var(--shadow-md)",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "4px"
                   }}>
-                    <button
-                      onClick={() => {
+                    <div
+                      className="dash__logout-item"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setActiveSection("profile");
+                        setShowLogoutMenu(false);
+                      }}
+                      style={{ padding: "8px 12px", cursor: "pointer", fontSize: "13px", fontWeight: 600, borderRadius: "6px", display: "flex", alignItems: "center", gap: "8px" }}
+                    >
+                      👤 Profile
+                    </div>
+                    <div
+                      className="dash__logout-item"
+                      onClick={(e) => {
+                        e.stopPropagation();
                         localStorage.removeItem("transpo_user");
                         setUser(null);
                         setShowLogoutMenu(false);
                       }}
-                      style={{
-                        width: "100%",
-                        padding: "8px 12px",
-                        textAlign: "left",
-                        background: "transparent",
-                        border: "none",
-                        color: "#ef4444",
-                        fontWeight: 600,
-                        cursor: "pointer",
-                        borderRadius: "6px",
-                        fontSize: "13px",
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "6px"
-                      }}
-                      onMouseOver={(e) => e.currentTarget.style.background = "#fef2f2"}
-                      onMouseOut={(e) => e.currentTarget.style.background = "transparent"}
+                      style={{ padding: "8px 12px", cursor: "pointer", fontSize: "13px", fontWeight: 600, borderRadius: "6px", display: "flex", alignItems: "center", gap: "8px", color: "var(--error-light)" }}
                     >
                       🚪 Log out
-                    </button>
+                    </div>
                   </div>
                 )}
               </div>
@@ -748,6 +1094,30 @@ export default function Dashboard() {
             <span className="sunday-banner__text">
               <strong>Sunday Schedule Notice:</strong> Sunday bus timings are uncertain and bus frequency will be less. Please verify with local enquiry.
             </span>
+          </div>
+        </div>
+      )}
+
+      {/* ── Weather / Flood Alert Banner ── */}
+      {weatherBanner && !weatherDismissed && (
+        <div className={`weather-banner weather-banner--${weatherBanner.level}`} role="alert">
+          <div className="weather-banner__inner">
+            <AnimatedWeather
+              icon={weatherBanner.icon || 'RAIN'}
+              color={
+                weatherBanner.level === 'red'
+                  ? (isDark ? '#fca5a5' : '#b91c1c')
+                  : weatherBanner.level === 'orange'
+                    ? (isDark ? '#fdba74' : '#c2410c')
+                    : (isDark ? '#93c5fd' : '#1d4ed8')
+              }
+              size={32}
+              animate={true}
+            />
+            <span className="weather-banner__text">
+              <strong>{weatherBanner.label}</strong> · Buses may be delayed. Plan ahead.
+            </span>
+            <button className="weather-banner__close" onClick={() => setWeatherDismissed(true)} title="Dismiss">✕</button>
           </div>
         </div>
       )}
@@ -842,9 +1212,11 @@ export default function Dashboard() {
                       </select>
                     </div>
 
-                    <button type="button" className="swap-btn" onClick={handleSwap} title="Swap stops" aria-label="Swap departure and destination">
-                      ⇆
-                    </button>
+                    <div className="swap-btn-wrap">
+                      <button type="button" className="swap-btn" onClick={handleSwap} title="Swap stops" aria-label="Swap departure and destination">
+                        ⇆
+                      </button>
+                    </div>
 
                     <div className="input-group">
                       <label>To (Destination)</label>
@@ -899,34 +1271,27 @@ export default function Dashboard() {
                 const ticketInfo = getTicketPriceInfo(nextBus, activeStop.name);
                 // Activate slider only 30 mins before the bus, otherwise it stays parked (0)
                 const progress = Math.max(0, Math.min(100, 100 - (nextMsLeft / (30 * 60000)) * 100));
+                const isNight = now.getHours() < 6 || now.getHours() >= 18;
                 return (
-                  <div className="dash__next-bar" style={{ position: "relative", minHeight: "80px", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "16px", borderBottom: "4px solid rgba(0,0,0,0.15)", padding: "16px" }}>
-                    
+                  <div className="dash__next-bar" style={{ position: "relative", minHeight: "80px", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "16px", background: "linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%)", borderBottom: "4px solid rgba(0,0,0,0.15)", padding: "16px", borderRadius: "var(--radius-md)", color: "white" }}>
+
                     {/* Left Section (Text + Slider) */}
                     <div style={{ display: "flex", flexDirection: "column", gap: "16px", flex: 1, minWidth: 0 }}>
-                      
+
                       {/* Top: 1-line Text */}
                       <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "nowrap", overflowX: "auto", scrollbarWidth: "none", msOverflowStyle: "none" }}>
                         <style>{`div::-webkit-scrollbar { display: none; }`}</style>
                         <span className="dash__next-label" style={{ whiteSpace: "nowrap", opacity: 0.9 }}>Next bus</span>
-                        
+
                         {!(nextBus.type === "ksrtc" && nextBus.operator.toUpperCase() === "KSRTC") && (
                           <span className="dash__next-op" style={{ fontSize: "16px", fontWeight: 700, whiteSpace: "nowrap", flexShrink: 0 }}>{nextBus.operator}</span>
                         )}
-                        
-                        <span className={`bus-card__type-badge bus-card__type-badge--${nextBus.type} dash__next-badge`} style={{ whiteSpace: "nowrap", flexShrink: 0 }}>
-                          {nextBus.type === "ksrtc" ? "KSRTC" : "Private"}
-                        </span>
-                        
-                        <span className="dash__next-price" style={{ fontSize: "13px", fontWeight: 700, background: "rgba(255,255,255,0.2)", padding: "4px 10px", borderRadius: "6px", border: "1px solid rgba(255,255,255,0.3)", marginLeft: "4px", whiteSpace: "nowrap", flexShrink: 0 }}>
-                          {ticketInfo.price}
-                        </span>
-                        
-                        {ticketInfo.note && (
-                          <span className="dash__next-price-note" style={{ fontSize: "12px", fontWeight: 600, background: "rgba(255,255,255,0.2)", padding: "4px 10px", borderRadius: "6px", border: "1px solid rgba(255,255,255,0.3)", whiteSpace: "nowrap", flexShrink: 0 }}>
-                            {ticketInfo.note}
-                          </span>
-                        )}
+
+                        <FlipBox items={[
+                          { id: 'type', label: nextBus.type === "ksrtc" ? "KSRTC" : "Private" },
+                          { id: 'price', label: ticketInfo.price },
+                          ...(ticketInfo.note ? [{ id: 'note', label: ticketInfo.note }] : [])
+                        ]} />
                       </div>
 
                       {/* Bottom: Moving Slider */}
@@ -940,24 +1305,53 @@ export default function Dashboard() {
                           <span style={{ position: "absolute", left: "15%", bottom: "8px", fontSize: "16px", opacity: progress >= 15 ? 1 : 0.7, transition: "opacity 0.3s", zIndex: 5 }}>🌲</span>
                           <span style={{ position: "absolute", left: "45%", bottom: "8px", fontSize: "16px", opacity: progress >= 45 ? 1 : 0.7, transition: "opacity 0.3s", zIndex: 5 }}>🌲</span>
                           <span style={{ position: "absolute", left: "80%", bottom: "8px", fontSize: "16px", opacity: progress >= 80 ? 1 : 0.7, transition: "opacity 0.3s", zIndex: 5 }}>🌲</span>
-                          
+
+                          {currentWeather.isRain && (
+                            <>
+                              <span style={{ position: "absolute", left: "25%", top: "-10px", width: "14px", height: "14px", animation: "fall 1s linear infinite", opacity: 0.5, zIndex: 6, color: "#93c5fd" }}>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21a7 7 0 0 1-7-7c0-2.05 1.25-4.46 3.53-7.23A46.2 46.2 0 0 1 12 3a46.2 46.2 0 0 1 3.47 3.77C17.75 9.54 19 11.95 19 14a7 7 0 0 1-7 7Z"/></svg>
+                              </span>
+                              <span style={{ position: "absolute", left: "55%", top: "-10px", width: "14px", height: "14px", animation: "fall 1.2s linear infinite 0.2s", opacity: 0.5, zIndex: 6, color: "#93c5fd" }}>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21a7 7 0 0 1-7-7c0-2.05 1.25-4.46 3.53-7.23A46.2 46.2 0 0 1 12 3a46.2 46.2 0 0 1 3.47 3.77C17.75 9.54 19 11.95 19 14a7 7 0 0 1-7 7Z"/></svg>
+                              </span>
+                              <span style={{ position: "absolute", left: "75%", top: "-10px", width: "14px", height: "14px", animation: "fall 1.1s linear infinite 0.5s", opacity: 0.5, zIndex: 6, color: "#93c5fd" }}>
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21a7 7 0 0 1-7-7c0-2.05 1.25-4.46 3.53-7.23A46.2 46.2 0 0 1 12 3a46.2 46.2 0 0 1 3.47 3.77C17.75 9.54 19 11.95 19 14a7 7 0 0 1-7 7Z"/></svg>
+                              </span>
+                              <style>{`@keyframes fall { 0% { transform: translateY(0); opacity: 0.8; } 100% { transform: translateY(24px); opacity: 0; } }`}</style>
+                            </>
+                          )}
+
                           <span style={{ position: "absolute", bottom: "0px", left: `calc(${progress}% - 12px)`, fontSize: "20px", filter: "drop-shadow(0 2px 2px rgba(0,0,0,0.3))", transition: "left 1s linear", zIndex: 10 }}>
                             🚌
                           </span>
                         </div>
                       ) : (
                         <div className="dash__next-slider" style={{ position: "relative", width: "100%", height: "24px", marginTop: "4px" }}>
-                           <span style={{ fontSize: "13px", color: "rgba(255,255,255,0.8)", fontStyle: "italic" }}>Schedules completed for today.</span>
+                          <span style={{ fontSize: "13px", color: "rgba(255,255,255,0.8)", fontStyle: "italic" }}>Schedules completed for today.</span>
                         </div>
                       )}
                     </div>
 
-                    {/* Right Section (Time) */}
-                    <div className="dash__next-bar-right" style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", zIndex: 2, whiteSpace: "nowrap", flexShrink: 0 }}>
-                      <span className="dash__next-time" style={{ fontSize: "28px", fontWeight: 800, lineHeight: "1" }}>{nextBus.time}</span>
+                    {/* Right Section (Weather & Time) */}
+                    <div className="dash__next-bar-right" style={{ display: "flex", alignItems: "center", gap: "12px", zIndex: 2, flexShrink: 0 }}>
+                      {/* Weather Icon */}
+                      <div style={{ display: "flex", alignItems: "center", color: "var(--brand-light)" }}>
+                        {currentWeather.isRain ? (
+                          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6"/><path d="M8 14v6"/><path d="M12 16v6"/></svg>
+                        ) : isNight ? (
+                          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                        ) : currentWeather.isCloudy ? (
+                          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="M20 12h2"></path><path d="m19.07 4.93-1.41 1.41"></path><path d="M15.94 13.94A5 5 0 0 0 12 7 5 5 0 0 0 7.06 13.94"></path><path d="M17.5 19a4.5 4.5 0 0 0 2.9-7.7 7 7 0 0 0-13-1.6A5 5 0 0 0 8 19h9.5Z"></path></svg>
+                        ) : (
+                          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="sun-spin"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+                        )}
+                      </div>
+                      <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", whiteSpace: "nowrap" }}>
+                        <span className="dash__next-time" style={{ fontSize: "28px", fontWeight: 800, lineHeight: "1" }}>{nextBus.time}</span>
                       <span className="dash__next-countdown" style={{ fontSize: "12px", opacity: 0.9, marginTop: "4px" }}>
                         ⏳ {formatCountdown(nextMsLeft)}
                       </span>
+                      </div>
                     </div>
                   </div>
                 );
@@ -1002,18 +1396,25 @@ export default function Dashboard() {
                   </div>
                 )}
                 <ul className="dash__card-list" ref={listRef}>
-                  {departures.map((dep, idx) => (
-                    <BusCard
-                      key={dep._key}
-                      dep={dep}
-                      stopName={activeStop.name}
-                      now={now}
-                      user={user}
-                      onOpenAuth={() => setIsAuthModalOpen(true)}
-                      onUserRefresh={refreshUser}
-                      index={idx}
-                    />
-                  ))}
+                  {departures.map((dep, idx) => {
+                    const bKey = `${activeStop.name}_${dep.time}_${dep.operator}`.toLowerCase();
+                    return (
+                      <BusCard
+                        key={dep._key}
+                        dep={{ ...dep, busKey: bKey }}
+                        stopName={activeStop.name}
+                        now={now}
+                        user={user}
+                        onOpenAuth={() => setIsAuthModalOpen(true)}
+                        onUserRefresh={refreshUser}
+                        index={idx}
+                        starCount={starCounts[bKey] || 0}
+                        myVoted={myStars[bKey] || false}
+                        onStarToggle={handleStarToggle}
+                        starLoading={starLoading[bKey] || false}
+                      />
+                    );
+                  })}
                   {departures.length === 0 ? (
                     <li className="dash__empty">
                       <span className="dash__empty-icon">—</span>
@@ -1033,6 +1434,14 @@ export default function Dashboard() {
         </>
       )}
 
+      {/* ── Profile Section ── */}
+      {activeSection === "profile" && (
+        <ProfileSection
+          user={user}
+          onOpenAuth={() => setIsAuthModalOpen(true)}
+        />
+      )}
+
       {/* ── Auth Modal ── */}
       {isAuthModalOpen && (
         <AuthModal
@@ -1049,9 +1458,9 @@ export default function Dashboard() {
       <footer className="dash__footer">
         <div className="dash__footer-content">
           <div className="dash__footer-logos">
-            <img src="/trendles_logo.png" alt="Trendles" className="footer-logo--trendles" />
+            <img src={isDark ? "/Trendles-dark-text-alt.png" : "/trendles_logo.png"} alt="Trendles" className="footer-logo--trendles" />
             <span className="footer-logo-sep">✕</span>
-            <img src="/iiitk_logo.png" alt="IIIT Kottayam" className="footer-logo--iiitk" />
+            <img src={isDark ? "/iiitkottayam_logo_white.PNG" : "/iiitk_logo.png"} alt="IIIT Kottayam" className="footer-logo--iiitk" />
           </div>
           <div className="dash__footer-info">
             <span className="dash__footer-tagline"><strong>Transpo</strong> · Smart Campus Mobility for IIIT Kottayam</span>
@@ -1070,6 +1479,8 @@ export default function Dashboard() {
         <p style={{ margin: "0 0 4px 0" }}>Developed by - <strong>Waseem Irfan</strong></p>
         <p style={{ margin: 0 }}>Powered By - <strong>Team Trendles</strong></p>
       </div>
+
+
     </div>
   );
 }

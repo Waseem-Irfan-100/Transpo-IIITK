@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, Boolean
+from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, Boolean, Date
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from .database import Base
@@ -26,7 +26,6 @@ class Route(Base):
     name = Column(String, index=True)          # e.g., "Downtown Express"
     route_number = Column(String, index=True)  # e.g., "Route 101"
 
-    # One route can have many scheduled stops
     schedules = relationship("Schedule", back_populates="route")
 
 
@@ -34,8 +33,8 @@ class Schedule(Base):
     __tablename__ = "schedules"
 
     id = Column(Integer, primary_key=True, index=True)
-    stop_name = Column(String, index=True)     # e.g., "Central Station"
-    arrival_time = Column(String)              # e.g., "08:30 AM"
+    stop_name = Column(String, index=True)
+    arrival_time = Column(String)
     route_id = Column(Integer, ForeignKey("routes.id"))
 
     route = relationship("Route", back_populates="schedules")
@@ -46,12 +45,12 @@ class Feedback(Base):
     __tablename__ = "feedback"
 
     id = Column(Integer, primary_key=True, index=True)
-    stop_from = Column(String, index=True)     # e.g., "Nechipuzhoor"
-    bus_time = Column(String, index=True)      # e.g., "08:35"
-    operator = Column(String, nullable=True)   # e.g., "St. Rocky's"
-    comment = Column(String)                   # free-text correction note
-    submitted_by = Column(String, nullable=True) # roll number of submitting user
-    is_verified = Column(Boolean, default=False) # whether admin has reviewed & rewarded
+    stop_from = Column(String, index=True)
+    bus_time = Column(String, index=True)
+    operator = Column(String, nullable=True)
+    comment = Column(String)
+    submitted_by = Column(String, nullable=True)
+    is_verified = Column(Boolean, default=False)
     submitted_at = Column(DateTime(timezone=True), server_default=func.now())
 
 
@@ -61,8 +60,8 @@ class AutoContact(Base):
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String, index=True)
     phone = Column(String, index=True)
-    stand_location = Column(String, index=True)  # e.g., "Nechipuzhoor", "Valavoor", "IIIT Gate"
-    submitted_by = Column(String, nullable=True) # roll number of submitting user
+    stand_location = Column(String, index=True)
+    submitted_by = Column(String, nullable=True)
     is_verified = Column(Boolean, default=False)
     submitted_at = Column(DateTime(timezone=True), server_default=func.now())
 
@@ -73,8 +72,36 @@ class CabDriver(Base):
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String, index=True)
     phone = Column(String, index=True)
-    vehicle_type = Column(String)               # e.g., "Sedan", "Innova 7-Seater", "Traveller"
+    vehicle_type = Column(String)
     base_location = Column(String)
-    notes = Column(String, nullable=True)       # e.g., "Available 24/7 for Airport & Rly Station"
+    notes = Column(String, nullable=True)
     is_verified = Column(Boolean, default=True)
+    submitted_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class BusStar(Base):
+    """
+    Community reliability vote for a specific bus departure.
+    Each user can vote once per bus_key per calendar day.
+    bus_key format: "{stop}_{time}_{operator}"
+    Stars reset daily — queries are always filtered by star_date = today.
+    """
+    __tablename__ = "bus_stars"
+
+    id = Column(Integer, primary_key=True, index=True)
+    bus_key = Column(String, index=True)        # e.g. "nechipuzhoor_08:35_st. rocky's"
+    roll_number = Column(String, index=True)    # voter's roll number
+    star_date = Column(Date, index=True)        # date of vote (daily reset)
+    starred_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class IssueReport(Base):
+    """General user-submitted issue or feedback about the Transpo app."""
+    __tablename__ = "issue_reports"
+
+    id = Column(Integer, primary_key=True, index=True)
+    category = Column(String, index=True)       # 'Bug', 'Wrong Schedule', 'UI', 'Missing Route', 'Other'
+    message = Column(String)
+    submitted_by = Column(String, nullable=True) # roll number (nullable for guests)
+    status = Column(String, default="open")      # 'open', 'in_review', 'resolved'
     submitted_at = Column(DateTime(timezone=True), server_default=func.now())

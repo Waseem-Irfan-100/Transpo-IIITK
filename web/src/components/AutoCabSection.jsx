@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import "./AutoCabSection.css";
 
-const API_BASE = "http://127.0.0.1:8001";
+const API_BASE = import.meta.env.VITE_API_BASE || "http://10.10.0.107:8000";
 
 const FALLBACK_AUTOS = [
   // ── IIIT Auto Stand ──
@@ -79,10 +79,11 @@ let cachedPendingFeedbacks = null;
 export function AutoSection({ user, onOpenAuth, onUserRefresh }) {
   const [autos, setAutos] = useState(() => cachedAutos || FALLBACK_AUTOS);
   const [pendingFeedbacks, setPendingFeedbacks] = useState(() => cachedPendingFeedbacks || []);
+  const [pendingFeedbackGroups, setPendingFeedbackGroups] = useState([]);
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState("directory"); // 'directory' | 'suggest' | 'admin'
   const [standFilter, setStandFilter] = useState("All");
-  
+
   // Suggest form state
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -124,6 +125,7 @@ export function AutoSection({ user, onOpenAuth, onUserRefresh }) {
         const data = await res.json();
         cachedPendingFeedbacks = data.feedbacks || [];
         setPendingFeedbacks(cachedPendingFeedbacks);
+        setPendingFeedbackGroups(data.feedback_groups || []);
       }
     } catch {
       // Ignore fallback errors
@@ -166,22 +168,35 @@ export function AutoSection({ user, onOpenAuth, onUserRefresh }) {
         if (onUserRefresh) onUserRefresh();
         setTimeout(() => setSubmitStatus("idle"), 3000);
       } else {
-        throw new Error();
+        const err = await res.json().catch(() => ({}));
+        if (res.status === 409) {
+          throw new Error(err.detail?.message || "This contact is already registered.");
+        }
+        if (res.status === 429) {
+          throw new Error("Too many requests. Please wait a minute before trying again.");
+        }
+        throw new Error("Failed to submit suggestion.");
       }
-    } catch {
-      const localNew = {
-        id: Date.now(),
-        name: name.trim(),
-        phone: phone.trim(),
-        stand_location: stand,
-        submitted_by: user ? user.roll_number : null,
-        is_verified: false,
-      };
-      setAutos((prev) => [localNew, ...prev]);
-      setSubmitStatus("success");
-      setName("");
-      setPhone("");
-      setTimeout(() => setSubmitStatus("idle"), 3000);
+    } catch (error) {
+      if (error.message.includes("Failed to fetch")) {
+        // Fallback for offline mode
+        const localNew = {
+          id: Date.now(),
+          name: name.trim(),
+          phone: phone.trim(),
+          stand_location: stand,
+          submitted_by: user ? user.roll_number : null,
+          is_verified: false,
+        };
+        setAutos((prev) => [localNew, ...prev]);
+        setSubmitStatus("success");
+        setName("");
+        setPhone("");
+        setTimeout(() => setSubmitStatus("idle"), 3000);
+      } else {
+        setSubmitStatus("idle");
+        setSubmitError(error.message);
+      }
     }
   };
 
@@ -241,11 +256,11 @@ export function AutoSection({ user, onOpenAuth, onUserRefresh }) {
 
   const verifiedAutos = autos.filter((a) => a.is_verified);
   const pendingAutos = autos.filter((a) => !a.is_verified);
-  const totalPendingCount = pendingAutos.length + pendingFeedbacks.length;
+  const totalPendingCount = pendingAutos.length + pendingFeedbackGroups.reduce((acc, g) => acc + g.requests.length, 0);
 
   const stands = ["All", "IIITK Gate", "Valavoor", "Nechipuzhoor", "Veranal", "Pala"];
-  const displayedAutos = standFilter === "All" 
-    ? verifiedAutos 
+  const displayedAutos = standFilter === "All"
+    ? verifiedAutos
     : verifiedAutos.filter((a) => a.stand_location === standFilter);
 
   return (
@@ -256,13 +271,13 @@ export function AutoSection({ user, onOpenAuth, onUserRefresh }) {
           <p>Instant connects with campus auto drivers. All public contacts are community verified.</p>
         </div>
         <div className="autocab-hero__actions">
-          <button 
+          <button
             className={`autocab-btn-tab ${activeTab === "directory" ? "is-active" : ""}`}
             onClick={() => setActiveTab("directory")}
           >
             📋 Directory ({verifiedAutos.length})
           </button>
-          <button 
+          <button
             className={`autocab-btn-tab ${activeTab === "suggest" ? "is-active" : ""}`}
             onClick={() => {
               if (!user && onOpenAuth) {
@@ -275,7 +290,7 @@ export function AutoSection({ user, onOpenAuth, onUserRefresh }) {
             ➕ Suggest Auto
           </button>
           {user && user.is_admin && (
-            <button 
+            <button
               className={`autocab-btn-tab autocab-btn-tab--admin ${activeTab === "admin" ? "is-active" : ""}`}
               onClick={() => {
                 fetchAdminQueue();
@@ -293,25 +308,25 @@ export function AutoSection({ user, onOpenAuth, onUserRefresh }) {
           <div className="filter-pills">
             <span className="filter-label">Filter Stand:</span>
             {stands.map((st) => {
-                const count = st === "All" 
-                  ? verifiedAutos.length 
-                  : verifiedAutos.filter((a) => a.stand_location === st).length;
-                return (
-                  <button 
-                    key={st}
-                    className={`pill-btn ${standFilter === st ? "is-active" : ""}`}
-                    onClick={() => setStandFilter(st)}
-                  >
-                    {st} ({count})
-                  </button>
-                );
-              })}
+              const count = st === "All"
+                ? verifiedAutos.length
+                : verifiedAutos.filter((a) => a.stand_location === st).length;
+              return (
+                <button
+                  key={st}
+                  className={`pill-btn ${standFilter === st ? "is-active" : ""}`}
+                  onClick={() => setStandFilter(st)}
+                >
+                  {st} ({count})
+                </button>
+              );
+            })}
           </div>
 
           {displayedAutos.length === 0 ? (
             <div className="empty-state">No verified autos available at {standFilter} stand right now.</div>
           ) : (
-            <ul className="autocab-list">
+            <ul className="autocab-list" key={standFilter}>
               {displayedAutos.map((auto) => (
                 <li key={auto.id} className="autocab-card">
                   <div className="card-info">
@@ -355,9 +370,9 @@ export function AutoSection({ user, onOpenAuth, onUserRefresh }) {
             </div>
           ) : (
             <form className="suggest-form" onSubmit={handleSuggest}>
-                {submitError && <div className="auth-error-banner" style={{marginBottom: "15px"}}><span>!</span> {submitError}</div>}
-                <div className="form-row">
-                  <label>Driver Name *</label>
+              {submitError && <div className="auth-error-banner" style={{ marginBottom: "15px" }}><span>!</span> {submitError}</div>}
+              <div className="form-row">
+                <label>Driver Name *</label>
                 <input
                   type="text"
                   placeholder="e.g. Ramesh (Early Morning Drops)"
@@ -433,28 +448,42 @@ export function AutoSection({ user, onOpenAuth, onUserRefresh }) {
                 </div>
               )}
 
-              {pendingFeedbacks.length > 0 && (
+              {pendingFeedbackGroups.length > 0 && (
                 <div style={{ marginTop: "1.5rem" }}>
-                  <h4 style={{ marginBottom: "0.75rem", color: "var(--text-primary)" }}>🚌 Pending Timing Corrections ({pendingFeedbacks.length})</h4>
+                  <h4 style={{ marginBottom: "0.75rem", color: "var(--text-primary)" }}>🚌 Pending Timing Corrections ({pendingFeedbackGroups.reduce((acc, g) => acc + g.requests.length, 0)})</h4>
                   <ul className="autocab-list">
-                    {pendingFeedbacks.map((fb) => (
-                      <li key={fb.id} className="autocab-card autocab-card--pending">
-                        <div className="card-info">
-                          <span className="stand-tag stand-tag--pending">⏱️ {fb.stop_from} · {fb.bus_time} ({fb.operator || "Bus"})</span>
-                          <p style={{ fontSize: "14px", margin: "6px 0 4px", color: "var(--text-primary)", fontWeight: "500" }}>
-                            &ldquo;{fb.comment}&rdquo;
-                          </p>
-                          <span className="contributor-badge">
-                            👤 Contributed by: <strong>{fb.submitted_by || "Anonymous"}</strong>
-                          </span>
+                    {pendingFeedbackGroups.map((group) => (
+                      <li key={group.bus_key} className="autocab-card autocab-card--pending" style={{ flexDirection: "column", alignItems: "stretch", gap: "12px" }}>
+                        <div className="card-info" style={{ borderBottom: "1px solid var(--border)", paddingBottom: "12px" }}>
+                          <span className="stand-tag stand-tag--pending">⏱️ {group.stop_from} · {group.bus_time} ({group.operator || "Bus"})</span>
                         </div>
-                        <div className="card-actions">
-                          <button onClick={() => handleVerifyFeedback(fb.id)} className="admin-btn admin-btn--verify">
-                            ✓ Verify & Approve
-                          </button>
-                          <button onClick={() => handleRejectFeedback(fb.id)} className="admin-btn admin-btn--reject">
-                            ✕ Reject
-                          </button>
+                        <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+                          {group.requests.map(fb => (
+                            <div key={fb.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", background: "var(--surface-1)", padding: "10px", borderRadius: "8px" }}>
+                              <div>
+                                <p style={{ fontSize: "14px", margin: "0 0 4px", color: "var(--text-primary)", fontWeight: "500" }}>
+                                  &ldquo;{fb.comment}&rdquo;
+                                </p>
+                                <span className="contributor-badge">
+                                  👤 Contributed by: <strong>{fb.submitted_by || "Anonymous"}</strong>
+                                </span>
+                              </div>
+                              <div className="card-actions" style={{ marginTop: 0 }}>
+                                <button onClick={() => {
+                                  handleVerifyFeedback(fb.id);
+                                  setPendingFeedbackGroups(prev => prev.map(g => g.bus_key === group.bus_key ? { ...g, requests: g.requests.filter(r => r.id !== fb.id) } : g).filter(g => g.requests.length > 0));
+                                }} className="admin-btn admin-btn--verify">
+                                  ✓ Verify & Approve
+                                </button>
+                                <button onClick={() => {
+                                  handleRejectFeedback(fb.id);
+                                  setPendingFeedbackGroups(prev => prev.map(g => g.bus_key === group.bus_key ? { ...g, requests: g.requests.filter(r => r.id !== fb.id) } : g).filter(g => g.requests.length > 0));
+                                }} className="admin-btn admin-btn--reject">
+                                  ✕ Reject
+                                </button>
+                              </div>
+                            </div>
+                          ))}
                         </div>
                       </li>
                     ))}
@@ -605,13 +634,13 @@ export function CabSection({ user, onOpenAuth, onUserRefresh }) {
           <p>Reliable sedans, SUVs, and travellers for railway drops, airport transfers, and group journeys.</p>
         </div>
         <div className="autocab-hero__actions">
-          <button 
+          <button
             className={`autocab-btn-tab ${activeTab === "directory" ? "is-active" : ""}`}
             onClick={() => setActiveTab("directory")}
           >
             📋 Directory ({verifiedCabs.length})
           </button>
-          <button 
+          <button
             className={`autocab-btn-tab ${activeTab === "suggest" ? "is-active" : ""}`}
             onClick={() => {
               if (!user && onOpenAuth) {
@@ -624,7 +653,7 @@ export function CabSection({ user, onOpenAuth, onUserRefresh }) {
             ➕ Suggest Cab
           </button>
           {user && user.is_admin && (
-            <button 
+            <button
               className={`autocab-btn-tab autocab-btn-tab--admin ${activeTab === "admin" ? "is-active" : ""}`}
               onClick={() => setActiveTab("admin")}
             >
@@ -681,9 +710,9 @@ export function CabSection({ user, onOpenAuth, onUserRefresh }) {
             </div>
           ) : (
             <form className="suggest-form" onSubmit={handleSuggest}>
-                {submitError && <div className="auth-error-banner" style={{marginBottom: "15px"}}><span>!</span> {submitError}</div>}
-                <div className="form-row">
-                  <label>Driver / Agency Name *</label>
+              {submitError && <div className="auth-error-banner" style={{ marginBottom: "15px" }}><span>!</span> {submitError}</div>}
+              <div className="form-row">
+                <label>Driver / Agency Name *</label>
                 <input
                   type="text"
                   placeholder="e.g. KC Travels / Renjith"

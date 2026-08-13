@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field
-from typing import List, Optional
-from datetime import datetime
+from typing import List, Optional, Dict
+from datetime import datetime, date
 
 # --- User & Auth Schemas ---
 class UserCreate(BaseModel):
@@ -11,7 +11,7 @@ class UserCreate(BaseModel):
     confirm_password: str           = Field(..., max_length=128)
     phone_number:     str           = Field(..., max_length=20)
     college_mail_id:  str           = Field(..., max_length=150)
-    otp_code:         str           = Field(..., min_length=6, max_length=6)  # Server-issued 6-digit OTP
+    otp_code:         str           = Field(..., min_length=6, max_length=6)
 
 class UserLogin(BaseModel):
     roll_number: str = Field(..., max_length=150)
@@ -20,11 +20,10 @@ class UserLogin(BaseModel):
 class SendOTPRequest(BaseModel):
     college_mail_id: str           = Field(..., max_length=150)
     name:            Optional[str] = Field(None, max_length=100)
-    # OTP is generated SERVER-SIDE — clients must NOT send a code
 
 class PasswordResetRequest(BaseModel):
     college_mail_id: str = Field(..., max_length=150)
-    otp_code:        str = Field(..., min_length=6, max_length=6)  # Server-issued 6-digit OTP
+    otp_code:        str = Field(..., min_length=6, max_length=6)
     new_password:    str = Field(..., min_length=8, max_length=128)
 
 class UserResponse(BaseModel):
@@ -126,6 +125,42 @@ class CabDriverResponse(CabDriverBase):
         from_attributes = True
 
 # --- Admin Unified Queue Schema ---
+class AdminFeedbackGroup(BaseModel):
+    bus_key: str
+    stop_from: str
+    bus_time: str
+    operator: Optional[str]
+    requests: List[FeedbackResponse] = []
+
 class AdminRequestList(BaseModel):
     feedbacks: List[FeedbackResponse] = []
+    feedback_groups: List[AdminFeedbackGroup] = []
     autos:     List[AutoContactResponse] = []
+
+# --- Bus Star Schemas ---
+class BusStarToggle(BaseModel):
+    bus_key:     str = Field(..., max_length=200)  # "{stop}_{time}_{operator}"
+    roll_number: str = Field(..., max_length=150)
+
+class BusStarResponse(BaseModel):
+    bus_key:     str
+    count:       int   # total stars for today
+    user_voted:  bool  # whether this user already voted today
+
+class BusStarCountMap(BaseModel):
+    date:   str
+    stars:  Dict[str, int]  # bus_key -> star count for today
+
+# --- Issue Report Schemas ---
+class IssueCreate(BaseModel):
+    category:     str            = Field(..., max_length=50)   # 'Bug', 'Wrong Schedule', 'UI', 'Missing Route', 'Other'
+    message:      str            = Field(..., max_length=1000)
+    submitted_by: Optional[str] = Field(None, max_length=150)
+
+class IssueResponse(IssueCreate):
+    id: int
+    status: str
+    submitted_at: datetime
+
+    class Config:
+        from_attributes = True

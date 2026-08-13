@@ -287,22 +287,27 @@
 }
 
 .action-btn--call {
-  background: var(--surface-2);
+  background: transparent;
   color: var(--text-primary);
   border: 1px solid var(--border-strong);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
 }
 
 .action-btn--call:hover {
-  background: var(--border-strong);
+  background: var(--surface-2);
+  border-color: var(--text-muted);
 }
 
 .action-btn--wa {
-  background: #25a050;
-  color: #ffffff;
+  background: var(--surface-1);
+  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
 }
 
 .action-btn--wa:hover {
-  background: #1d8c42;
+  background: rgba(16, 185, 129, 0.1);
+  border-color: #10b981;
 }
 
 .admin-btn {
@@ -479,4 +484,45 @@
     flex: 1;
     text-align: center;
   }
+}
+
+/* ================================================================
+   DARK MODE — AutoCabSection overrides
+   ================================================================ */
+[data-theme="dark"] .stand-tag--pending {
+  background: #1c1000;
+  color: #fbbf24;
+  border-color: #713f12;
+}
+
+[data-theme="dark"] .contributor-badge {
+  background: #0c1f3a;
+  color: #60a5fa;
+  border-color: #1e3a6e;
+}
+
+[data-theme="dark"] .contributor-badge strong {
+  color: #93c5fd;
+}
+
+[data-theme="dark"] .vehicle-tag {
+  background: #0c1f3a;
+  color: #60a5fa;
+  border-color: #1e3a6e;
+}
+
+[data-theme="dark"] .form-row input:focus,
+[data-theme="dark"] .form-row select:focus {
+  background: var(--surface-1);
+}
+
+[data-theme="dark"] .autocab-btn-tab.is-active {
+  background: var(--text-primary);
+  color: var(--bg-page);
+}
+
+[data-theme="dark"] .autocab-btn-tab--admin.is-active {
+  background: #4338ca;
+  color: #fff;
+  border-color: #3730a3;
 }

@@ -6,13 +6,36 @@
 
 /* ── Animations ── */
 @keyframes fadeSlideIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes pulse-dot {
   0%, 100% { opacity: 1; }
   50%       { opacity: 0.4; }
+}
+
+@keyframes flipInX {
+  0% { transform: perspective(400px) rotateX(90deg); opacity: 0; }
+  100% { transform: perspective(400px) rotateX(0deg); opacity: 1; }
+}
+
+.dash__next-badge { animation: flipInX 0.6s cubic-bezier(0.4, 0, 0.2, 1) both; animation-delay: 0.1s; display: inline-block; }
+.dash__next-price { animation: flipInX 0.6s cubic-bezier(0.4, 0, 0.2, 1) both; animation-delay: 0.2s; display: inline-block; }
+.dash__next-price-note { animation: flipInX 0.6s cubic-bezier(0.4, 0, 0.2, 1) both; animation-delay: 0.3s; display: inline-block; }
+
+.sun-spin {
+  animation: sunSpin 6s linear infinite;
+}
+@keyframes sunSpin {
+  100% { transform: rotate(360deg); }
 }
 
 /* ── Layout ── */
@@ -26,18 +49,37 @@
   gap: 8px;
 }
 
+
 /* ================================================================
    HEADER
    ================================================================ */
 .dash__header {
+  position: relative;
+  z-index: 1000;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: 12px;
   background: var(--surface-0);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  padding: 11px 16px;
+  padding: 12px 16px;
   box-shadow: var(--shadow-xs);
+}
+
+.dash__header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.dash__header-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding-top: 10px;
+  border-top: 1px dashed var(--divider);
 }
 
 .dash__brand {
@@ -81,32 +123,49 @@
   letter-spacing: 0.01em;
 }
 
-/* ── Header Right & Logos ── */
-.dash__header-right {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin-left: auto;
-}
-
+/* ── Header Logos & Clock ── */
 .dash__header-logos {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
   gap: 14px;
 }
 
+.dash__clock-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background-color: var(--success, #10b981);
+  border-radius: 50%;
+  animation: pulse-dot 1.5s infinite ease-in-out;
+}
+
+@keyframes pulse-dot {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.5;
+  }
+
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+    box-shadow: 0 0 8px var(--success, #10b981);
+  }
+
+  100% {
+    transform: scale(0.95);
+    opacity: 0.5;
+  }
+}
+
 .dash__partner-img--trendles {
-  height: 36px;
+  height: 48px;
   width: auto;
   object-fit: contain;
   transition: transform 0.15s ease;
 }
 
 .dash__partner-img--iiitk {
-  height: 36px;
+  height: 32px;
   width: auto;
   object-fit: contain;
   transition: transform 0.15s ease;
@@ -117,11 +176,10 @@
   transform: scale(1.05);
 }
 
-.dash__time-auth-stack {
+.dash__header-controls {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
+  align-items: center;
+  gap: 8px;
 }
 
 .dash__auth-btn {
@@ -178,33 +236,106 @@
   color: var(--text-primary);
 }
 
-/* ── Clock ── */
-.dash__clock-wrap {
+.dash__header-clock {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  background: var(--surface-1);
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  letter-spacing: 0.03em;
   display: flex;
   align-items: center;
   gap: 6px;
-  background: var(--surface-1);
-  border: 1px solid var(--border);
-  padding: 6px 12px;
-  border-radius: var(--radius-sm);
 }
 
-.dash__clock-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--signal-live);
-  animation: pulse-dot 2s ease-in-out infinite;
+/* ── Weather Banner ── */
+.weather-banner {
+  position: relative;
+  z-index: 1;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+
+.weather-banner--red {
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  color: #b91c1c;
+}
+
+[data-theme="dark"] .weather-banner--red {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.3);
+  color: #fca5a5;
+}
+
+.weather-banner--orange {
+  background: rgba(249, 115, 22, 0.08);
+  border: 1px solid rgba(249, 115, 22, 0.25);
+  color: #c2410c;
+}
+
+[data-theme="dark"] .weather-banner--orange {
+  background: rgba(249, 115, 22, 0.12);
+  border-color: rgba(249, 115, 22, 0.3);
+  color: #fdba74;
+}
+
+.weather-banner--blue {
+  background: rgba(59, 130, 246, 0.08);
+  border: 1px solid rgba(59, 130, 246, 0.25);
+  color: #1d4ed8;
+}
+
+[data-theme="dark"] .weather-banner--blue {
+  background: rgba(59, 130, 246, 0.12);
+  border-color: rgba(59, 130, 246, 0.3);
+  color: #93c5fd;
+}
+
+.weather-banner__inner {
+  max-width: 900px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  position: relative;
+  line-height: 1.4;
+}
+
+.weather-banner__icon {
+  font-size: 18px;
   flex-shrink: 0;
 }
 
-.dash__clock {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  letter-spacing: 0.02em;
+.weather-banner__text {
+  flex: 1;
 }
+
+.weather-banner__text strong {
+  font-weight: 700;
+}
+
+.weather-banner__close {
+  background: none;
+  border: none;
+  color: inherit;
+  opacity: 0.5;
+  cursor: pointer;
+  padding: 4px;
+  font-size: 14px;
+  transition: opacity 0.2s;
+  flex-shrink: 0;
+}
+
+.weather-banner__close:hover {
+  opacity: 1;
+}
+
 
 /* ── Sunday Irregular Schedule Notice Banner ── */
 .sunday-disclaimer-banner {
@@ -271,6 +402,15 @@
   letter-spacing: 0.01em;
 }
 
+@media (max-width: 600px) {
+  .section-tab {
+    padding: 8px 4px;
+    gap: 4px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+}
+
 .section-tab .tab-icon {
   font-size: 15px;
   line-height: 1;
@@ -331,6 +471,64 @@
 }
 
 /* ── Quick Routes Grid ── */
+.bus-card__star-btn {
+  background: transparent;
+  border: none;
+  padding: 6px 6px 2px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: color 0.2s ease, transform 0.15s ease;
+  border-radius: 6px;
+}
+
+.bus-card__star-btn:hover:not(:disabled) {
+  color: var(--brand);
+  transform: scale(1.1);
+}
+
+.bus-card__star-btn--active {
+  color: #f59e0b;
+}
+
+.bus-card__star-btn--active:hover:not(:disabled) {
+  color: #d97706;
+  transform: scale(1.1);
+}
+
+.bus-card__star-count {
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  opacity: 0.75;
+  letter-spacing: 0.01em;
+}
+
+/* ── Info toggle button ── */
+.bus-card__info-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 2px 0;
+  transition: color 0.15s ease;
+  line-height: 1;
+}
+
+.bus-card__info-toggle:hover {
+  color: var(--brand);
+}
+
 .quick-routes-wrap {
   display: flex;
   flex-direction: column;
@@ -459,8 +657,9 @@
 
 /* ── Ultra-Premium Custom Dropdown Styling ── */
 .input-group select {
-  font-family: var(--font-body);
-  font-size: 14px;
+  font-family: var(--font-display);
+  font-size: 16px;
+  /* ← 16px prevents iOS Safari auto-zoom on focus */
   font-weight: 500;
   padding: 12px 40px 12px 14px;
   border: 1.5px solid #cbd5e1;
@@ -478,11 +677,37 @@
   background-position: right 14px center;
   background-size: 16px 16px;
   line-height: 1.5;
+  width: 100%;
 }
 
 .input-group select:hover {
   border-color: #94a3b8;
   background-color: #f8fafc;
+}
+
+/* ── Swap button — centered divider on mobile ── */
+.swap-btn-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  margin: 0;
+}
+
+.swap-btn-wrap::before,
+.swap-btn-wrap::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.swap-btn-wrap::before {
+  margin-right: 8px;
+}
+
+.swap-btn-wrap::after {
+  margin-left: 8px;
 }
 
 /* ── Boarding Filter Pills (Matches Auto Cab Filter) ── */
@@ -497,6 +722,7 @@
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
+
 .dash__boarding-filter::-webkit-scrollbar {
   display: none;
 }
@@ -590,13 +816,16 @@
   letter-spacing: 0.02em;
   padding: 12px 20px;
   border-radius: var(--radius-sm);
-  transition: background 0.15s var(--ease-std);
+  transition: all 0.2s var(--ease-std);
   width: 100%;
   text-align: center;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
 }
 
 .search-submit-btn:hover {
   background: var(--brand-dark);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
 }
 
 /* ── Welfare Initiative Disclaimer Card ── */
@@ -690,41 +919,43 @@
 /* ── Stop Tabs ── */
 .dash__tabs {
   display: flex;
-  gap: 3px;
+  background: var(--surface-1);
+  border-radius: 12px;
+  padding: 4px;
+  gap: 4px;
+  border: 1px solid var(--border);
   overflow-x: auto;
   scrollbar-width: none;
-  background: var(--surface-0);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 3px;
 }
 
-.dash__tabs::-webkit-scrollbar { display: none; }
+.dash__tabs::-webkit-scrollbar {
+  display: none;
+}
 
 .dash__tab {
   flex: 1;
   min-width: fit-content;
-  padding: 7px 16px;
-  border-radius: 5px;
+  padding: 10px 16px;
+  border-radius: 8px;
   background: transparent;
-  border: none;
   color: var(--text-secondary);
-  font-size: 12px;
   font-weight: 600;
-  transition: all 0.15s var(--ease-std);
-  white-space: nowrap;
+  font-size: 13px;
+  border: none;
   cursor: pointer;
-  letter-spacing: 0.01em;
+  transition: all 0.2s ease;
+  white-space: nowrap;
 }
 
 .dash__tab.is-active {
-  background: var(--brand);
-  color: #ffffff;
+  background: var(--surface-0);
+  color: var(--text-primary);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
 }
 
 .dash__tab:not(.is-active):hover {
-  color: var(--text-primary);
   background: var(--surface-2);
+  color: var(--text-primary);
 }
 
 /* ── Next Bus Banner ── */
@@ -771,9 +1002,9 @@
 .dash__next-badge {
   font-size: 10px !important;
   padding: 2px 7px !important;
-  background: rgba(255,255,255,0.2) !important;
+  background: rgba(255, 255, 255, 0.2) !important;
   color: white !important;
-  border: 1px solid rgba(255,255,255,0.35) !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
 }
 
 .dash__next-bar-right {
@@ -867,7 +1098,9 @@
   transition: background 0.1s;
 }
 
-.bus-card:last-child { border-bottom: none; }
+.bus-card:last-child {
+  border-bottom: none;
+}
 
 .bus-card--next {
   border-left: 3px solid var(--brand);
@@ -894,7 +1127,8 @@
 }
 
 /* ── Time block ── */
-.bus-card__time-block {
+.bus-card__time-block,
+.bus-card__left {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1180,6 +1414,16 @@
   border-color: var(--border);
 }
 
+.bus-card__no-service {
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca !important;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
 .bus-card__type-badge--private {
   background: #f0fdf4;
   color: #166534;
@@ -1194,21 +1438,49 @@
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
+
+.bus-card__price-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: rgba(16, 185, 129, 0.1);
+  color: var(--brand);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  animation: flipInX 0.6s cubic-bezier(0.4, 0, 0.2, 1) both;
+  animation-delay: 0.15s;
+}
+
+.bus-card__women-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: rgba(236, 72, 153, 0.1);
+  color: #ec4899;
+  border: 1px solid rgba(236, 72, 153, 0.2);
+  animation: flipInX 0.6s cubic-bezier(0.4, 0, 0.2, 1) both;
+  animation-delay: 0.3s;
+}
+
 .bus-card__class-badge--ls {
   background: #f1f5f9;
   color: #475569;
   border: 1px solid #cbd5e1;
 }
+
 .bus-card__class-badge--fp {
   background: #fffbeb;
   color: #b45309;
   border: 1px solid #fde68a;
 }
+
 .bus-card__class-badge--sf {
   background: #fef2f2;
   color: #b91c1c;
   border: 1px solid #fecaca;
 }
+
 .bus-card__class-badge--sp {
   background: #f5f3ff;
   color: #6d28d9;
@@ -1219,6 +1491,41 @@
   background: #fef3c7;
   color: #b45309;
   border-color: #fde68a;
+}
+
+.bus-card__expand {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border-mid);
+  animation: slideDown 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transform-origin: top;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.bus-card__expand > span {
+  flex-shrink: 0;
+}
+
+.bus-card__expand::-webkit-scrollbar {
+  display: none; /* Safari and Chrome */
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scaleY(0.9);
+    max-height: 0;
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scaleY(1);
+    max-height: 100px;
+  }
 }
 
 .bus-card__pulse {
@@ -1238,12 +1545,143 @@
   letter-spacing: -0.02em;
 }
 
-.bus-card__countdown--live    { color: var(--signal-live); }
-.bus-card__countdown--warn    { color: var(--signal-warn); }
-.bus-card__countdown--ok      { color: var(--text-primary); }
-.bus-card__countdown--idle    { color: var(--text-muted); }
-.bus-card__countdown--departed{ color: var(--signal-departed); }
-.bus-card__countdown--passed  { color: #b45309; font-size: 15px; }
+.bus-card__countdown--live {
+  color: var(--signal-live);
+}
+
+.bus-card__countdown--warn {
+  color: var(--signal-warn);
+}
+
+.bus-card__countdown--ok {
+  color: var(--text-primary);
+}
+
+.bus-card__countdown--idle {
+  color: var(--text-muted);
+}
+
+.bus-card__countdown--departed {
+  color: var(--signal-departed);
+}
+
+.bus-card__countdown--passed {
+  color: #b45309;
+  font-size: 15px;
+}
+
+/* ── Due Now state ── */
+.bus-card__status--duenow {
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  color: #92400e;
+  border-color: #f59e0b;
+  animation: pulseBadge 1s ease-in-out infinite;
+}
+.bus-card__countdown--duenow {
+  color: #b45309;
+  animation: pulseBadge 1s ease-in-out infinite;
+}
+
+/* ── Arriving state (0 to -5 min buffer) ── */
+.bus-card__status--arriving {
+  background: linear-gradient(135deg, #fce7f3, #fbcfe8);
+  color: #9d174d;
+  border-color: #f43f5e;
+}
+
+.bus-card__arriving-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+}
+
+.bus-card__arriving-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  color: white;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 20px;
+  letter-spacing: 0.03em;
+  position: relative;
+  overflow: visible;
+  white-space: nowrap;
+}
+
+.bus-card__arriving-pulse {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: white;
+  position: relative;
+  flex-shrink: 0;
+}
+.bus-card__arriving-pulse::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.4);
+  animation: pingPulse 1s ease-out infinite;
+}
+
+.bus-card__arriving-label {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.bus-card__arriving-hint {
+  font-size: 10px;
+  color: var(--text-muted);
+  margin: 0;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.bus-card__star-btn--big {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: white;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 3px 10px rgba(245,158,11,0.5);
+  position: relative;
+}
+.bus-card__star-btn--big:hover {
+  transform: scale(1.15);
+  box-shadow: 0 5px 16px rgba(245,158,11,0.6);
+}
+.bus-card__star-btn--big.bus-card__star-btn--active {
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  box-shadow: 0 0 0 3px rgba(245,158,11,0.35), 0 3px 10px rgba(245,158,11,0.5);
+}
+
+@keyframes pingPulse {
+  0% { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(2.5); opacity: 0; }
+}
+
+@keyframes pulseBadge {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+
 
 /* ── Inline report button (Under Timer) ── */
 .bus-card__report-btn-inline {
@@ -1435,13 +1873,13 @@
 }
 
 .footer-logo--trendles {
-  height: 38px;
+  height: 50px;
   width: auto;
   object-fit: contain;
 }
 
 .footer-logo--iiitk {
-  height: 38px;
+  height: 34px;
   width: auto;
   object-fit: contain;
 }
@@ -1500,8 +1938,13 @@
   box-shadow: var(--shadow-sm);
 }
 
-.facility-card--ksrtc  { border-left: 3px solid var(--badge-ksrtc-text); }
-.facility-card--private{ border-left: 3px solid var(--badge-private-text); }
+.facility-card--ksrtc {
+  border-left: 3px solid var(--badge-ksrtc-text);
+}
+
+.facility-card--private {
+  border-left: 3px solid var(--badge-private-text);
+}
 
 .facility-img-wrap {
   position: relative;
@@ -1569,81 +2012,126 @@
    ================================================================ */
 @media (max-width: 600px) {
   .dash {
-    padding: 10px 10px 40px;
+    padding: 10px 10px 0;
+    /* bottom handled by the calc padding-bottom above */
     gap: 8px;
   }
 
-  .dash__section-nav {
-    grid-template-columns: repeat(3, 1fr);
+  /* ── Header: compact layout ── */
+  .dash__header {
+    gap: 10px;
+    padding: 10px 12px;
   }
 
-  .dash__section-btn {
-    padding: 10px 4px;
-    font-size: 13px;
-    flex-direction: column;
-    gap: 4px;
+  .dash__brand {
+    flex: 1 1 auto;
+    min-width: 0;
   }
 
+  .dash__brand-name {
+    font-size: 14px;
+  }
+
+  .dash__brand-sub {
+    font-size: 10.5px;
+    /* Removed truncation so the full tagline completes */
+  }
+
+  .dash__partner-img--trendles {
+    height: 22px;
+  }
+
+  .dash__partner-img--iiitk {
+    height: 18px;
+  }
+
+  .dash__header-clock {
+    font-size: 12px;
+    padding: 4px 8px;
+    background: transparent;
+    border: none;
+    padding-left: 0;
+  }
+
+
+
+  /* ── Quick routes: 1 column on very narrow, 2 column otherwise ── */
+  .quick-routes-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .quick-route-btn {
+    padding: 10px 12px;
+    min-height: 52px;
+  }
+
+  .quick-route-img {
+    width: 36px;
+    height: 36px;
+  }
+
+  /* ── Search form: stack with centered swap ── */
   .search-inputs-row {
     flex-direction: column;
     align-items: stretch;
+    gap: 0;
   }
 
   .swap-btn {
     align-self: center;
-    margin: -4px 0;
-    z-index: 2;
+    margin: 4px 0;
   }
 
+  /* ── Clock: hidden on mobile (saves space, time shown in next-bar) ── */
   .dash__clock-wrap {
     display: none;
   }
 
-  .dash__header {
-    align-items: flex-start;
-    justify-content: space-between;
+  /* ── Bus cards ── */
+  .bus-card__main {
+    padding: 12px 12px;
     gap: 10px;
   }
+}
 
-  .dash__header-right {
-    flex-direction: column;
-    align-items: flex-end;
-    justify-content: flex-start;
-    gap: 8px;
-    margin-left: auto;
-    flex-shrink: 0;
-  }
-
-  .dash__header-logos {
-    justify-content: flex-end;
-    margin-left: auto;
-  }
-
-  .dash__partner-img--trendles,
-  .dash__partner-img--iiitk {
-    height: 28px;
-  }
-
-  .bus-card__main {
-    padding: 14px 14px;
-    gap: 12px;
+@media (max-width: 400px) {
+  .quick-routes-grid {
+    grid-template-columns: 1fr;
   }
 }
 
 @media (max-width: 480px) {
   .dash__header {
-    padding: 10px 12px;
+    padding: 9px 10px;
   }
 
   .bus-card__main {
-    padding: 12px 10px;
+    padding: 10px 10px;
     gap: 8px;
   }
 
-  .bus-card__dep-time { font-size: 16px; }
-  .bus-card__time-block { min-width: 44px; }
-  .bus-card__countdown { font-size: 15px; }
-  .bus-card__status { font-size: 9px; padding: 2px 5px; }
+  /* Smaller bus icon to save horizontal space */
+  .bus-card__type-img-large {
+    width: 56px;
+    height: 40px;
+  }
+
+  .bus-card__dep-time {
+    font-size: 17px;
+  }
+
+  .bus-card__time-block {
+    min-width: 44px;
+  }
+
+  .bus-card__countdown {
+    font-size: 15px;
+  }
+
+  .bus-card__status {
+    font-size: 9px;
+    padding: 2px 5px;
+  }
 
   .bus-card__right {
     min-width: 72px;
@@ -1658,23 +2146,412 @@
   .bus-card__passed-notice {
     font-size: 10.5px;
     padding: 4px 8px;
+    white-space: normal;
+    /* allow wrapping on very small screens */
   }
 
-  .bus-card__top-row { gap: 6px; }
-  .bus-card__operator { font-size: 14px; }
-  .bus-card__destination { font-size: 13px; }
+  .bus-card__top-row {
+    gap: 5px;
+  }
 
+  .bus-card__operator {
+    font-size: 13px;
+  }
+
+  .bus-card__destination {
+    font-size: 13px;
+  }
+
+  /* Next bus bar: two-row layout */
   .dash__next-bar {
     flex-direction: column;
     align-items: flex-start;
-    gap: 8px;
+    gap: 10px;
+    padding: 14px 14px;
   }
 
   .dash__next-bar-right {
     width: 100%;
+    flex-direction: row;
     justify-content: space-between;
     align-items: center;
+  }
+
+  .dash__next-time {
+    font-size: 24px !important;
+  }
+}
+
+@media (max-width: 360px) {
+
+  /* Hide progress slider on very small phones to save vertical space */
+  .dash__next-slider {
+    display: none !important;
   }
 }
 
 
+/* ================================================================
+   STICKY BOTTOM NAVIGATION — Mobile only
+   Replaces the top section-nav on screens <= 600px.
+   Fixed at bottom, full width, safe-area aware for iOS notch.
+   ================================================================ */
+.dash__bottom-nav {
+  display: none;
+  /* hidden on desktop — top nav used instead */
+}
+
+@media (max-width: 600px) {
+  .dash__bottom-nav {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    background: var(--surface-0);
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.08);
+    /* push items above iOS home indicator */
+    padding-bottom: var(--safe-bottom, 0px);
+    height: calc(var(--bottom-nav-h) + var(--safe-bottom, 0px));
+    align-items: stretch;
+  }
+
+  .dash__bottom-nav-tab {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 6px 0px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    transition: color 0.15s, background 0.15s;
+    position: relative;
+  }
+
+  .dash__bottom-nav-tab::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 20%;
+    right: 20%;
+    height: 2px;
+    background: var(--brand);
+    border-radius: 0 0 2px 2px;
+    opacity: 0;
+    transform: scaleX(0);
+    transition: opacity 0.15s, transform 0.2s var(--ease-std);
+  }
+
+  .dash__bottom-nav-tab.is-active {
+    color: var(--brand);
+  }
+
+  .dash__bottom-nav-tab.is-active::after {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+
+  .dash__bottom-nav-tab:not(.is-active):hover {
+    color: var(--text-secondary);
+    background: var(--surface-1);
+  }
+
+  .dash__bottom-nav-icon {
+    font-size: 20px;
+    line-height: 1;
+  }
+
+  .dash__bottom-nav-label {
+    font-size: 10px;
+    white-space: nowrap;
+  }
+}
+
+/* ================================================================
+   DARK MODE TOGGLE — Premium slider button
+   ================================================================ */
+.dark-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 52px;
+  height: 28px;
+  background: var(--surface-2);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.3s var(--ease-std), border-color 0.3s var(--ease-std);
+  flex-shrink: 0;
+  padding: 0;
+}
+
+.dark-toggle__track-icon {
+  position: absolute;
+  font-size: 11px;
+  line-height: 1;
+  user-select: none;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+/* Sun icon — left side */
+.dark-toggle__track-icon--sun {
+  left: 7px;
+  opacity: 1;
+}
+
+/* Moon icon — right side */
+.dark-toggle__track-icon--moon {
+  right: 6px;
+  opacity: 0.45;
+}
+
+.dark-toggle__knob {
+  position: absolute;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  background: #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s ease;
+}
+
+/* Dark mode state */
+[data-theme="dark"] .dark-toggle {
+  background: #1e2844;
+  border-color: #3a4a70;
+}
+
+[data-theme="dark"] .dark-toggle__knob {
+  transform: translateX(24px);
+  background: #c0d8ff;
+}
+
+[data-theme="dark"] .dark-toggle__track-icon--sun {
+  opacity: 0.35;
+}
+
+[data-theme="dark"] .dark-toggle__track-icon--moon {
+  opacity: 1;
+}
+
+/* ================================================================
+   DARK MODE — Dashboard hardcoded color overrides
+   ================================================================ */
+
+/* ── Inputs / Selects ── */
+[data-theme="dark"] .input-group select {
+  background-color: var(--surface-1);
+  color: var(--text-primary);
+  border-color: var(--border-mid);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%239aa0b8' viewBox='0 0 16 16'%3E%3Cpath d='M3.204 5.204a.75.75 0 0 1 1.06 0L8 8.94l3.736-3.736a.75.75 0 1 1 1.06 1.06l-4.266 4.266a.75.75 0 0 1-1.06 0L3.204 6.264a.75.75 0 0 1 0-1.06Z'/%3E%3C/svg%3E");
+}
+
+[data-theme="dark"] .input-group select:hover {
+  background-color: var(--surface-2);
+  border-color: var(--border-strong);
+}
+
+[data-theme="dark"] .input-group select.select--unselected {
+  color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] .input-group select option {
+  background: #1e2130;
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .input-group input:focus,
+[data-theme="dark"] .input-group select:focus {
+  background-color: var(--surface-1);
+}
+
+/* ── Sunday Banner ── */
+[data-theme="dark"] .sunday-disclaimer-banner {
+  background: linear-gradient(90deg, #1c1200 0%, #2a1d00 100%);
+  border-bottom-color: #b45309;
+  color: #fbbf24;
+}
+
+[data-theme="dark"] .sunday-banner__text strong {
+  color: #fcd34d;
+}
+
+/* ── Welfare Disclaimer ── */
+[data-theme="dark"] .welfare-disclaimer-card {
+  background: var(--surface-1);
+  border-color: var(--border);
+  color: var(--text-secondary);
+}
+
+[data-theme="dark"] .welfare-disclaimer-card strong {
+  color: var(--text-primary);
+}
+
+/* ── Quick Route Highlight ── */
+[data-theme="dark"] .quick-route-btn--highlight {
+  background: var(--badge-ksrtc-bg);
+  border-color: var(--badge-ksrtc-border);
+}
+
+[data-theme="dark"] .quick-route-btn--highlight:hover {
+  background: #122040;
+  border-color: var(--badge-ksrtc-text);
+}
+
+[data-theme="dark"] .quick-route-btn--highlight:hover .route-text strong {
+  color: var(--badge-ksrtc-text);
+}
+
+/* ── Bus card states ── */
+[data-theme="dark"] .bus-card--next {
+  background: #1a1215;
+  border-left-color: var(--brand);
+}
+
+[data-theme="dark"] .bus-card--passed {
+  background: #1a1200;
+  border-left-color: #d97706;
+}
+
+[data-theme="dark"] .bus-card--passed:hover {
+  background: #221800;
+}
+
+/* ── Twin-city banner inside board ── */
+[data-theme="dark"] .dash__twincity-banner {
+  background: #052e16;
+  border-left-color: #16a34a;
+  border-top-color: #14532d;
+  border-right-color: #14532d;
+  border-bottom-color: #14532d;
+  color: #4ade80;
+}
+
+[data-theme="dark"] .dash__twincity-banner strong {
+  color: #86efac;
+}
+
+/* ── Twin-city pill on bus card ── */
+[data-theme="dark"] .bus-card__twincity-pill {
+  color: #7dd3fc;
+  background: #0c2236;
+  border-color: #1e4a6e;
+}
+
+/* ── Passed notice ── */
+[data-theme="dark"] .bus-card__passed-notice {
+  background: #1a1100;
+  border-color: #713f12;
+  border-left-color: #d97706;
+  color: #fbbf24;
+}
+
+[data-theme="dark"] .passed-notice__text strong {
+  color: #fcd34d;
+}
+
+/* ── Class badges ── */
+[data-theme="dark"] .bus-card__class-badge--ls {
+  background: #1e293b;
+  color: #94a3b8;
+  border-color: #334155;
+}
+
+[data-theme="dark"] .bus-card__class-badge--fp {
+  background: #1c1000;
+  color: #fbbf24;
+  border-color: #713f12;
+}
+
+[data-theme="dark"] .bus-card__class-badge--sf,
+[data-theme="dark"] .bus-card__class-badge--sp {
+  background: #1a0a0a;
+  color: #f87171;
+  border-color: #7f1d1d;
+}
+
+[data-theme="dark"] .bus-card__type-badge--private {
+  background: var(--badge-private-bg);
+  color: var(--badge-private-text);
+  border-color: var(--badge-private-border);
+}
+
+[data-theme="dark"] .bus-card__status--passed {
+  background: #1c1000;
+  color: #f59e0b;
+  border-color: #713f12;
+}
+
+[data-theme="dark"] .bus-card__countdown--passed {
+  color: #f59e0b;
+}
+
+/* ── Header user badge / logout dropdown ── */
+[data-theme="dark"] .dash__user-badge-inner {
+  background: var(--surface-1);
+  border-color: var(--border-mid);
+}
+
+[data-theme="dark"] .dash__user-name {
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .dash__dots-btn {
+  color: var(--text-secondary);
+}
+
+[data-theme="dark"] .dash__logout-dropdown {
+  background: var(--surface-1);
+  border-color: var(--border);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme="dark"] .dash__logout-item {
+  color: #f87171;
+}
+
+[data-theme="dark"] .dash__logout-item:hover {
+  background: #2a1010;
+}
+
+/* ── Weekend No Service badge inline ── */
+[data-theme="dark"] .bus-card__no-service {
+  background: #2a1010;
+  color: #f87171;
+  border-color: #7f1d1d;
+}
+
+/* ── Section tab active ── */
+[data-theme="dark"] .section-tab.is-active {
+  background: var(--text-primary);
+  color: var(--bg-page);
+}
+
+/* ── Bottom nav dark mode ── */
+[data-theme="dark"] .dash__bottom-nav {
+  background: var(--surface-0);
+  border-top-color: var(--border);
+  box-shadow: 0 -2px 16px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme="dark"] .dash__bottom-nav-tab:not(.is-active):hover {
+  background: var(--surface-1);
+}
+
+/* ── Header logos sub-row dark mode border ── */
+@media (max-width: 600px) {
+  [data-theme="dark"] .dash__header-logos {
+    border-top-color: var(--border);
+  }
+}

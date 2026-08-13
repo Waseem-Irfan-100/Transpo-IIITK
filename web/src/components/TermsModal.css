@@ -255,3 +255,67 @@
     flex-wrap: wrap;
   }
 }
+
+/* ================================================================
+   DARK MODE — TermsModal overrides
+   ================================================================ */
+[data-theme="dark"] .terms-overlay {
+  background: rgba(0, 0, 0, 0.8);
+}
+
+[data-theme="dark"] .terms-modal {
+  background: var(--surface-0);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+}
+
+/* header gradient stays (it's brand red — fine in dark) */
+
+[data-theme="dark"] .terms-body::-webkit-scrollbar-track {
+  background: var(--surface-2);
+}
+
+[data-theme="dark"] .terms-body::-webkit-scrollbar-thumb {
+  background: var(--brand);
+}
+
+[data-theme="dark"] .terms-effective {
+  color: var(--text-secondary);
+  background: var(--surface-1);
+  border-color: var(--border);
+}
+
+[data-theme="dark"] .terms-intro {
+  color: var(--text-secondary);
+  background: #1a0a0a;
+  border-left-color: var(--brand);
+}
+
+[data-theme="dark"] .terms-section {
+  border-bottom-color: var(--border);
+}
+
+[data-theme="dark"] .terms-section h3 {
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .terms-section h3::before {
+  background: var(--brand);
+}
+
+[data-theme="dark"] .terms-section p,
+[data-theme="dark"] .terms-section li {
+  color: var(--text-secondary);
+}
+
+[data-theme="dark"] .terms-section ul ul li {
+  color: var(--text-muted);
+}
+
+[data-theme="dark"] .terms-footer {
+  background: var(--surface-1);
+  border-top-color: var(--border);
+}
+
+[data-theme="dark"] .terms-footer p {
+  color: var(--text-muted);
+}

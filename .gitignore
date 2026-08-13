@@ -4,6 +4,7 @@ backend/.env
 
 # Python
 __pycache__/
+**/__pycache__/
 *.py[cod]
 *.pyo
 venv/
@@ -27,3 +28,6 @@ media/
 *.m4v
 *.pptx
 *.prproj
+
+# Scratch / temporary dev scripts (not for version control)
+scratch/

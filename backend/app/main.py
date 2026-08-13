@@ -6,14 +6,15 @@ from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
 from sqlalchemy.orm import Session
 from sqlalchemy import text
-from typing import List, Optional
+from typing import List, Optional, Dict
 import os
+import re
 import smtplib
 from email.mime.text import MIMEText
 from email.mime.image import MIMEImage
 from email.mime.multipart import MIMEMultipart
 import jwt
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, date
 import hashlib
 import time
 from dotenv import load_dotenv
@@ -111,6 +112,14 @@ from .database import engine
 models.Base.metadata.create_all(bind=engine)
 
 # Automatically migrate schema columns and seed initial Data & Users
+def strip_html(text_val: str) -> str:
+    """Remove HTML tags to prevent stored XSS."""
+    return re.sub(r'<[^>]+>', '', text_val).strip()
+
+def normalize_phone(phone: str) -> str:
+    """Strip all non-digit characters for duplicate phone comparison."""
+    return re.sub(r'[^0-9]', '', phone)
+
 def seed_initial_data():
     db = database.SessionLocal()
     try:
@@ -129,6 +138,32 @@ def seed_initial_data():
             pass
         try:
             db.execute(text("ALTER TABLE users ADD COLUMN user_type VARCHAR(20) DEFAULT 'student';"))
+        except Exception:
+            pass
+        # ── Migrate new tables ──
+        try:
+            db.execute(text("""
+                CREATE TABLE IF NOT EXISTS bus_stars (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    bus_key VARCHAR(200) NOT NULL,
+                    roll_number VARCHAR(150) NOT NULL,
+                    star_date DATE NOT NULL,
+                    starred_at DATETIME DEFAULT CURRENT_TIMESTAMP
+                );
+            """))
+        except Exception:
+            pass
+        try:
+            db.execute(text("""
+                CREATE TABLE IF NOT EXISTS issue_reports (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    category VARCHAR(50) NOT NULL,
+                    message TEXT NOT NULL,
+                    submitted_by VARCHAR(150),
+                    status VARCHAR(20) DEFAULT 'open',
+                    submitted_at DATETIME DEFAULT CURRENT_TIMESTAMP
+                );
+            """))
         except Exception:
             pass
         db.commit()
@@ -322,7 +357,7 @@ def signup(user_data: schemas.UserCreate, db: Session = Depends(database.get_db)
     db_user = models.User(
         roll_number=clean_roll,
         password=hash_password(user_data.password),
-        full_name=user_data.full_name.strip(),
+        full_name=strip_html(user_data.full_name.strip()),  # ← Sanitize against stored XSS
         phone_number=user_data.phone_number.strip(),
         college_mail_id=mail_id,
         score=0,
@@ -496,8 +531,27 @@ def get_admin_pending_requests(
             "submitted_at": au.submitted_at
         }
 
+    # Group feedbacks by bus_key
+    from collections import defaultdict
+    groups = defaultdict(list)
+    for fb in feedbacks:
+        key = f"{fb.stop_from}_{fb.bus_time}_{fb.operator or 'unknown'}"
+        groups[key].append(serialize_fb(fb))
+
+    feedback_groups = []
+    for key, reqs in groups.items():
+        first = reqs[0]
+        feedback_groups.append({
+            "bus_key": key,
+            "stop_from": first["stop_from"],
+            "bus_time": first["bus_time"],
+            "operator": first["operator"],
+            "requests": reqs
+        })
+
     return {
-        "feedbacks": [serialize_fb(f) for f in feedbacks],
+        "feedbacks": [serialize_fb(f) for f in feedbacks], # Keep for backward compat
+        "feedback_groups": feedback_groups,
         "autos": [serialize_auto(a) for a in autos]
     }
 
@@ -510,6 +564,17 @@ def create_route(route: schemas.RouteCreate, db: Session = Depends(database.get_
     db.commit()
     db.refresh(db_route)
     return db_route
+
+from .ksrtc_scraper import fetch_ksrtc_schedule
+
+@app.get("/ksrtc/schedule")
+def get_ksrtc_schedule(source: str, destination: str):
+    """
+    Fetches scheduled KSRTC buses between source and destination.
+    Uses the scraper module to mock or intercept the official booking portal.
+    """
+    data = fetch_ksrtc_schedule(source, destination)
+    return {"buses": data}
 
 @app.get("/routes/", response_model=List[schemas.Route])
 @limiter.limit("120/minute")
@@ -538,7 +603,8 @@ def create_schedule_for_route(route_id: int, schedule: schemas.ScheduleCreate, d
 # --- Feedback & Timing Corrections Endpoints ---
 
 @app.post("/feedback/", response_model=schemas.FeedbackResponse, status_code=201)
-def submit_feedback(feedback: schemas.FeedbackCreate, db: Session = Depends(database.get_db)):
+@limiter.limit("5/minute")
+def submit_feedback(request: Request, feedback: schemas.FeedbackCreate, db: Session = Depends(database.get_db)):
     data = feedback.model_dump()
     data["is_verified"] = False
     db_feedback = models.Feedback(**data)
@@ -546,6 +612,29 @@ def submit_feedback(feedback: schemas.FeedbackCreate, db: Session = Depends(data
     db.commit()
     db.refresh(db_feedback)
     return db_feedback
+
+@app.get("/users/{roll_number}/submissions/", response_model=List[schemas.FeedbackResponse])
+def get_user_submissions(
+    roll_number: str,
+    db: Session = Depends(database.get_db),
+    current_user_roll: str = Depends(get_current_user)
+):
+    """Return all feedback/corrections submitted by a specific user. Users can only see their own."""
+    clean_roll = roll_number.strip().lower()
+    if clean_roll != current_user_roll:
+        # Allow admins to view others
+        from . import models as _m, database as _d
+        req_user = db.query(models.User).filter(models.User.roll_number == current_user_roll).first()
+        if not req_user or not req_user.is_admin:
+            raise HTTPException(status_code=403, detail="Access denied")
+    items = (
+        db.query(models.Feedback)
+        .filter(models.Feedback.submitted_by == clean_roll)
+        .order_by(models.Feedback.submitted_at.desc())
+        .limit(50)
+        .all()
+    )
+    return items
 
 @app.get("/feedback/", response_model=List[schemas.FeedbackResponse])
 @limiter.limit("120/minute")
@@ -591,7 +680,34 @@ def delete_feedback(
 # --- Auto Contacts Endpoints ---
 
 @app.post("/autos/request/", response_model=schemas.AutoContactResponse, status_code=201)
-def request_auto_contact(auto: schemas.AutoContactCreate, db: Session = Depends(database.get_db)):
+@limiter.limit("3/minute")
+def request_auto_contact(request: Request, auto: schemas.AutoContactCreate, db: Session = Depends(database.get_db)):
+    """Public endpoint — rate-limited. Checks for duplicate phone/name before inserting."""
+    phone_norm = normalize_phone(auto.phone)
+    # ── Duplicate phone check ──
+    existing = db.query(models.AutoContact).all()
+    for ex in existing:
+        if normalize_phone(ex.phone) == phone_norm:
+            raise HTTPException(
+                status_code=409,
+                detail={
+                    "error": "duplicate",
+                    "message": f"A contact with this phone number already exists in our directory.",
+                    "existing": {"name": ex.name, "stand_location": ex.stand_location, "is_verified": ex.is_verified}
+                }
+            )
+    # ── Fuzzy name duplicate check (case-insensitive) ──
+    name_lower = auto.name.strip().lower()
+    for ex in existing:
+        if ex.name.strip().lower() == name_lower:
+            raise HTTPException(
+                status_code=409,
+                detail={
+                    "error": "duplicate",
+                    "message": f"A contact with this name already exists in our directory.",
+                    "existing": {"name": ex.name, "stand_location": ex.stand_location, "is_verified": ex.is_verified}
+                }
+            )
     data = auto.model_dump()
     data["is_verified"] = False
     db_auto = models.AutoContact(**data)
@@ -601,7 +717,12 @@ def request_auto_contact(auto: schemas.AutoContactCreate, db: Session = Depends(
     return db_auto
 
 @app.post("/autos/", response_model=schemas.AutoContactResponse, status_code=201)
-def create_auto_contact(auto: schemas.AutoContactCreate, db: Session = Depends(database.get_db)):
+def create_auto_contact(
+    auto: schemas.AutoContactCreate,
+    db: Session = Depends(database.get_db),
+    _admin: models.User = Depends(require_admin)   # ← Admin-only direct add
+):
+    """Admin-only direct add (bypasses pending queue)."""
     db_auto = models.AutoContact(**auto.model_dump())
     db.add(db_auto)
     db.commit()
@@ -655,7 +776,21 @@ def delete_auto_contact(
 # --- Cab Drivers Endpoints ---
 
 @app.post("/cabs/", response_model=schemas.CabDriverResponse, status_code=201)
-def create_cab_driver(cab: schemas.CabDriverCreate, db: Session = Depends(database.get_db)):
+@limiter.limit("3/minute")
+def create_cab_driver(request: Request, cab: schemas.CabDriverCreate, db: Session = Depends(database.get_db)):
+    """Submit a new cab driver. Checks for duplicate phone number before inserting."""
+    phone_norm = normalize_phone(cab.phone)
+    existing = db.query(models.CabDriver).all()
+    for ex in existing:
+        if normalize_phone(ex.phone) == phone_norm:
+            raise HTTPException(
+                status_code=409,
+                detail={
+                    "error": "duplicate",
+                    "message": "A cab driver with this phone number already exists in our directory.",
+                    "existing": {"name": ex.name, "base_location": ex.base_location}
+                }
+            )
     db_cab = models.CabDriver(**cab.model_dump())
     db.add(db_cab)
     db.commit()
@@ -679,3 +814,137 @@ def delete_cab_driver(
     db.delete(db_cab)
     db.commit()
     return None
+
+
+# =============================================================================
+# BUS STARS — Community Reliability Voting
+# =============================================================================
+
+@app.post("/bus-stars/", response_model=schemas.BusStarResponse)
+@limiter.limit("20/minute")
+def toggle_bus_star(
+    request: Request,
+    payload: schemas.BusStarToggle,
+    db: Session = Depends(database.get_db)
+):
+    """
+    Toggle a reliability star for a bus trip.
+    If user already voted today → remove the vote (un-star).
+    If user hasn't voted today → add the vote (star).
+    Stars are scoped to today's date (daily reset).
+    """
+    today = date.today()
+    bus_key = payload.bus_key.strip().lower()
+    roll = payload.roll_number.strip().lower()
+
+    # Check if user already voted today
+    existing_vote = (
+        db.query(models.BusStar)
+        .filter(
+            models.BusStar.bus_key == bus_key,
+            models.BusStar.roll_number == roll,
+            models.BusStar.star_date == today
+        )
+        .first()
+    )
+
+    if existing_vote:
+        # Toggle off — remove the vote
+        db.delete(existing_vote)
+        db.commit()
+        user_voted = False
+    else:
+        # Toggle on — add the vote
+        new_star = models.BusStar(bus_key=bus_key, roll_number=roll, star_date=today)
+        db.add(new_star)
+        db.commit()
+        user_voted = True
+
+    # Count total stars for this bus today
+    count = (
+        db.query(models.BusStar)
+        .filter(models.BusStar.bus_key == bus_key, models.BusStar.star_date == today)
+        .count()
+    )
+    return {"bus_key": bus_key, "count": count, "user_voted": user_voted}
+
+
+@app.get("/bus-stars/today/", response_model=schemas.BusStarCountMap)
+@limiter.limit("120/minute")
+def get_todays_star_counts(request: Request, db: Session = Depends(database.get_db)):
+    """
+    Returns a map of bus_key → total star count for today.
+    Used by the frontend to show community reliability counts on bus cards.
+    """
+    today = date.today()
+    rows = db.query(models.BusStar).filter(models.BusStar.star_date == today).all()
+    stars: Dict[str, int] = {}
+    for row in rows:
+        stars[row.bus_key] = stars.get(row.bus_key, 0) + 1
+    return {"date": str(today), "stars": stars}
+
+
+@app.get("/bus-stars/{bus_key}/", response_model=schemas.BusStarResponse)
+@limiter.limit("120/minute")
+def get_star_for_key(
+    request: Request,
+    bus_key: str,
+    roll_number: Optional[str] = Query(None),
+    db: Session = Depends(database.get_db)
+):
+    """Get star count for a single bus key and whether the given user voted."""
+    today = date.today()
+    key = bus_key.strip().lower()
+    count = (
+        db.query(models.BusStar)
+        .filter(models.BusStar.bus_key == key, models.BusStar.star_date == today)
+        .count()
+    )
+    user_voted = False
+    if roll_number:
+        user_voted = (
+            db.query(models.BusStar)
+            .filter(
+                models.BusStar.bus_key == key,
+                models.BusStar.roll_number == roll_number.strip().lower(),
+                models.BusStar.star_date == today
+            )
+            .first()
+        ) is not None
+    return {"bus_key": key, "count": count, "user_voted": user_voted}
+
+
+# =============================================================================
+# ISSUE REPORTS — General User Feedback & Bug Reports
+# =============================================================================
+
+@app.post("/issues/", response_model=schemas.IssueResponse, status_code=201)
+@limiter.limit("3/minute")
+def submit_issue(request: Request, issue: schemas.IssueCreate, db: Session = Depends(database.get_db)):
+    """Submit a general issue or feedback report. Available to all users (no auth required)."""
+    valid_categories = {"Bug", "Wrong Schedule", "UI", "Missing Route", "Other"}
+    if issue.category not in valid_categories:
+        raise HTTPException(status_code=400, detail=f"Category must be one of: {', '.join(sorted(valid_categories))}")
+    db_issue = models.IssueReport(
+        category=issue.category,
+        message=strip_html(issue.message.strip()),
+        submitted_by=issue.submitted_by,
+        status="open"
+    )
+    db.add(db_issue)
+    db.commit()
+    db.refresh(db_issue)
+    return db_issue
+
+
+@app.get("/issues/", response_model=List[schemas.IssueResponse])
+@limiter.limit("30/minute")
+def get_issues(
+    request: Request,
+    skip: int = 0,
+    limit: int = Query(50, le=50),
+    db: Session = Depends(database.get_db),
+    _admin: models.User = Depends(require_admin)
+):
+    """Admin-only: list all issue reports."""
+    return db.query(models.IssueReport).order_by(models.IssueReport.submitted_at.desc()).offset(skip).limit(limit).all()

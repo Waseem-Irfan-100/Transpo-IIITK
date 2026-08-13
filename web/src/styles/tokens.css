@@ -5,23 +5,27 @@
    ============================================================ */
 
 :root {
+  /* --- Mobile Layout --- */
+  --bottom-nav-h:    56px;  /* sticky bottom nav height on mobile */
+  --safe-bottom:     env(safe-area-inset-bottom, 0px); /* iOS notch support */
+
   /* --- Brand --- */
   --brand:        #c0392b;   /* deep kerala-red — institutional, not flashy */
   --brand-dark:   #a93226;
   --brand-light:  #fdf2f1;
   --brand-mid:    #e74c3c;
 
-  /* --- Surface --- */
-  --bg-page:      #f5f5f5;   /* warm light grey — newspaper/transit board feel */
+  /* --- Surface (Glassmorphism Light) --- */
+  --bg-page:      #f5f5f5;
   --bg-base:      #f5f5f5;
-  --surface-0:    #ffffff;
-  --surface-1:    #f9f9f9;
-  --surface-2:    #f2f2f2;
-  --surface-3:    #eaeaea;
-  --border:       #e0e0e0;
-  --border-mid:   #d0d0d0;
-  --border-strong:#b8b8b8;
-  --divider:      #ececec;
+  --surface-0:    rgba(255, 255, 255, 0.65);
+  --surface-1:    rgba(249, 249, 249, 0.65);
+  --surface-2:    rgba(242, 242, 242, 0.65);
+  --surface-3:    rgba(234, 234, 234, 0.65);
+  --border:       rgba(224, 224, 224, 0.5);
+  --border-mid:   rgba(208, 208, 208, 0.5);
+  --border-strong:rgba(184, 184, 184, 0.5);
+  --divider:      rgba(236, 236, 236, 0.6);
 
   /* --- Bus type badges --- */
   /* KSRTC — government blue (authentic govt scheme) */
@@ -81,4 +85,61 @@
 
   /* --- Transitions --- */
   --ease-std: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ============================================================
+   DARK MODE — overrides via [data-theme="dark"] on <html>
+   All components using these tokens automatically adapt.
+   ============================================================ */
+
+[data-theme="dark"] {
+  /* --- Brand (preserved — red reads well on dark) --- */
+  --brand:        #e05252;
+  --brand-dark:   #c0392b;
+  --brand-light:  #2a1010;
+  --brand-mid:    #e74c3c;
+
+  /* --- Surface (Glassmorphism Dark) --- */
+  --bg-page:      #0f1117;
+  --bg-base:      #0f1117;
+  --surface-0:    rgba(26, 29, 39, 0.65);
+  --surface-1:    rgba(30, 33, 48, 0.65);
+  --surface-2:    rgba(36, 40, 56, 0.65);
+  --surface-3:    rgba(43, 48, 69, 0.65);
+  --border:       rgba(46, 51, 71, 0.5);
+  --border-mid:   rgba(58, 64, 96, 0.5);
+  --border-strong:rgba(74, 80, 112, 0.5);
+  --divider:      rgba(37, 42, 58, 0.6);
+
+  /* --- Bus type badges (dark-adapted) --- */
+  --badge-ksrtc-bg:     #0d1a36;
+  --badge-ksrtc-text:   #6fa3ef;
+  --badge-ksrtc-border: #1e3a6e;
+  --badge-private-bg:   #0b1e14;
+  --badge-private-text: #4ade80;
+  --badge-private-border:#1a3d28;
+
+  /* --- Signal colors (dark-adapted) --- */
+  --signal-live:        #22c55e;
+  --signal-live-bg:     #052e16;
+  --signal-live-border: #14532d;
+  --signal-warn:        #f59e0b;
+  --signal-warn-bg:     #1c1000;
+  --signal-warn-border: #713f12;
+  --signal-idle:        #64748b;
+  --signal-idle-bg:     #0f172a;
+  --signal-idle-border: #1e293b;
+  --signal-departed:    #475569;
+
+  /* --- Text --- */
+  --text-primary:   #e8eaf0;
+  --text-secondary: #9aa0b8;
+  --text-muted:     #5a6280;
+  --text-on-brand:  #ffffff;
+
+  /* --- Shadows (deeper on dark) --- */
+  --shadow-xs: 0 1px 2px rgba(0,0,0,0.3);
+  --shadow-sm: 0 1px 4px rgba(0,0,0,0.4), 0 1px 2px rgba(0,0,0,0.2);
+  --shadow-md: 0 2px 8px rgba(0,0,0,0.5), 0 1px 3px rgba(0,0,0,0.3);
+  --shadow-card: 0 1px 3px rgba(0,0,0,0.4);
 }

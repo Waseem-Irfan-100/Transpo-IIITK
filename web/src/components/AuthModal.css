@@ -514,3 +514,177 @@
 .auth-terms-link:hover {
   color: #891f0e;
 }
+
+/* ================================================================
+   DARK MODE — AuthModal overrides
+   ================================================================ */
+[data-theme="dark"] .auth-modal-overlay {
+  background-color: rgba(0, 0, 0, 0.75);
+}
+
+[data-theme="dark"] .auth-modal-content {
+  background: var(--surface-0);
+  border-color: var(--border);
+  color: var(--text-primary);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+}
+
+[data-theme="dark"] .auth-modal-close {
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: var(--text-secondary);
+}
+
+[data-theme="dark"] .auth-modal-close:hover {
+  background: var(--surface-3);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+[data-theme="dark"] .auth-modal-header {
+  border-bottom-color: var(--border);
+}
+
+[data-theme="dark"] .auth-modal-header h3 {
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .auth-modal-header p {
+  color: var(--text-secondary);
+}
+
+/* ── Tabs ── */
+[data-theme="dark"] .auth-tabs {
+  background: var(--surface-2);
+  border-color: var(--border);
+}
+
+[data-theme="dark"] .auth-tab {
+  color: var(--text-muted);
+}
+
+[data-theme="dark"] .auth-tab.active {
+  background: var(--surface-0);
+  color: var(--text-primary);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+}
+
+[data-theme="dark"] .auth-tab:not(.active):hover {
+  color: var(--text-secondary);
+}
+
+/* ── Error Banner ── */
+[data-theme="dark"] .auth-error-banner {
+  background: #2a1010;
+  border-color: #7f1d1d;
+  color: #fca5a5;
+}
+
+/* ── Form Fields ── */
+[data-theme="dark"] .auth-field label {
+  color: var(--text-secondary);
+}
+
+[data-theme="dark"] .auth-field input {
+  background: var(--surface-1);
+  border-color: var(--border-mid);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .auth-field input::placeholder {
+  color: var(--text-muted);
+}
+
+[data-theme="dark"] .auth-field input:focus {
+  background: var(--surface-2);
+  border-color: var(--brand);
+}
+
+[data-theme="dark"] .auth-hint {
+  color: var(--text-secondary);
+}
+
+[data-theme="dark"] .auth-hint strong {
+  color: var(--text-primary);
+}
+
+/* ── Buttons ── */
+[data-theme="dark"] .signup-btn {
+  background: #1e3a5f;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+[data-theme="dark"] .signup-btn:hover:not(:disabled) {
+  background: #25487a;
+}
+
+/* ── Footer ── */
+[data-theme="dark"] .auth-modal-footer {
+  border-top-color: var(--border);
+  color: var(--text-muted);
+}
+
+/* ── OTP section ── */
+[data-theme="dark"] .auth-otp-title {
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .auth-otp-subtitle {
+  color: var(--text-secondary);
+}
+
+[data-theme="dark"] .auth-otp-subtitle strong {
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .auth-otp-icon-badge {
+  background: var(--surface-2);
+  border-color: var(--border-mid);
+}
+
+[data-theme="dark"] .auth-otp-input {
+  background: var(--surface-1) !important;
+  border-color: var(--border-mid) !important;
+  color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] .auth-otp-input:focus {
+  background: var(--surface-2) !important;
+  border-color: var(--text-primary) !important;
+  box-shadow: 0 0 0 4px rgba(232, 234, 240, 0.1) !important;
+}
+
+[data-theme="dark"] .auth-otp-input::placeholder {
+  color: var(--text-muted);
+}
+
+[data-theme="dark"] .auth-link-btn {
+  color: var(--text-secondary);
+}
+
+[data-theme="dark"] .auth-link-btn:hover {
+  background: var(--surface-2);
+  color: var(--text-primary);
+}
+
+/* ── Terms Row ── */
+[data-theme="dark"] .auth-terms-row {
+  background: var(--surface-1);
+  border-color: var(--border);
+}
+
+[data-theme="dark"] .auth-terms-label {
+  color: var(--text-secondary);
+}
+
+[data-theme="dark"] .auth-terms-link {
+  color: var(--brand);
+}
+
+[data-theme="dark"] .auth-terms-link:hover {
+  color: var(--brand-mid);
+}
+
+[data-theme="dark"] .auth-otp-input-wrapper label {
+  color: var(--text-secondary);
+}

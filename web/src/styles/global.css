@@ -12,7 +12,12 @@ html, body, #root {
 }
 
 body {
-  background: var(--bg-page);
+  /* Dynamic Mesh Gradient for Glassmorphism */
+  background: 
+    radial-gradient(circle at 15% 50%, rgba(200, 50, 50, 0.08), transparent 25%),
+    radial-gradient(circle at 85% 30%, rgba(50, 100, 200, 0.08), transparent 25%);
+  background-color: var(--bg-page);
+  background-attachment: fixed;
   color: var(--text-primary);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
@@ -20,6 +25,13 @@ body {
   overflow-x: hidden;
   font-size: 14px;
   line-height: 1.5;
+  transition: background 0.25s var(--ease-std), color 0.25s var(--ease-std);
+}
+
+/* Global Glassmorphism utilities applied to major surfaces */
+.dash__header, .dash__bottom-nav, .bus-card, .profile-card, .facility-card, .weather-banner, .dash__user-badge-inner, .dash__logout-dropdown, .terms-modal__content, .splash__content, .auth-modal__content {
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 
 button {
@@ -29,6 +41,10 @@ button {
   background: none;
   color: inherit;
   font-size: inherit;
+}
+
+input, select, textarea {
+  font-family: var(--font-display), var(--font-body);
 }
 
 a {
@@ -52,6 +68,13 @@ a {
 ::-webkit-scrollbar-thumb {
   background: var(--border-strong);
   border-radius: 99px;
+}
+
+[data-theme="dark"] ::-webkit-scrollbar-track {
+  background: var(--surface-2);
+}
+[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
 }
 
 @media (prefers-reduced-motion: reduce) {
