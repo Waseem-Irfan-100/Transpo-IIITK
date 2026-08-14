@@ -1317,7 +1317,7 @@ export default function Dashboard() {
                               </span>
                             </div>
                           ) : (
-                            <div className="dash__next-slider" style={{ position: "relative", width: "100%", height: "24px", marginTop: "4px" }}>
+                            <div style={{ position: "relative", width: "100%", height: "24px", marginTop: "4px", display: "flex", alignItems: "center" }}>
                               <span style={{ fontSize: "13px", color: "rgba(255,255,255,0.8)", fontStyle: "italic" }}>Schedules completed for today.</span>
                             </div>
                           )}

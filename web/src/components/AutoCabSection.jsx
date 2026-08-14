@@ -339,7 +339,7 @@ export function AutoSection({ user, onOpenAuth, onUserRefresh }) {
                       📞 Call Now
                     </a>
                     <a
-                      href={`https://wa.me/${auto.phone.replace(/[^0-9]/g, "")}`}
+                      href={`https://wa.me/${auto.phone.replace(/[^0-9]/g, "").length === 10 ? '91' + auto.phone.replace(/[^0-9]/g, "") : auto.phone.replace(/[^0-9]/g, "")}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="action-btn action-btn--wa"
@@ -682,7 +682,7 @@ export function CabSection({ user, onOpenAuth, onUserRefresh }) {
                   📞 Call Driver
                 </a>
                 <a
-                  href={`https://wa.me/${cab.phone.replace(/[^0-9]/g, "")}?text=Hi%2C%20I'm%20looking%20to%20book%20a%20cab%20from%20IIIT%20Kottayam`}
+                  href={`https://wa.me/${cab.phone.replace(/[^0-9]/g, "").length === 10 ? '91' + cab.phone.replace(/[^0-9]/g, "") : cab.phone.replace(/[^0-9]/g, "")}?text=Hi%2C%20I'm%20looking%20to%20book%20a%20cab%20from%20IIIT%20Kottayam`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="action-btn action-btn--wa"
