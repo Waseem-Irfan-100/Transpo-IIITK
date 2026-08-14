@@ -2,7 +2,7 @@ import { useState } from "react";
 import "./AuthModal.css";
 import TermsModal from "./TermsModal";
 
-const API_BASE = import.meta.env.VITE_API_BASE || "http://10.10.0.107:8000";
+const API_BASE = import.meta.env.VITE_API_BASE || "/api";
 
 export default function AuthModal({ isOpen, onClose, onAuthSuccess }) {
   const [tab, setTab] = useState("login"); // "login" or "signup"

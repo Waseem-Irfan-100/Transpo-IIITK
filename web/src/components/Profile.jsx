@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import "./Profile.css";
 
-const API_BASE = import.meta.env.VITE_API_BASE || "http://10.10.0.107:8000";
+const API_BASE = import.meta.env.VITE_API_BASE || "/api";
 
 const ISSUE_CATEGORIES = ["Bug", "Wrong Schedule", "UI", "Missing Route", "Other"];
 

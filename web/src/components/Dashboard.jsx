@@ -37,7 +37,7 @@ function useDarkMode() {
   return { isDark, toggle };
 }
 
-const API_BASE = import.meta.env.VITE_API_BASE || "http://10.10.0.107:8000";
+const API_BASE = import.meta.env.VITE_API_BASE || "/api";
 
 const pad2 = (n) => String(n).padStart(2, "0");
 
@@ -207,12 +207,11 @@ function resolveDepartures(stop, now, destFilter) {
 
 function statusFor(msLeft) {
   const min = msLeft / 60000;
-  // Buffer zone: schedule passed but within 5 min — bus should be arriving
-  if (min < 0 && min >= -5) return { label: "Arriving", tone: "arriving" };
-  if (min < -5) return { label: "Sched. Passed", tone: "passed" };
-  if (min <= 5) return { label: "Due Now!", tone: "duenow" };
-  if (min <= 15) return { label: "Due Soon", tone: "warn" };
-  return { label: "Scheduled", tone: "idle" };
+  if (min < 0 && min >= -5) return { label: "Arriving!", tone: "arriving", emoji: "🔴" };
+  if (min < -5) return { label: "Passed", tone: "passed", emoji: "⬛" };
+  if (min <= 5) return { label: "Due Now!", tone: "duenow", emoji: "🟠" };
+  if (min <= 15) return { label: "Due Soon", tone: "warn", emoji: "🟡" };
+  return { label: "Scheduled", tone: "idle", emoji: "🕐" };
 }
 
 function getTodayDateStr() {
@@ -1273,84 +1272,80 @@ export default function Dashboard() {
                 const progress = Math.max(0, Math.min(100, 100 - (nextMsLeft / (30 * 60000)) * 100));
                 const isNight = now.getHours() < 6 || now.getHours() >= 18;
                 return (
-                  <div className="dash__next-bar" style={{ position: "relative", minHeight: "80px", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "16px", background: "linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%)", borderBottom: "4px solid rgba(0,0,0,0.15)", padding: "16px", borderRadius: "var(--radius-md)", color: "white" }}>
+                  <div className="dash__next-bar flip-container" style={{ position: "relative", minHeight: "80px", background: "transparent", padding: 0, color: "white", borderRadius: "var(--radius-md)" }}>
+                    <div className="flipper">
+                      {/* --- FRONT SIDE --- */}
+                      <div className="front" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "16px", background: "linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%)", borderBottom: "4px solid rgba(0,0,0,0.15)", padding: "16px", borderRadius: "var(--radius-md)", width: "100%", height: "100%", backfaceVisibility: "hidden", position: "absolute", top: 0, left: 0, zIndex: 2 }}>
+                        {/* Left Section (Text + Slider) */}
+                        <div style={{ display: "flex", flexDirection: "column", gap: "16px", flex: 1, minWidth: 0, height: "100%", justifyContent: "center" }}>
+                          {/* Top: 1-line Text */}
+                          <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "nowrap", overflowX: "auto", scrollbarWidth: "none", msOverflowStyle: "none" }}>
+                            <style>{`div::-webkit-scrollbar { display: none; }`}</style>
+                            <span className="dash__next-label" style={{ whiteSpace: "nowrap", opacity: 0.9, textTransform: "uppercase", fontSize: "11px", letterSpacing: "1px" }}>NEXT BUS</span>
+                            <span className="dash__next-op" style={{ fontSize: "16px", fontWeight: 700, whiteSpace: "nowrap", flexShrink: 0 }}>{nextBus.operator}</span>
+                          </div>
 
-                    {/* Left Section (Text + Slider) */}
-                    <div style={{ display: "flex", flexDirection: "column", gap: "16px", flex: 1, minWidth: 0 }}>
+                          {/* Bottom: Moving Slider */}
+                          {(!nextBus.isNextDay || nextMsLeft <= 30 * 60000) ? (
+                            <div className="dash__next-slider" style={{ position: "relative", width: "100%", height: "24px", marginTop: "4px" }}>
+                              {/* Background track (grey/disabled) */}
+                              <div style={{ position: "absolute", bottom: "4px", left: 0, right: 0, height: "0px", borderBottom: "3px dashed rgba(255,255,255,0.3)" }} />
+                              {/* Filled track (white/passed) */}
+                              <div style={{ position: "absolute", bottom: "4px", left: 0, width: `${progress}%`, height: "0px", borderBottom: "3px dashed #ffffff", transition: "width 1s linear" }} />
+                              
+                              <span style={{ position: "absolute", left: "15%", bottom: "8px", fontSize: "16px", opacity: progress >= 15 ? 1 : 0.7, transition: "opacity 0.3s", zIndex: 5 }}>🌲</span>
+                              <span style={{ position: "absolute", left: "45%", bottom: "8px", fontSize: "16px", opacity: progress >= 45 ? 1 : 0.7, transition: "opacity 0.3s", zIndex: 5 }}>🌲</span>
+                              <span style={{ position: "absolute", left: "80%", bottom: "8px", fontSize: "16px", opacity: progress >= 80 ? 1 : 0.7, transition: "opacity 0.3s", zIndex: 5 }}>🌲</span>
 
-                      {/* Top: 1-line Text */}
-                      <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "nowrap", overflowX: "auto", scrollbarWidth: "none", msOverflowStyle: "none" }}>
-                        <style>{`div::-webkit-scrollbar { display: none; }`}</style>
-                        <span className="dash__next-label" style={{ whiteSpace: "nowrap", opacity: 0.9 }}>Next bus</span>
+                              {currentWeather.isRain && (
+                                <>
+                                  <span style={{ position: "absolute", left: "25%", top: "-10px", width: "14px", height: "14px", animation: "fall 1s linear infinite", opacity: 0.5, zIndex: 6, color: "#93c5fd" }}>
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21a7 7 0 0 1-7-7c0-2.05 1.25-4.46 3.53-7.23A46.2 46.2 0 0 1 12 3a46.2 46.2 0 0 1 3.47 3.77C17.75 9.54 19 11.95 19 14a7 7 0 0 1-7 7Z"/></svg>
+                                  </span>
+                                  <span style={{ position: "absolute", left: "55%", top: "-10px", width: "14px", height: "14px", animation: "fall 1.2s linear infinite 0.2s", opacity: 0.5, zIndex: 6, color: "#93c5fd" }}>
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21a7 7 0 0 1-7-7c0-2.05 1.25-4.46 3.53-7.23A46.2 46.2 0 0 1 12 3a46.2 46.2 0 0 1 3.47 3.77C17.75 9.54 19 11.95 19 14a7 7 0 0 1-7 7Z"/></svg>
+                                  </span>
+                                  <span style={{ position: "absolute", left: "75%", top: "-10px", width: "14px", height: "14px", animation: "fall 1.1s linear infinite 0.5s", opacity: 0.5, zIndex: 6, color: "#93c5fd" }}>
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21a7 7 0 0 1-7-7c0-2.05 1.25-4.46 3.53-7.23A46.2 46.2 0 0 1 12 3a46.2 46.2 0 0 1 3.47 3.77C17.75 9.54 19 11.95 19 14a7 7 0 0 1-7 7Z"/></svg>
+                                  </span>
+                                  <style>{`@keyframes fall { 0% { transform: translateY(0); opacity: 0.8; } 100% { transform: translateY(24px); opacity: 0; } }`}</style>
+                                </>
+                              )}
 
-                        {!(nextBus.type === "ksrtc" && nextBus.operator.toUpperCase() === "KSRTC") && (
-                          <span className="dash__next-op" style={{ fontSize: "16px", fontWeight: 700, whiteSpace: "nowrap", flexShrink: 0 }}>{nextBus.operator}</span>
-                        )}
-
-                        <FlipBox items={[
-                          { id: 'type', label: nextBus.type === "ksrtc" ? "KSRTC" : "Private" },
-                          { id: 'price', label: ticketInfo.price },
-                          ...(ticketInfo.note ? [{ id: 'note', label: ticketInfo.note }] : [])
-                        ]} />
-                      </div>
-
-                      {/* Bottom: Moving Slider */}
-                      {(!nextBus.isNextDay || nextMsLeft <= 30 * 60000) ? (
-                        <div className="dash__next-slider" style={{ position: "relative", width: "100%", height: "24px", marginTop: "4px" }}>
-                          {/* Background track (grey/disabled) */}
-                          <div style={{ position: "absolute", bottom: "4px", left: 0, right: 0, height: "0px", borderBottom: "3px dashed rgba(255,255,255,0.3)" }} />
-                          {/* Filled track (white/passed) */}
-                          <div style={{ position: "absolute", bottom: "4px", left: 0, width: `${progress}%`, height: "0px", borderBottom: "3px dashed #ffffff", transition: "width 1s linear" }} />
-
-                          <span style={{ position: "absolute", left: "15%", bottom: "8px", fontSize: "16px", opacity: progress >= 15 ? 1 : 0.7, transition: "opacity 0.3s", zIndex: 5 }}>🌲</span>
-                          <span style={{ position: "absolute", left: "45%", bottom: "8px", fontSize: "16px", opacity: progress >= 45 ? 1 : 0.7, transition: "opacity 0.3s", zIndex: 5 }}>🌲</span>
-                          <span style={{ position: "absolute", left: "80%", bottom: "8px", fontSize: "16px", opacity: progress >= 80 ? 1 : 0.7, transition: "opacity 0.3s", zIndex: 5 }}>🌲</span>
-
-                          {currentWeather.isRain && (
-                            <>
-                              <span style={{ position: "absolute", left: "25%", top: "-10px", width: "14px", height: "14px", animation: "fall 1s linear infinite", opacity: 0.5, zIndex: 6, color: "#93c5fd" }}>
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21a7 7 0 0 1-7-7c0-2.05 1.25-4.46 3.53-7.23A46.2 46.2 0 0 1 12 3a46.2 46.2 0 0 1 3.47 3.77C17.75 9.54 19 11.95 19 14a7 7 0 0 1-7 7Z"/></svg>
+                              <span style={{ position: "absolute", bottom: "0px", left: `calc(${progress}% - 12px)`, fontSize: "20px", filter: "drop-shadow(0 2px 2px rgba(0,0,0,0.3))", transition: "left 1s linear", zIndex: 10 }}>
+                                🚌
                               </span>
-                              <span style={{ position: "absolute", left: "55%", top: "-10px", width: "14px", height: "14px", animation: "fall 1.2s linear infinite 0.2s", opacity: 0.5, zIndex: 6, color: "#93c5fd" }}>
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21a7 7 0 0 1-7-7c0-2.05 1.25-4.46 3.53-7.23A46.2 46.2 0 0 1 12 3a46.2 46.2 0 0 1 3.47 3.77C17.75 9.54 19 11.95 19 14a7 7 0 0 1-7 7Z"/></svg>
-                              </span>
-                              <span style={{ position: "absolute", left: "75%", top: "-10px", width: "14px", height: "14px", animation: "fall 1.1s linear infinite 0.5s", opacity: 0.5, zIndex: 6, color: "#93c5fd" }}>
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21a7 7 0 0 1-7-7c0-2.05 1.25-4.46 3.53-7.23A46.2 46.2 0 0 1 12 3a46.2 46.2 0 0 1 3.47 3.77C17.75 9.54 19 11.95 19 14a7 7 0 0 1-7 7Z"/></svg>
-                              </span>
-                              <style>{`@keyframes fall { 0% { transform: translateY(0); opacity: 0.8; } 100% { transform: translateY(24px); opacity: 0; } }`}</style>
-                            </>
+                            </div>
+                          ) : (
+                            <div className="dash__next-slider" style={{ position: "relative", width: "100%", height: "24px", marginTop: "4px" }}>
+                              <span style={{ fontSize: "13px", color: "rgba(255,255,255,0.8)", fontStyle: "italic" }}>Schedules completed for today.</span>
+                            </div>
                           )}
-
-                          <span style={{ position: "absolute", bottom: "0px", left: `calc(${progress}% - 12px)`, fontSize: "20px", filter: "drop-shadow(0 2px 2px rgba(0,0,0,0.3))", transition: "left 1s linear", zIndex: 10 }}>
-                            🚌
-                          </span>
                         </div>
-                      ) : (
-                        <div className="dash__next-slider" style={{ position: "relative", width: "100%", height: "24px", marginTop: "4px" }}>
-                          <span style={{ fontSize: "13px", color: "rgba(255,255,255,0.8)", fontStyle: "italic" }}>Schedules completed for today.</span>
-                        </div>
-                      )}
-                    </div>
 
-                    {/* Right Section (Weather & Time) */}
-                    <div className="dash__next-bar-right" style={{ display: "flex", alignItems: "center", gap: "12px", zIndex: 2, flexShrink: 0 }}>
-                      {/* Weather Icon */}
-                      <div style={{ display: "flex", alignItems: "center", color: "var(--brand-light)" }}>
-                        {currentWeather.isRain ? (
-                          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6"/><path d="M8 14v6"/><path d="M12 16v6"/></svg>
-                        ) : isNight ? (
-                          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-                        ) : currentWeather.isCloudy ? (
-                          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="M20 12h2"></path><path d="m19.07 4.93-1.41 1.41"></path><path d="M15.94 13.94A5 5 0 0 0 12 7 5 5 0 0 0 7.06 13.94"></path><path d="M17.5 19a4.5 4.5 0 0 0 2.9-7.7 7 7 0 0 0-13-1.6A5 5 0 0 0 8 19h9.5Z"></path></svg>
-                        ) : (
-                          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="sun-spin"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-                        )}
+                        {/* Right Section (Weather & Time) */}
+                        <div className="dash__next-bar-right" style={{ display: "flex", alignItems: "center", gap: "12px", zIndex: 2, flexShrink: 0, height: "100%" }}>
+                          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", whiteSpace: "nowrap", justifyContent: "center" }}>
+                            <span className="dash__next-time" style={{ fontSize: "28px", fontWeight: 800, lineHeight: "1" }}>{nextBus.time}</span>
+                            <span className="dash__next-countdown" style={{ fontSize: "12px", opacity: 0.9, marginTop: "4px", display: "flex", alignItems: "center", gap: "4px" }}>
+                              ⏳ {formatCountdown(nextMsLeft)}
+                            </span>
+                          </div>
+                        </div>
                       </div>
-                      <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", whiteSpace: "nowrap" }}>
-                        <span className="dash__next-time" style={{ fontSize: "28px", fontWeight: 800, lineHeight: "1" }}>{nextBus.time}</span>
-                      <span className="dash__next-countdown" style={{ fontSize: "12px", opacity: 0.9, marginTop: "4px" }}>
-                        ⏳ {formatCountdown(nextMsLeft)}
-                      </span>
+
+                      {/* --- BACK SIDE (Fare details) --- */}
+                      <div className="back" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "16px", background: "linear-gradient(135deg, #ef4444 0%, #7f1d1d 100%)", borderBottom: "4px solid rgba(0,0,0,0.15)", padding: "16px", borderRadius: "var(--radius-md)", width: "100%", height: "100%", backfaceVisibility: "hidden", position: "absolute", top: 0, left: 0, transform: "rotateX(180deg)", zIndex: 1 }}>
+                        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px", flex: 1, minWidth: 0 }}>
+                          <span style={{ fontSize: "16px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "1px" }}>{nextBus.type === "ksrtc" ? "KSRTC" : "Private"} Bus</span>
+                          <div style={{ display: "flex", gap: "12px" }}>
+                            <span style={{ background: "rgba(255,255,255,0.2)", padding: "4px 10px", borderRadius: "20px", fontSize: "14px", fontWeight: 600 }}>Fare: {ticketInfo.price}</span>
+                            {ticketInfo.note && <span style={{ background: "rgba(255,255,255,0.2)", padding: "4px 10px", borderRadius: "20px", fontSize: "14px", fontWeight: 600 }}>{ticketInfo.note}</span>}
+                          </div>
+                          {nextBus.type === "ksrtc" && (
+                            <span style={{ fontSize: "12px", background: "#fdf2f8", color: "#db2777", padding: "2px 8px", borderRadius: "10px", fontWeight: 700, marginTop: "4px", boxShadow: "0 2px 4px rgba(0,0,0,0.2)" }}>Free for Women</span>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>
