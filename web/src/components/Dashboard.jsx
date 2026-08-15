@@ -610,6 +610,22 @@ function BusCard({ dep, stopName, now, user, onOpenAuth, onUserRefresh, index, s
                 </svg>
                 {starCount > 15 && <span className="bus-card__star-count">{starCount}</span>}
               </button>
+              {index === 0 && (
+                <button
+                  className="bus-card__report-btn-inline"
+                  title="Suggest timing correction"
+                  style={{ marginTop: "8px", background: "rgba(0,0,0,0.2)", color: "#fff", border: "1px solid rgba(255,255,255,0.3)" }}
+                  onClick={() => {
+                    if (!showFeedback && !user) {
+                      if (onOpenAuth) onOpenAuth();
+                      return;
+                    }
+                    setShowFeedback((v) => !v);
+                  }}
+                >
+                  {showFeedback ? "✕ Close" : "✎ Suggest timing"}
+                </button>
+              )}
             </div>
           ) : (
             <>
@@ -619,7 +635,8 @@ function BusCard({ dep, stopName, now, user, onOpenAuth, onUserRefresh, index, s
               <span className={`bus-card__countdown bus-card__countdown--${status.tone}`}>
                 {formatCountdown(msLeft)}
               </span>
-              {Math.abs(msLeft) <= 300000 && (
+              
+              {index === 0 && Math.abs(msLeft) <= 300000 && (
                 <button
                   className="bus-card__report-btn-inline"
                   title="Suggest timing correction"
@@ -634,36 +651,31 @@ function BusCard({ dep, stopName, now, user, onOpenAuth, onUserRefresh, index, s
                   {showFeedback ? "✕ Close" : "✎ Suggest timing"}
                 </button>
               )}
-              {/* ── Star reliability vote ── */}
-              <button
-                className={`bus-card__star-btn ${myVoted ? "bus-card__star-btn--active" : ""}`}
-                title={myVoted ? "Remove your reliability confirmation" : "Confirm this bus is running today"}
-                onClick={() => {
-                  if (!user) {
-                    if (onOpenAuth) onOpenAuth();
-                    return;
-                  }
-                  setShowStarPanel((v) => !v);
-                }}
-                disabled={starLoading}
-                aria-label={`Reliability star. ${starCount || 0} people confirmed.`}
-              >
-                <svg
-                  width="14" height="14"
-                  viewBox="0 0 24 24"
-                  fill={myVoted ? 'currentColor' : 'none'}
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  style={{ transition: 'all 0.2s ease' }}
+              
+              {index === 0 && (
+                <button
+                  className={`bus-card__star-btn ${myVoted ? "bus-card__star-btn--active" : ""}`}
+                  title={myVoted ? "Remove your reliability confirmation" : "Confirm this bus is running today"}
+                  onClick={() => {
+                    if (!user) {
+                      if (onOpenAuth) onOpenAuth();
+                      return;
+                    }
+                    if (onStarToggle) onStarToggle(dep.busKey || `${stopName}_${dep.time}_${dep.operator}`);
+                  }}
+                  disabled={starLoading}
+                  aria-label={`Confirm bus arrived. ${starCount || 0} people confirmed.`}
                 >
-                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-                </svg>
-                {starCount > 0 && (
+                  <svg width="14" height="14" viewBox="0 0 24 24"
+                    fill={myVoted ? 'currentColor' : 'none'}
+                    stroke="currentColor" strokeWidth="2"
+                    strokeLinecap="round" strokeLinejoin="round"
+                  >
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                  </svg>
                   <span className="bus-card__star-count">{starCount}</span>
-                )}
-              </button>
+                </button>
+              )}
             </>
           )}
         </div>
