@@ -194,6 +194,7 @@ class PoolRequestCreate(BaseModel):
     departure_date: str = Field(..., max_length=20)
     departure_time: str = Field(..., max_length=50)
     distance_km: Optional[float] = 0.0
+    driver_phone: Optional[str] = Field(None, max_length=20)
 
 class PoolInterestResponse(BaseModel):
     id: int

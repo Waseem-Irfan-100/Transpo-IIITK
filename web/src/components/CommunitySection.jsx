@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import "./CommunitySection.css";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "/api";
@@ -75,11 +75,14 @@ function LocationInput({ label, value, onChange, placeholder, required = false }
 
 export function CommunitySection({ user, onOpenAuth }) {
   const [pools, setPools] = useState([]);
+  const previousPoolsRef = useRef([]);
+  const [toastMsg, setToastMsg] = useState(null);
   const [loading, setLoading] = useState(true);
   const [globalScore, setGlobalScore] = useState(0);
 
   const [poolForm, setPoolForm] = useState({
-    origin: "IIIT Kottayam", destination: "", vehicle_type: "Auto", people_required: 3, departure_date: new Date().toISOString().split('T')[0], departure_time: ""
+    origin: "IIIT Kottayam", destination: "", vehicle_type: "Auto", people_required: 3, departure_date: new Date().toISOString().split('T')[0], departure_time: "",
+    driver_phone: ""
   });
   const [poolSubmitStatus, setPoolSubmitStatus] = useState("idle");
   const [poolSubmitError, setPoolSubmitError] = useState("");
@@ -158,10 +161,43 @@ export function CommunitySection({ user, onOpenAuth }) {
       const res = await fetch(`${API_BASE}/pools/`);
       if (res.ok) {
         const data = await res.json();
+        
+        // Notifications Diffing
+        if (previousPoolsRef.current.length > 0) {
+          const prev = previousPoolsRef.current;
+          
+          // Check for new pools globally
+          const newPools = data.filter(p => !prev.find(op => op.id === p.id));
+          const otherNewPools = newPools.filter(p => !user || p.creator.toLowerCase() !== user.roll_number.toLowerCase());
+          
+          if (otherNewPools.length > 0) {
+            const p = otherNewPools[0];
+            setToastMsg(`🔔 New Pool: Someone is going from ${p.origin} to ${p.destination}!`);
+            setTimeout(() => setToastMsg(null), 6000);
+          }
+          
+          // Check if someone joined my pool
+          if (user) {
+            const myPrevPools = prev.filter(p => p.creator.toLowerCase() === user.roll_number.toLowerCase());
+            const myNewPools = data.filter(p => p.creator.toLowerCase() === user.roll_number.toLowerCase());
+            
+            myNewPools.forEach(np => {
+              const op = myPrevPools.find(p => p.id === np.id);
+              if (op) {
+                const newJoins = np.interests.filter(ni => !op.interests.find(oi => oi.id === ni.id));
+                if (newJoins.length > 0) {
+                  setToastMsg(`🎉 Great news! ${newJoins[0].user_name || 'Someone'} requested to join your pool to ${np.destination}!`);
+                  setTimeout(() => setToastMsg(null), 8000);
+                }
+              }
+            });
+          }
+        }
+        previousPoolsRef.current = data;
         setPools(data);
       }
     } catch (e) {
-      console.error(e);
+      console.error("Failed to fetch pools", e);
     } finally {
       setLoading(false);
     }
@@ -226,13 +262,16 @@ export function CommunitySection({ user, onOpenAuth }) {
   };
 
   return (
-    <div className="community-wrap">
+    <div className="community-wrap" style={{ position: "relative" }}>
+      {toastMsg && (
+        <div style={{ position: "fixed", top: "20px", left: "50%", transform: "translateX(-50%)", background: "var(--surface-0)", color: "var(--text-primary)", padding: "16px 24px", borderRadius: "12px", boxShadow: "0 10px 40px rgba(0,0,0,0.15)", border: "1px solid var(--border-strong)", zIndex: 9999, fontWeight: 600, fontSize: "14px", display: "flex", alignItems: "center", gap: "12px", animation: "slideDown 0.3s ease-out forwards" }}>
+          {toastMsg}
+          <button onClick={() => setToastMsg(null)} style={{ background: "transparent", border: "none", color: "var(--text-secondary)", cursor: "pointer", fontSize: "16px", padding: "4px" }}>✕</button>
+        </div>
+      )}
       <div className="community-hero">
         <h2>👥 Community Pool</h2>
         <p>Save fuel and money by traveling collectively.</p>
-        <div style={{ marginTop: "12px", background: "rgba(255,255,255,0.1)", padding: "8px 16px", borderRadius: "100px", display: "inline-block", fontSize: "14px", fontWeight: "600", color: "var(--signal-success-text)" }}>
-          🌍 {globalScore}g of CO2 saved by the community!
-        </div>
       </div>
 
       <div className="create-pool-banner">
@@ -296,6 +335,10 @@ export function CommunitySection({ user, onOpenAuth }) {
               <label style={{ display: "block", fontSize: "11px", fontWeight: "700", color: "var(--text-secondary)", marginBottom: "6px", textTransform: "uppercase", letterSpacing: "0.5px" }}>Required</label>
               <input type="number" className="community__input" min="1" max={poolForm.vehicle_type === "Auto" ? 4 : 8} value={poolForm.people_required} onChange={e => setPoolForm(f => ({...f, people_required: parseInt(e.target.value)}))} required />
             </div>
+            <div className="community__form-group" style={{ flex: "1 1 100%", marginTop: "12px" }}>
+              <label style={{ display: "block", fontSize: "11px", fontWeight: "700", color: "var(--text-secondary)", marginBottom: "6px", textTransform: "uppercase", letterSpacing: "0.5px" }}>Driver Phone (Optional)</label>
+              <input type="tel" className="community__input" placeholder="e.g. 9876543210" value={poolForm.driver_phone} onChange={e => setPoolForm(f => ({...f, driver_phone: e.target.value}))} />
+            </div>
           </div>
           {poolSubmitError && <p style={{ color: "var(--error-light)", margin: "0 0 16px 0", fontSize: "14px", padding: "12px", background: "var(--error-bg)", borderRadius: "8px" }}>{poolSubmitError}</p>}
           <button type="submit" className="create-pool-btn" style={{ width: "100%", padding: "14px", fontSize: "15px", borderRadius: "10px" }} disabled={poolSubmitStatus === "loading"}>
@@ -341,6 +384,13 @@ export function CommunitySection({ user, onOpenAuth }) {
             const acceptedCount = pool.interests.filter(i => i.status === "accepted").length;
             const maxDots = Math.min(pool.people_required, 10);
             
+            // Dynamic CO2 Logic
+            const baseline = pool.vehicle_type.toLowerCase() === 'cab' ? 151 : 60;
+            const actualPassengers = 1 + acceptedCount;
+            const actualPoolSaving = Math.round(pool.distance_km * baseline * (actualPassengers - 1));
+            const potentialPassengers = 1 + pool.people_required;
+            const potentialMaxSaving = Math.round(pool.distance_km * baseline * (potentialPassengers - 1));
+
             return (
               <li key={pool.id} className="pool-card">
                 <div className="pool-card-header">
@@ -355,14 +405,21 @@ export function CommunitySection({ user, onOpenAuth }) {
                       <div className="route-dot origin-dot"></div>
                       <span className="route-text origin-text">{pool.origin}</span>
                     </div>
-                    <div className="route-line"></div>
+                    <div className="route-line-wrapper">
+                      <div className="route-line-horizontal"></div>
+                    </div>
                     <div className="route-point">
                       <div className="route-dot dest-dot"></div>
                       <span className="route-text dest-text">{pool.destination}</span>
                     </div>
                   </div>
                   
-                  {pool.distance_km > 0 && <span className="pool-saving">🌱 Potential Saving: ~{Math.round(pool.distance_km * (pool.vehicle_type.toLowerCase() === 'cab' ? 151 : 60) * pool.people_required)}g CO2 total</span>}
+                  {pool.distance_km > 0 && (
+                    <div className="pool-saving">
+                      <div className="pool-saving-actual">🌱 Actual CO₂ Saved: {actualPoolSaving >= 1000 ? (actualPoolSaving / 1000).toFixed(1) + ' kg' : actualPoolSaving + ' g'}</div>
+                      <div className="pool-saving-potential">Potential Saving if full: {potentialMaxSaving >= 1000 ? (potentialMaxSaving / 1000).toFixed(1) + ' kg' : potentialMaxSaving + ' g'}</div>
+                    </div>
+                  )}
                 </div>
                 
                 <div className="pool-body">

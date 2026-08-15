@@ -1065,7 +1065,7 @@ def create_pool(
         models.PoolRequest.is_active == True
     ).first()
     if existing_pool:
-        raise HTTPException(status_code=400, detail="You already have an active pool request. Close it before creating a new one.")
+        raise HTTPException(status_code=400, detail="You already have an active pool. Please avoid creating colliding trip plans that create confusion.")
 
     db_pool = models.PoolRequest(
         creator=roll_number.strip().lower(),
@@ -1076,6 +1076,7 @@ def create_pool(
         departure_date=pool.departure_date.strip(),
         departure_time=pool.departure_time.strip(),
         distance_km=pool.distance_km,
+        driver_phone=pool.driver_phone.strip() if pool.driver_phone else None,
     )
     db.add(db_pool)
     db.commit()
@@ -1094,7 +1095,19 @@ def get_pools(request: Request, db: Session = Depends(database.get_db)):
     ).order_by(models.PoolRequest.created_at.desc()).all()
 
     active_pools = []
-    for pool in pools:
+    now = datetime.now()
+    
+    for pool in list(pools):
+        # Auto-delete expired pools (15 mins grace period)
+        try:
+            pool_dt = datetime.strptime(f"{pool.departure_date} {pool.departure_time}", "%Y-%m-%d %H:%M")
+            if now > pool_dt + timedelta(minutes=15):
+                pool.is_active = False
+                db.commit()
+                continue
+        except Exception:
+            pass
+
         creator_user = db.query(models.User).filter(models.User.roll_number == pool.creator).first()
         pool_dict = {
             "id": pool.id,
@@ -1105,6 +1118,7 @@ def get_pools(request: Request, db: Session = Depends(database.get_db)):
             "departure_date": pool.departure_date,
             "departure_time": pool.departure_time,
             "distance_km": pool.distance_km,
+            "driver_phone": pool.driver_phone,
             "created_at": pool.created_at,
             "is_active": pool.is_active,
             "creator": pool.creator,
@@ -1340,6 +1354,7 @@ def get_user_pool_history(
             "departure_date": pool.departure_date,
             "departure_time": pool.departure_time,
             "distance_km": pool.distance_km,
+            "driver_phone": pool.driver_phone,
             "created_at": pool.created_at,
             "is_active": pool.is_active,
             "creator": pool.creator,

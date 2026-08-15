@@ -124,6 +124,7 @@ class PoolRequest(Base):
     departure_date = Column(String)
     departure_time = Column(String)
     distance_km = Column(Float, default=0.0)
+    driver_phone = Column(String(20), nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     is_active = Column(Boolean, default=True)
 

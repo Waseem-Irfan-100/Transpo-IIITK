@@ -1010,6 +1010,12 @@ export default function Dashboard() {
     const origClean = customOrigin ? customOrigin.trim().toLowerCase().replace(" (airport)", "") : "";
     const results = Array.from(destSet).filter((d) => !d.toLowerCase().includes(origClean) && d !== "" && d.toLowerCase() !== "unknown");
 
+    // Allow Nechipuzhoor specifically from Ramapuram/Koothattukulam since it's on the way
+    if (origClean === "ramapuram" || origClean === "koothattukulam") {
+      if (!results.includes("Nechipuzhoor")) results.push("Nechipuzhoor");
+      if (!results.includes("Pala")) results.push("Pala");
+    }
+
     return results.sort();
   }, [customOrigin]);
 
@@ -1078,7 +1084,12 @@ export default function Dashboard() {
                 <span className="dash__user-name" style={{ fontWeight: 700, color: "var(--text-primary)", fontSize: "12px", margin: 0, textTransform: "capitalize" }}>
                   {formatUserName(user)}
                 </span>
-                <span style={{ fontSize: "14px" }}>👤</span>
+                <span style={{ fontSize: "14px", display: "flex", alignItems: "center" }}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
+                </span>
                 {showLogoutMenu && (
                   <div className="dash__logout-dropdown" style={{
                     position: "absolute",
@@ -1105,7 +1116,10 @@ export default function Dashboard() {
                       }}
                       style={{ padding: "8px 12px", cursor: "pointer", fontSize: "13px", fontWeight: 600, borderRadius: "6px", display: "flex", alignItems: "center", gap: "8px" }}
                     >
-                      👤 Profile
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                      </svg> Profile
                     </div>
                     <div
                       className="dash__logout-item"
@@ -1117,7 +1131,11 @@ export default function Dashboard() {
                       }}
                       style={{ padding: "8px 12px", cursor: "pointer", fontSize: "13px", fontWeight: 600, borderRadius: "6px", display: "flex", alignItems: "center", gap: "8px", color: "var(--error-light)" }}
                     >
-                      🚪 Log out
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <polyline points="16 17 21 12 16 7"></polyline>
+                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                      </svg> Log out
                     </div>
                   </div>
                 )}
@@ -1174,47 +1192,21 @@ export default function Dashboard() {
           onClick={() => setActiveSection("buses")}
           title="Bus Timings"
         >
-          <span className="tab-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ verticalAlign: "middle" }}>
-              <path d="M8 6v6"></path>
-              <path d="M15 6v6"></path>
-              <path d="M2 12h19.6"></path>
-              <path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"></path>
-              <circle cx="7" cy="18" r="2"></circle>
-              <circle cx="17" cy="18" r="2"></circle>
-            </svg>
-          </span> <span className="tab-label">Bus Timings</span>
+          <span className="tab-icon">🚌</span> <span className="tab-label">Bus Timings</span>
         </button>
         <button
           className={`section-tab ${activeSection === "autos" ? "is-active" : ""}`}
           onClick={() => setActiveSection("autos")}
           title="Auto Contacts"
         >
-          <span className="tab-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ verticalAlign: "middle" }}>
-              <path d="m21 8-2 2-1.5-3.7A2 2 0 0 0 15.6 5H8.4a2 2 0 0 0-1.9 1.3L5 10 3 8"></path>
-              <path d="M7 14h.01"></path>
-              <path d="M17 14h.01"></path>
-              <rect width="18" height="8" x="3" y="10" rx="2"></rect>
-              <path d="M5 18v2"></path>
-              <path d="M19 18v2"></path>
-            </svg>
-          </span> <span className="tab-label">Auto Contacts</span>
+          <span className="tab-icon">🛺</span> <span className="tab-label">Auto Contacts</span>
         </button>
         <button
           className={`section-tab ${activeSection === "cabs" ? "is-active" : ""}`}
           onClick={() => setActiveSection("cabs")}
           title="Cab Drivers"
         >
-          <span className="tab-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ verticalAlign: "middle" }}>
-              <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 12 10s-6.7.6-8.5 1.1C2.7 11.3 2 12.1 2 13v3c0 .6.4 1 1 1h2"></path>
-              <path d="M14 10V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v6"></path>
-              <path d="m7 17-1 4"></path>
-              <path d="m17 17 1 4"></path>
-              <path d="M10 2h4"></path>
-            </svg>
-          </span> <span className="tab-label">Cab Drivers</span>
+          <span className="tab-icon">🚖</span> <span className="tab-label">Cab Drivers</span>
         </button>
         <button
           className={`section-tab ${activeSection === "community" ? "is-active" : ""}`}
@@ -1224,7 +1216,7 @@ export default function Dashboard() {
         >
           {activePoolCount > 0 && <span style={{ position: "absolute", top: "6px", right: "6px", width: "10px", height: "10px", background: "var(--error-light)", borderRadius: "50%", border: "2px solid var(--surface-0)" }} />}
           <span className="tab-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ verticalAlign: "middle" }}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="var(--brand, #3b82f6)" stroke="var(--brand, #3b82f6)" strokeWidth="0.5" strokeLinecap="round" strokeLinejoin="round" style={{ verticalAlign: "middle" }}>
               <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
               <circle cx="9" cy="7" r="4"></circle>
               <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
@@ -1393,9 +1385,9 @@ export default function Dashboard() {
                               {/* Filled track (white/passed) */}
                               <div style={{ position: "absolute", bottom: "4px", left: 0, width: `${progress}%`, height: "0px", borderBottom: "3px dashed #ffffff", transition: "width 1s linear" }} />
                               
-                              <span style={{ position: "absolute", left: "15%", bottom: "8px", fontSize: "14px", opacity: progress >= 15 ? 1 : 0.7, transition: "opacity 0.3s", zIndex: 5, transform: "translateX(-50%)" }}>🌲</span>
-                              <span style={{ position: "absolute", left: "45%", bottom: "8px", fontSize: "14px", opacity: progress >= 45 ? 1 : 0.7, transition: "opacity 0.3s", zIndex: 5, transform: "translateX(-50%)" }}>🌲</span>
-                              <span style={{ position: "absolute", left: "80%", bottom: "8px", fontSize: "14px", opacity: progress >= 80 ? 1 : 0.7, transition: "opacity 0.3s", zIndex: 5, transform: "translateX(-50%)" }}>🌲</span>
+                              <span style={{ position: "absolute", left: "15%", bottom: "8px", fontSize: "20px", opacity: progress >= 15 ? 1 : 0.7, transition: "opacity 0.3s", zIndex: 5, transform: "translateX(-50%)" }}>🌲</span>
+                              <span style={{ position: "absolute", left: "45%", bottom: "8px", fontSize: "20px", opacity: progress >= 45 ? 1 : 0.7, transition: "opacity 0.3s", zIndex: 5, transform: "translateX(-50%)" }}>🌲</span>
+                              <span style={{ position: "absolute", left: "80%", bottom: "8px", fontSize: "20px", opacity: progress >= 80 ? 1 : 0.7, transition: "opacity 0.3s", zIndex: 5, transform: "translateX(-50%)" }}>🌲</span>
 
                               {currentWeather.isRain && (
                                 <>
@@ -1412,7 +1404,7 @@ export default function Dashboard() {
                                 </>
                               )}
 
-                              <span style={{ position: "absolute", bottom: "0px", left: `calc(${progress}% - 12px)`, fontSize: "18px", filter: "drop-shadow(0 2px 2px rgba(0,0,0,0.3))", transition: "left 1s linear", zIndex: 10 }}>
+                              <span style={{ position: "absolute", bottom: "0px", left: `calc(${progress}% - 12px)`, fontSize: "26px", filter: "drop-shadow(0 2px 2px rgba(0,0,0,0.3))", transition: "left 1s linear", zIndex: 10 }}>
                                 🚌
                               </span>
                             </div>
@@ -1568,7 +1560,8 @@ export default function Dashboard() {
         borderTop: "1px solid #e2e8f0"
       }}>
         <p style={{ margin: "0 0 4px 0" }}>Developed by - <strong>Waseem Irfan</strong></p>
-        <p style={{ margin: 0 }}>Powered By - <strong>Team Trendles</strong></p>
+        <p style={{ margin: "0 0 4px 0" }}>Powered By - <strong>Team Trendles</strong></p>
+        <p style={{ margin: 0, fontSize: "11px", opacity: 0.7 }}>All rights reserved. Copyright © 2026</p>
       </div>
 
 
