@@ -20,6 +20,8 @@ class UserLogin(BaseModel):
 class SendOTPRequest(BaseModel):
     college_mail_id: str           = Field(..., max_length=150)
     name:            Optional[str] = Field(None, max_length=100)
+    intent:          str           = Field("signup", max_length=20)
+
 
 class PasswordResetRequest(BaseModel):
     college_mail_id: str = Field(..., max_length=150)
@@ -93,6 +95,7 @@ class AutoContactBase(BaseModel):
     phone:          str            = Field(..., max_length=20)
     stand_location: str            = Field(..., max_length=100)
     submitted_by:   Optional[str] = Field(None, max_length=150)
+    has_whatsapp:   Optional[bool] = Field(True)
 
 class AutoContactCreate(AutoContactBase):
     is_verified: Optional[bool] = False
@@ -112,6 +115,7 @@ class CabDriverBase(BaseModel):
     vehicle_type:  str            = Field(..., max_length=50)
     base_location: str            = Field(..., max_length=100)
     notes:         Optional[str] = Field(None, max_length=300)
+    has_whatsapp:  Optional[bool] = Field(True)
 
 class CabDriverCreate(CabDriverBase):
     is_verified: Optional[bool] = True
@@ -141,6 +145,7 @@ class AdminRequestList(BaseModel):
 class BusStarToggle(BaseModel):
     bus_key:     str = Field(..., max_length=200)  # "{stop}_{time}_{operator}"
     roll_number: str = Field(..., max_length=150)
+    distance_km: Optional[float] = 0.0
 
 class BusStarResponse(BaseModel):
     bus_key:     str
@@ -161,6 +166,55 @@ class IssueResponse(IssueCreate):
     id: int
     status: str
     submitted_at: datetime
+
+    class Config:
+        from_attributes = True
+
+# =============================================================================
+# POOLING / COMMUNITY SECTION SCHEMAS
+# =============================================================================
+
+class PoolChatCreate(BaseModel):
+    message: str = Field(..., max_length=500)
+
+class PoolChatResponse(PoolChatCreate):
+    id: int
+    pool_id: int
+    user_roll: str
+    timestamp: datetime
+
+    class Config:
+        from_attributes = True
+
+class PoolRequestCreate(BaseModel):
+    origin: str = Field(..., max_length=100)
+    destination: str = Field(..., max_length=100)
+    vehicle_type: str = Field(..., max_length=50)
+    people_required: int = Field(..., gt=0, le=20)
+    departure_date: str = Field(..., max_length=20)
+    departure_time: str = Field(..., max_length=50)
+    distance_km: Optional[float] = 0.0
+
+class PoolInterestResponse(BaseModel):
+    id: int
+    user_roll: str
+    user_name: Optional[str] = None
+    user_phone: Optional[str] = None
+    status: Optional[str] = "pending"
+    joined_at: datetime
+
+    class Config:
+        from_attributes = True
+
+class PoolRequestResponse(PoolRequestCreate):
+    id: int
+    creator: str
+    creator_name: Optional[str] = None
+    creator_phone: Optional[str] = None
+    created_at: datetime
+    is_active: bool
+    interests: List[PoolInterestResponse] = []
+    chats: List[PoolChatResponse] = []
 
     class Config:
         from_attributes = True

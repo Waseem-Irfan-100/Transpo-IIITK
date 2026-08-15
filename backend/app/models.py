@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, Boolean, Date
+from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, Boolean, Date, Float
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from .database import Base
@@ -63,6 +63,7 @@ class AutoContact(Base):
     stand_location = Column(String, index=True)
     submitted_by = Column(String, nullable=True)
     is_verified = Column(Boolean, default=False)
+    has_whatsapp = Column(Boolean, default=True)
     submitted_at = Column(DateTime(timezone=True), server_default=func.now())
 
 
@@ -76,6 +77,7 @@ class CabDriver(Base):
     base_location = Column(String)
     notes = Column(String, nullable=True)
     is_verified = Column(Boolean, default=True)
+    has_whatsapp = Column(Boolean, default=True)
     submitted_at = Column(DateTime(timezone=True), server_default=func.now())
 
 
@@ -105,3 +107,43 @@ class IssueReport(Base):
     submitted_by = Column(String, nullable=True) # roll number (nullable for guests)
     status = Column(String, default="open")      # 'open', 'in_review', 'resolved'
     submitted_at = Column(DateTime(timezone=True), server_default=func.now())
+
+# =============================================================================
+# POOLING / COMMUNITY SECTION
+# =============================================================================
+
+class PoolRequest(Base):
+    __tablename__ = "pool_requests"
+
+    id = Column(Integer, primary_key=True, index=True)
+    creator = Column(String, index=True) # roll number
+    origin = Column(String, index=True)
+    destination = Column(String, index=True)
+    vehicle_type = Column(String) # Auto, Cab
+    people_required = Column(Integer)
+    departure_date = Column(String)
+    departure_time = Column(String)
+    distance_km = Column(Float, default=0.0)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    is_active = Column(Boolean, default=True)
+
+    interests = relationship("PoolInterest", backref="pool", cascade="all, delete-orphan")
+    chats = relationship("PoolChat", backref="pool", cascade="all, delete-orphan")
+
+class PoolInterest(Base):
+    __tablename__ = "pool_interests"
+
+    id = Column(Integer, primary_key=True, index=True)
+    pool_id = Column(Integer, ForeignKey("pool_requests.id"))
+    user_roll = Column(String, index=True)
+    status = Column(String, default="pending") # pending, accepted, rejected
+    joined_at = Column(DateTime(timezone=True), server_default=func.now())
+
+class PoolChat(Base):
+    __tablename__ = "pool_chats"
+
+    id = Column(Integer, primary_key=True, index=True)
+    pool_id = Column(Integer, ForeignKey("pool_requests.id"))
+    user_roll = Column(String)
+    message = Column(String)
+    timestamp = Column(DateTime(timezone=True), server_default=func.now())

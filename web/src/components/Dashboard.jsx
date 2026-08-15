@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { STOPS } from "../data/stops";
 import { AutoSection, CabSection } from "./AutoCabSection";
+import { CommunitySection } from "./CommunitySection";
 import AuthModal from "./AuthModal";
 import { ProfileSection } from "./Profile";
 import ReactAnimatedWeather from 'react-animated-weather';
@@ -126,6 +127,8 @@ function resolveDepartures(stop, now, destFilter) {
       if (dest === f) return true;
       if (f.includes("valavoor") && dest.includes("valavoor")) return true;
       if (f.includes("nechi") && dest.includes("nechi")) return true;
+      if (f.includes("rama") && dest.includes("rama")) return true;
+      if (f.includes("kooth") && dest.includes("kooth")) return true;
       if (f.includes("pala") && dest.includes("pala")) return true;
       if (f.includes("gate") && dest.includes("gate")) return true;
       if (dest.includes(f)) return true;
@@ -141,7 +144,17 @@ function resolveDepartures(stop, now, destFilter) {
 
       // Strictly check onward routes in note ("via" or "to"), NEVER origins ("from")
       if (note.includes("via " + f) || note.includes("to " + f)) return true;
-      if (f.includes("nechi") && (note.includes("via nechi") || note.includes("to nechi"))) return true;
+      
+      // Implicit flow map: Koothattukulam <-> Ramapuram <-> Nechipuzhoor <-> Pala
+      // Any bus via Nechipuzhoor also passes through Ramapuram and Koothattukulam
+      const hasNechi = note.includes("via nechi") || note.includes("to nechi") || dest.includes("nechi");
+      const hasRama = note.includes("via rama") || note.includes("to rama") || dest.includes("rama");
+      const hasKooth = note.includes("via kooth") || note.includes("to kooth") || dest.includes("kooth");
+      
+      if (f.includes("nechi") && (hasNechi || hasRama || hasKooth)) return true;
+      if (f.includes("rama") && (hasNechi || hasRama || hasKooth)) return true;
+      if (f.includes("kooth") && (hasNechi || hasRama || hasKooth)) return true;
+      
       if (f.includes("valavoor") && (note.includes("via valavoor") || note.includes("to valavoor"))) return true;
       if (f.includes("pala") && (note.includes("via pala") || note.includes("to pala"))) return true;
 
@@ -197,7 +210,10 @@ function resolveDepartures(stop, now, destFilter) {
         msLeft,
         isNextDay,
         ksrtcETA: ksrtcAt ? formatTime(ksrtcAt) : null,
-        kottaraETA: kottaraAt ? formatTime(kottaraAt) : null,
+        kottaraETA: kottaraAt ? formatTime(kottaraAt) : (dep.kottaraETA || null),
+        nechiETA: dep.nechiETA || null,
+        ramapuramETA: dep.ramapuramETA || null,
+        koothattukulamETA: dep.koothETA || null,
         twinCityNotice,
         isWeekendNoService,
       };
@@ -495,9 +511,27 @@ function BusCard({ dep, stopName, now, user, onOpenAuth, onUserRefresh, index, s
             </div>
           )}
 
-          {(dep.ksrtcETA || dep.kottaraETA) && (
+          {(dep.ksrtcETA || dep.kottaraETA || dep.ramapuramETA || dep.nechiETA || dep.koothattukulamETA) && (
             <div className="bus-card__bottom-row">
               <div className="bus-card__milestones">
+                {dep.koothattukulamETA && (
+                  <span className="milestone-pill">
+                    <span className="milestone-label">Koothattukulam:</span>
+                    <span className="milestone-time">{dep.koothattukulamETA}</span>
+                  </span>
+                )}
+                {dep.ramapuramETA && (
+                  <span className="milestone-pill">
+                    <span className="milestone-label">Ramapuram:</span>
+                    <span className="milestone-time">{dep.ramapuramETA}</span>
+                  </span>
+                )}
+                {dep.nechiETA && (
+                  <span className="milestone-pill">
+                    <span className="milestone-label">Nechipuzhoor:</span>
+                    <span className="milestone-time">{dep.nechiETA}</span>
+                  </span>
+                )}
                 {dep.ksrtcETA && (
                   <span className="milestone-pill">
                     <span className="milestone-label">{isPrivate ? "Pala Town Stand" : "Pala KSRTC Stand"}</span>
@@ -553,7 +587,7 @@ function BusCard({ dep, stopName, now, user, onOpenAuth, onUserRefresh, index, s
             <div className="bus-card__arriving-cta">
               <div className="bus-card__arriving-badge">
                 <span className="bus-card__arriving-pulse" />
-                <span className="bus-card__arriving-label">🚌 Arriving!</span>
+                <span className="bus-card__arriving-label">Arriving!</span>
               </div>
               <p className="bus-card__arriving-hint">Catch it? Tap ⭐ to confirm</p>
               <button
@@ -574,7 +608,7 @@ function BusCard({ dep, stopName, now, user, onOpenAuth, onUserRefresh, index, s
                 >
                   <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
                 </svg>
-                {starCount > 0 && <span className="bus-card__star-count">{starCount}</span>}
+                {starCount > 15 && <span className="bus-card__star-count">{starCount}</span>}
               </button>
             </div>
           ) : (
@@ -848,6 +882,14 @@ export default function Dashboard() {
     return () => clearInterval(t);
   }, []);
 
+  const [activePoolCount, setActivePoolCount] = useState(0);
+  useEffect(() => {
+    fetch(`${API_BASE}/pools/`)
+      .then(res => res.ok ? res.json() : [])
+      .then(data => setActivePoolCount(data.length))
+      .catch(() => {});
+  }, []);
+
   useEffect(() => {
     if (listRef.current) listRef.current.scrollTop = 0;
   }, [activeStopId, busView]);
@@ -905,6 +947,8 @@ export default function Dashboard() {
   const mapOriginToId = (origStr) => {
     const o = origStr.toLowerCase().trim();
     if (o.includes("nechi")) return "nechipuzhoor";
+    if (o.includes("rama")) return "ramapuram";
+    if (o.includes("kooth")) return "koothattukulam";
     if (o.includes("valavoor")) return "valavoor";
     if (o.includes("gate") || o.includes("iiit")) return "iiitk-gate";
     if (o.includes("pala") || o.includes("palai")) return "pala";
@@ -932,6 +976,8 @@ export default function Dashboard() {
     "Pala",
     "Valavoor",
     "IIITK Gate",
+    "Ramapuram",
+    "Koothattukulam",
     "Ernakulam",
     "Vyttila",
     "Angamaly (Airport)",
@@ -962,7 +1008,7 @@ export default function Dashboard() {
 
     // Remove the origin itself from destinations
     const origClean = customOrigin ? customOrigin.trim().toLowerCase().replace(" (airport)", "") : "";
-    const results = Array.from(destSet).filter((d) => !d.toLowerCase().includes(origClean) && d !== "");
+    const results = Array.from(destSet).filter((d) => !d.toLowerCase().includes(origClean) && d !== "" && d.toLowerCase() !== "unknown");
 
     return results.sort();
   }, [customOrigin]);
@@ -1126,22 +1172,51 @@ export default function Dashboard() {
         <button
           className={`section-tab ${activeSection === "buses" ? "is-active" : ""}`}
           onClick={() => setActiveSection("buses")}
+          title="Bus Timings"
         >
-          <span className="tab-icon">🚌</span> Bus Timings
+          <span className="tab-icon">🚌</span> <span className="tab-label">Bus Timings</span>
         </button>
         <button
           className={`section-tab ${activeSection === "autos" ? "is-active" : ""}`}
           onClick={() => setActiveSection("autos")}
+          title="Auto Contacts"
         >
-          <span className="tab-icon">🛺</span> Auto Contacts
+          <span className="tab-icon">🛺</span> <span className="tab-label">Auto Contacts</span>
         </button>
         <button
           className={`section-tab ${activeSection === "cabs" ? "is-active" : ""}`}
           onClick={() => setActiveSection("cabs")}
+          title="Cab Drivers"
         >
-          <span className="tab-icon">🚖</span> Cab Drivers
+          <span className="tab-icon">🚖</span> <span className="tab-label">Cab Drivers</span>
+        </button>
+        <button
+          className={`section-tab ${activeSection === "community" ? "is-active" : ""}`}
+          onClick={() => setActiveSection("community")}
+          title="Community Pool"
+          style={{ position: "relative" }}
+        >
+          {activePoolCount > 0 && <span style={{ position: "absolute", top: "6px", right: "6px", width: "10px", height: "10px", background: "var(--error-light)", borderRadius: "50%", border: "2px solid var(--surface-0)" }} />}
+          <span className="tab-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ verticalAlign: "middle" }}>
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+          </span> 
+          <span className="tab-label">Community Pool</span>
         </button>
       </nav>
+
+      {/* ── Section: COMMUNITY POOLS ── */}
+      {activeSection === "community" && (
+        <CommunitySection 
+          user={user} 
+          onOpenAuth={() => setIsAuthModalOpen(true)} 
+          onNavigateToProfile={() => setActiveSection("profile")}
+        />
+      )}
 
       {/* ── Section: AUTO CONTACTS ── */}
       {activeSection === "autos" && (
@@ -1275,27 +1350,26 @@ export default function Dashboard() {
                   <div className="dash__next-bar flip-container" style={{ position: "relative", minHeight: "80px", background: "transparent", padding: 0, color: "white", borderRadius: "var(--radius-md)" }}>
                     <div className="flipper">
                       {/* --- FRONT SIDE --- */}
-                      <div className="front" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "16px", background: "linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%)", borderBottom: "4px solid rgba(0,0,0,0.15)", padding: "16px", borderRadius: "var(--radius-md)", width: "100%", height: "100%", backfaceVisibility: "hidden", position: "absolute", top: 0, left: 0, zIndex: 2 }}>
+                      <div className="front" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%)", borderBottom: "4px solid rgba(0,0,0,0.15)", padding: "16px", borderRadius: "var(--radius-md)", width: "100%", height: "100%", backfaceVisibility: "hidden", position: "absolute", top: 0, left: 0, zIndex: 2, boxSizing: "border-box" }}>
                         {/* Left Section (Text + Slider) */}
-                        <div style={{ display: "flex", flexDirection: "column", gap: "16px", flex: 1, minWidth: 0, height: "100%", justifyContent: "center" }}>
+                        <div style={{ display: "flex", flexDirection: "column", gap: "12px", flex: 1, minWidth: 0, paddingRight: "100px", height: "100%", justifyContent: "center" }}>
                           {/* Top: 1-line Text */}
                           <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "nowrap", overflowX: "auto", scrollbarWidth: "none", msOverflowStyle: "none" }}>
-                            <style>{`div::-webkit-scrollbar { display: none; }`}</style>
                             <span className="dash__next-label" style={{ whiteSpace: "nowrap", opacity: 0.9, textTransform: "uppercase", fontSize: "11px", letterSpacing: "1px" }}>NEXT BUS</span>
                             <span className="dash__next-op" style={{ fontSize: "16px", fontWeight: 700, whiteSpace: "nowrap", flexShrink: 0 }}>{nextBus.operator}</span>
                           </div>
 
                           {/* Bottom: Moving Slider */}
                           {(!nextBus.isNextDay || nextMsLeft <= 30 * 60000) ? (
-                            <div className="dash__next-slider" style={{ position: "relative", width: "100%", height: "24px", marginTop: "4px" }}>
+                            <div className="dash__next-slider" style={{ position: "relative", width: "100%", height: "24px" }}>
                               {/* Background track (grey/disabled) */}
                               <div style={{ position: "absolute", bottom: "4px", left: 0, right: 0, height: "0px", borderBottom: "3px dashed rgba(255,255,255,0.3)" }} />
                               {/* Filled track (white/passed) */}
                               <div style={{ position: "absolute", bottom: "4px", left: 0, width: `${progress}%`, height: "0px", borderBottom: "3px dashed #ffffff", transition: "width 1s linear" }} />
                               
-                              <span style={{ position: "absolute", left: "15%", bottom: "8px", fontSize: "16px", opacity: progress >= 15 ? 1 : 0.7, transition: "opacity 0.3s", zIndex: 5 }}>🌲</span>
-                              <span style={{ position: "absolute", left: "45%", bottom: "8px", fontSize: "16px", opacity: progress >= 45 ? 1 : 0.7, transition: "opacity 0.3s", zIndex: 5 }}>🌲</span>
-                              <span style={{ position: "absolute", left: "80%", bottom: "8px", fontSize: "16px", opacity: progress >= 80 ? 1 : 0.7, transition: "opacity 0.3s", zIndex: 5 }}>🌲</span>
+                              <span style={{ position: "absolute", left: "15%", bottom: "8px", fontSize: "14px", opacity: progress >= 15 ? 1 : 0.7, transition: "opacity 0.3s", zIndex: 5, transform: "translateX(-50%)" }}>🌲</span>
+                              <span style={{ position: "absolute", left: "45%", bottom: "8px", fontSize: "14px", opacity: progress >= 45 ? 1 : 0.7, transition: "opacity 0.3s", zIndex: 5, transform: "translateX(-50%)" }}>🌲</span>
+                              <span style={{ position: "absolute", left: "80%", bottom: "8px", fontSize: "14px", opacity: progress >= 80 ? 1 : 0.7, transition: "opacity 0.3s", zIndex: 5, transform: "translateX(-50%)" }}>🌲</span>
 
                               {currentWeather.isRain && (
                                 <>
@@ -1312,39 +1386,34 @@ export default function Dashboard() {
                                 </>
                               )}
 
-                              <span style={{ position: "absolute", bottom: "0px", left: `calc(${progress}% - 12px)`, fontSize: "20px", filter: "drop-shadow(0 2px 2px rgba(0,0,0,0.3))", transition: "left 1s linear", zIndex: 10 }}>
+                              <span style={{ position: "absolute", bottom: "0px", left: `calc(${progress}% - 12px)`, fontSize: "18px", filter: "drop-shadow(0 2px 2px rgba(0,0,0,0.3))", transition: "left 1s linear", zIndex: 10 }}>
                                 🚌
                               </span>
                             </div>
                           ) : (
-                            <div style={{ position: "relative", width: "100%", height: "24px", marginTop: "4px", display: "flex", alignItems: "center" }}>
-                              <span style={{ fontSize: "13px", color: "rgba(255,255,255,0.8)", fontStyle: "italic" }}>Schedules completed for today.</span>
+                            <div style={{ position: "relative", width: "100%", height: "24px", display: "flex", alignItems: "center", justifyContent: "flex-start" }}>
+                              <span style={{ fontSize: "13px", color: "rgba(255,255,255,0.8)", fontStyle: "italic", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>Schedules completed for today.</span>
                             </div>
                           )}
                         </div>
 
-                        {/* Right Section (Weather & Time) */}
-                        <div className="dash__next-bar-right" style={{ display: "flex", alignItems: "center", gap: "12px", zIndex: 2, flexShrink: 0, height: "100%" }}>
-                          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", whiteSpace: "nowrap", justifyContent: "center" }}>
-                            <span className="dash__next-time" style={{ fontSize: "28px", fontWeight: 800, lineHeight: "1" }}>{nextBus.time}</span>
-                            <span className="dash__next-countdown" style={{ fontSize: "12px", opacity: 0.9, marginTop: "4px", display: "flex", alignItems: "center", gap: "4px" }}>
-                              ⏳ {formatCountdown(nextMsLeft)}
-                            </span>
-                          </div>
+                        {/* Right Section (Weather & Time) Pinned to Right */}
+                        <div className="dash__next-bar-right" style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", justifyContent: "center", position: "absolute", right: "16px", top: "50%", transform: "translateY(-50%)", zIndex: 2 }}>
+                          <span className="dash__next-time" style={{ fontSize: "28px", fontWeight: 800, lineHeight: "1" }}>{nextBus.time}</span>
+                          <span className="dash__next-countdown" style={{ fontSize: "12px", opacity: 0.9, marginTop: "4px", display: "flex", alignItems: "center", gap: "4px", whiteSpace: "nowrap" }}>
+                            ⏳ {formatCountdown(nextMsLeft)}
+                          </span>
                         </div>
                       </div>
 
                       {/* --- BACK SIDE (Fare details) --- */}
-                      <div className="back" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "16px", background: "linear-gradient(135deg, #ef4444 0%, #7f1d1d 100%)", borderBottom: "4px solid rgba(0,0,0,0.15)", padding: "16px", borderRadius: "var(--radius-md)", width: "100%", height: "100%", backfaceVisibility: "hidden", position: "absolute", top: 0, left: 0, transform: "rotateX(180deg)", zIndex: 1 }}>
+                      <div className="back" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "16px", background: "linear-gradient(135deg, #ef4444 0%, #7f1d1d 100%)", borderBottom: "4px solid rgba(0,0,0,0.15)", padding: "16px", borderRadius: "var(--radius-md)", width: "100%", height: "100%", backfaceVisibility: "hidden", position: "absolute", top: 0, left: 0, transform: "rotateX(180deg)", zIndex: 1, boxSizing: "border-box" }}>
                         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px", flex: 1, minWidth: 0 }}>
                           <span style={{ fontSize: "16px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "1px" }}>{nextBus.type === "ksrtc" ? "KSRTC" : "Private"} Bus</span>
-                          <div style={{ display: "flex", gap: "12px" }}>
+                          <div style={{ display: "flex", gap: "12px", flexWrap: "wrap", justifyContent: "center" }}>
                             <span style={{ background: "rgba(255,255,255,0.2)", padding: "4px 10px", borderRadius: "20px", fontSize: "14px", fontWeight: 600 }}>Fare: {ticketInfo.price}</span>
                             {ticketInfo.note && <span style={{ background: "rgba(255,255,255,0.2)", padding: "4px 10px", borderRadius: "20px", fontSize: "14px", fontWeight: 600 }}>{ticketInfo.note}</span>}
                           </div>
-                          {nextBus.type === "ksrtc" && (
-                            <span style={{ fontSize: "12px", background: "#fdf2f8", color: "#db2777", padding: "2px 8px", borderRadius: "10px", fontWeight: 700, marginTop: "4px", boxShadow: "0 2px 4px rgba(0,0,0,0.2)" }}>Free for Women</span>
-                          )}
                         </div>
                       </div>
                     </div>

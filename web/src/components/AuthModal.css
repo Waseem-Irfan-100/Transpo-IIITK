@@ -37,6 +37,8 @@
   width: 100%;
   max-width: 500px;
   padding: 32px 32px 24px;
+  max-height: 95vh;
+  overflow-y: auto;
   animation: modalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1);
   color: #1e293b;
 }

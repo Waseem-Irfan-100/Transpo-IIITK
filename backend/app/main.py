@@ -350,9 +350,15 @@ def signup(user_data: schemas.UserCreate, db: Session = Depends(database.get_db)
         # Use email prefix or email as roll number for staff/guest to satisfy DB constraints
         clean_roll = mail_id
 
-    existing_user = db.query(models.User).filter(models.User.roll_number == clean_roll).first()
+    existing_user = db.query(models.User).filter(
+        (models.User.roll_number == clean_roll) | 
+        (models.User.college_mail_id == mail_id)
+    ).first()
     if existing_user:
-        raise HTTPException(status_code=400, detail="User is already registered")
+        if existing_user.college_mail_id == mail_id:
+            raise HTTPException(status_code=400, detail="User is already registered with this email address.")
+        else:
+            raise HTTPException(status_code=400, detail="User is already registered with this roll number.")
 
     db_user = models.User(
         roll_number=clean_roll,
@@ -382,8 +388,18 @@ def login(request: Request, creds: schemas.UserLogin, db: Session = Depends(data
 
 @app.post("/auth/send-otp/")
 @limiter.limit("5/minute")
-def send_otp_email(request: Request, req: schemas.SendOTPRequest):
+def send_otp_email(request: Request, req: schemas.SendOTPRequest, db: Session = Depends(database.get_db)):
     recipient  = req.college_mail_id.strip().lower()
+    
+    if req.intent == "reset":
+        existing_user = db.query(models.User).filter(models.User.college_mail_id == recipient).first()
+        if not existing_user:
+            raise HTTPException(status_code=404, detail="No account found with this email address.")
+    elif req.intent == "signup":
+        existing_user = db.query(models.User).filter(models.User.college_mail_id == recipient).first()
+        if existing_user:
+            raise HTTPException(status_code=400, detail="User is already registered with this email address.")
+
     # Generate 6-digit OTP server-side using CSPRNG (secrets module)
     import secrets as _secrets
     code = str(_secrets.randbelow(900000) + 100000)  # 100000–999999
@@ -773,6 +789,23 @@ def delete_auto_contact(
     db.commit()
     return None
 
+@app.post("/autos/{auto_id}/report-no-wa", response_model=schemas.AutoContactResponse)
+@limiter.limit("5/minute")
+def report_auto_no_wa(
+    request: Request,
+    auto_id: int,
+    db: Session = Depends(database.get_db)
+):
+    """User reports that this auto does not have WhatsApp."""
+    db_auto = db.query(models.AutoContact).filter(models.AutoContact.id == auto_id).first()
+    if not db_auto:
+        raise HTTPException(status_code=404, detail="Auto contact not found")
+    
+    db_auto.has_whatsapp = False
+    db.commit()
+    db.refresh(db_auto)
+    return db_auto
+
 # --- Cab Drivers Endpoints ---
 
 @app.post("/cabs/", response_model=schemas.CabDriverResponse, status_code=201)
@@ -815,6 +848,23 @@ def delete_cab_driver(
     db.commit()
     return None
 
+@app.post("/cabs/{cab_id}/report-no-wa", response_model=schemas.CabDriverResponse)
+@limiter.limit("5/minute")
+def report_cab_no_wa(
+    request: Request,
+    cab_id: int,
+    db: Session = Depends(database.get_db)
+):
+    """User reports that this cab does not have WhatsApp."""
+    db_cab = db.query(models.CabDriver).filter(models.CabDriver.id == cab_id).first()
+    if not db_cab:
+        raise HTTPException(status_code=404, detail="Cab driver not found")
+    
+    db_cab.has_whatsapp = False
+    db.commit()
+    db.refresh(db_cab)
+    return db_cab
+
 
 # =============================================================================
 # BUS STARS — Community Reliability Voting
@@ -848,15 +898,22 @@ def toggle_bus_star(
         .first()
     )
 
+    user = db.query(models.User).filter(models.User.roll_number == roll).first()
+    points = int((payload.distance_km or 0.0) * 192)
+
     if existing_vote:
-        # Toggle off — remove the vote
+        # Toggle off — remove the vote and points
         db.delete(existing_vote)
+        if user:
+            user.score = max(0, (user.score or 0) - points)
         db.commit()
         user_voted = False
     else:
-        # Toggle on — add the vote
+        # Toggle on — add the vote and points
         new_star = models.BusStar(bus_key=bus_key, roll_number=roll, star_date=today)
         db.add(new_star)
+        if user:
+            user.score = (user.score or 0) + points
         db.commit()
         user_voted = True
 
@@ -946,5 +1003,360 @@ def get_issues(
     db: Session = Depends(database.get_db),
     _admin: models.User = Depends(require_admin)
 ):
-    """Admin-only: list all issue reports."""
     return db.query(models.IssueReport).order_by(models.IssueReport.submitted_at.desc()).offset(skip).limit(limit).all()
+
+@app.get("/stats/community-score")
+@limiter.limit("60/minute")
+def get_community_score(request: Request, db: Session = Depends(database.get_db)):
+    """Returns the total CO2 saved (sum of all user scores)."""
+    total = db.query(func.sum(models.User.score)).scalar() or 0
+    return {"total_score": int(total)}
+
+@app.put("/pools/{pool_id}/interest/{user_roll}")
+@limiter.limit("20/minute")
+def update_pool_interest_status(
+    request: Request,
+    pool_id: int,
+    user_roll: str,
+    status: str = Body(..., embed=True),
+    roll_number: str = Query(...),
+    db: Session = Depends(database.get_db)
+):
+    """Creator updates the status of an interested user (accepted/rejected)."""
+    pool = db.query(models.PoolRequest).filter(models.PoolRequest.id == pool_id).first()
+    if not pool:
+        raise HTTPException(status_code=404, detail="Pool not found")
+        
+    if pool.creator.lower() != roll_number.strip().lower():
+        raise HTTPException(status_code=403, detail="Only the creator can manage interests")
+        
+    interest = db.query(models.PoolInterest).filter(
+        models.PoolInterest.pool_id == pool_id,
+        models.PoolInterest.user_roll == user_roll.lower()
+    ).first()
+    
+    if not interest:
+        raise HTTPException(status_code=404, detail="Interest not found")
+        
+    if status not in ["pending", "accepted", "rejected"]:
+        raise HTTPException(status_code=400, detail="Invalid status")
+        
+    interest.status = status
+    db.commit()
+    return {"message": "Status updated"}
+
+# =============================================================================
+# POOLING / COMMUNITY SECTION
+# =============================================================================
+
+@app.post("/pools/", response_model=schemas.PoolRequestResponse, status_code=201)
+@limiter.limit("5/minute")
+def create_pool(
+    request: Request,
+    pool: schemas.PoolRequestCreate,
+    roll_number: str = Query(...),
+    db: Session = Depends(database.get_db)
+):
+    """Create a new pool request."""
+    # Check if user already has an active pool
+    existing_pool = db.query(models.PoolRequest).filter(
+        models.PoolRequest.creator == roll_number.strip().lower(),
+        models.PoolRequest.is_active == True
+    ).first()
+    if existing_pool:
+        raise HTTPException(status_code=400, detail="You already have an active pool request. Close it before creating a new one.")
+
+    db_pool = models.PoolRequest(
+        creator=roll_number.strip().lower(),
+        origin=pool.origin.strip(),
+        destination=pool.destination.strip(),
+        vehicle_type=pool.vehicle_type.strip(),
+        people_required=pool.people_required,
+        departure_date=pool.departure_date.strip(),
+        departure_time=pool.departure_time.strip(),
+        distance_km=pool.distance_km,
+    )
+    db.add(db_pool)
+    db.commit()
+    db.refresh(db_pool)
+    return db_pool
+
+@app.get("/pools/", response_model=List[schemas.PoolRequestResponse])
+@limiter.limit("30/minute")
+def get_pools(request: Request, db: Session = Depends(database.get_db)):
+    """Get all active pool requests with their interests and chats."""
+    # We only show pools created in the last 24 hours to keep it clean
+    yesterday = datetime.utcnow() - timedelta(days=1)
+    pools = db.query(models.PoolRequest).filter(
+        models.PoolRequest.is_active == True,
+        models.PoolRequest.created_at >= yesterday
+    ).order_by(models.PoolRequest.created_at.desc()).all()
+
+    active_pools = []
+    for pool in pools:
+        creator_user = db.query(models.User).filter(models.User.roll_number == pool.creator).first()
+        pool_dict = {
+            "id": pool.id,
+            "origin": pool.origin,
+            "destination": pool.destination,
+            "vehicle_type": pool.vehicle_type,
+            "people_required": pool.people_required,
+            "departure_date": pool.departure_date,
+            "departure_time": pool.departure_time,
+            "distance_km": pool.distance_km,
+            "created_at": pool.created_at,
+            "is_active": pool.is_active,
+            "creator": pool.creator,
+            "creator_name": creator_user.full_name if creator_user else None,
+            "creator_phone": creator_user.phone_number if creator_user else None,
+            "chats": pool.chats,
+            "interests": []
+        }
+        
+        for interest in pool.interests:
+            user = db.query(models.User).filter(models.User.roll_number == interest.user_roll).first()
+            pool_dict["interests"].append({
+                "id": interest.id,
+                "user_roll": interest.user_roll,
+                "status": interest.status,
+                "joined_at": interest.joined_at,
+                "user_name": user.full_name if user else None,
+                "user_phone": user.phone_number if user else None
+            })
+            
+        active_pools.append(pool_dict)
+
+    return active_pools
+
+@app.post("/pools/{pool_id}/interest", response_model=schemas.PoolInterestResponse)
+@limiter.limit("20/minute")
+def toggle_pool_interest(
+    request: Request,
+    pool_id: int,
+    roll_number: str = Query(...),
+    db: Session = Depends(database.get_db)
+):
+    """Toggle interest for a user in a specific pool."""
+    pool = db.query(models.PoolRequest).filter(models.PoolRequest.id == pool_id).first()
+    if not pool:
+        raise HTTPException(status_code=404, detail="Pool not found")
+        
+    roll_norm = roll_number.strip().lower()
+    existing = db.query(models.PoolInterest).filter(
+        models.PoolInterest.pool_id == pool_id,
+        models.PoolInterest.user_roll == roll_norm
+    ).first()
+    
+    if existing:
+        db.delete(existing)
+        db.commit()
+        # Return deleted dummy just to satisfy frontend or use 204
+        return schemas.PoolInterestResponse(id=existing.id, user_roll=roll_norm, joined_at=existing.joined_at)
+        
+    interest = models.PoolInterest(pool_id=pool_id, user_roll=roll_norm)
+    db.add(interest)
+    db.commit()
+    db.refresh(interest)
+    return interest
+
+class PoolInterestUpdate(BaseModel):
+    status: str
+
+@app.put("/pools/{pool_id}/interest/{target_roll}", response_model=schemas.PoolInterestResponse)
+@limiter.limit("20/minute")
+def update_pool_interest_status(
+    request: Request,
+    pool_id: int,
+    target_roll: str,
+    update_data: PoolInterestUpdate,
+    roll_number: str = Query(...),
+    db: Session = Depends(database.get_db)
+):
+    """Creator accepts or rejects a user."""
+    pool = db.query(models.PoolRequest).filter(models.PoolRequest.id == pool_id).first()
+    if not pool:
+        raise HTTPException(status_code=404, detail="Pool not found")
+        
+    if pool.creator != roll_number.strip().lower():
+        raise HTTPException(status_code=403, detail="Only the creator can manage interests")
+        
+    interest = db.query(models.PoolInterest).filter(
+        models.PoolInterest.pool_id == pool_id,
+        models.PoolInterest.user_roll == target_roll.strip().lower()
+    ).first()
+    
+    if not interest:
+        raise HTTPException(status_code=404, detail="Interest not found")
+        
+    if update_data.status not in ["accepted", "rejected", "pending"]:
+        raise HTTPException(status_code=400, detail="Invalid status")
+        
+    interest.status = update_data.status
+    db.commit()
+    db.refresh(interest)
+    return interest
+
+@app.post("/pools/{pool_id}/chat", response_model=schemas.PoolChatResponse)
+@limiter.limit("30/minute")
+def add_pool_chat(
+    request: Request,
+    pool_id: int,
+    chat: schemas.PoolChatCreate,
+    roll_number: str = Query(...),
+    db: Session = Depends(database.get_db)
+):
+    """Add a chat message to a pool."""
+    pool = db.query(models.PoolRequest).filter(models.PoolRequest.id == pool_id).first()
+    if not pool:
+        raise HTTPException(status_code=404, detail="Pool not found")
+        
+    db_chat = models.PoolChat(
+        pool_id=pool_id,
+        user_roll=roll_number.strip().lower(),
+        message=chat.message.strip()
+    )
+    db.add(db_chat)
+    db.commit()
+    db.refresh(db_chat)
+    return db_chat
+
+@app.delete("/pools/{pool_id}", status_code=204)
+@limiter.limit("5/minute")
+def close_pool(
+    request: Request,
+    pool_id: int,
+    roll_number: str = Query(...),
+    db: Session = Depends(database.get_db)
+):
+    """Close or delete a pool. Only the creator can do this."""
+    pool = db.query(models.PoolRequest).filter(models.PoolRequest.id == pool_id).first()
+    if not pool:
+        raise HTTPException(status_code=404, detail="Pool not found")
+        
+    if pool.creator != roll_number.strip().lower():
+        raise HTTPException(status_code=403, detail="Only the creator can close this pool")
+        
+    pool.is_active = False
+    db.commit()
+    return None
+
+@app.post("/pools/{pool_id}/start")
+@limiter.limit("5/minute")
+def start_pool_journey(
+    request: Request,
+    pool_id: int,
+    roll_number: str = Query(...),
+    db: Session = Depends(database.get_db)
+):
+    """Creator clicks Start Journey: awards CO2 points and archives pool."""
+    pool = db.query(models.PoolRequest).filter(models.PoolRequest.id == pool_id).first()
+    if not pool:
+        raise HTTPException(status_code=404, detail="Pool not found")
+        
+    if pool.creator != roll_number.strip().lower():
+        raise HTTPException(status_code=403, detail="Only the creator can start this pool")
+        
+    if not pool.is_active:
+        raise HTTPException(status_code=400, detail="Pool is already inactive")
+        
+    pool.is_active = False
+    
+    # Dynamic CO2 Logic based on accepted passengers
+    accepted_interests = [i for i in pool.interests if i.status == "accepted"]
+    total_passengers = 1 + len(accepted_interests) # creator + accepted
+    
+    distance = pool.distance_km or 0.0
+    baseline_per_person = 0
+    actual_per_person = 0
+    
+    vehicle_type = (pool.vehicle_type or "").lower()
+    if vehicle_type == "cab":
+        baseline_per_person = 151
+        actual_per_person = 151 / total_passengers
+    else: # Default to Auto
+        baseline_per_person = 60
+        actual_per_person = 60 / total_passengers
+        
+    co2_saved_per_person = max(0, baseline_per_person - actual_per_person)
+    points = int(distance * co2_saved_per_person)
+
+    if points > 0:
+        creator_user = db.query(models.User).filter(models.User.roll_number == pool.creator).first()
+        if creator_user:
+            creator_user.score = (creator_user.score or 0) + points
+            
+        for interest in accepted_interests:
+            participant = db.query(models.User).filter(models.User.roll_number == interest.user_roll).first()
+            if participant:
+                participant.score = (participant.score or 0) + points
+                
+    db.commit()
+    return {"message": "Journey started and CO2 points awarded", "points": points}
+
+@app.get("/users/{roll_number}/pools/history", response_model=List[schemas.PoolRequestResponse])
+@limiter.limit("20/minute")
+def get_user_pool_history(
+    request: Request,
+    roll_number: str,
+    db: Session = Depends(database.get_db)
+):
+    """Get inactive (archived) pools where the user was the creator or a participant."""
+    roll_norm = roll_number.strip().lower()
+    
+    # Pools created by user
+    created_pools = db.query(models.PoolRequest).filter(
+        models.PoolRequest.creator == roll_norm,
+        models.PoolRequest.is_active == False
+    ).all()
+    
+    # Pools where user participated
+    participated_interests = db.query(models.PoolInterest).filter(
+        models.PoolInterest.user_roll == roll_norm,
+        models.PoolInterest.status == "accepted"
+    ).all()
+    
+    participated_pool_ids = [i.pool_id for i in participated_interests]
+    
+    participated_pools = db.query(models.PoolRequest).filter(
+        models.PoolRequest.id.in_(participated_pool_ids),
+        models.PoolRequest.is_active == False,
+        models.PoolRequest.creator != roll_norm
+    ).all()
+    
+    all_history = created_pools + participated_pools
+    all_history.sort(key=lambda x: x.created_at, reverse=True)
+    
+    # Construct identical dict response as get_pools
+    history_pools = []
+    for pool in all_history:
+        creator_user = db.query(models.User).filter(models.User.roll_number == pool.creator).first()
+        pool_dict = {
+            "id": pool.id,
+            "origin": pool.origin,
+            "destination": pool.destination,
+            "vehicle_type": pool.vehicle_type,
+            "people_required": pool.people_required,
+            "departure_date": pool.departure_date,
+            "departure_time": pool.departure_time,
+            "distance_km": pool.distance_km,
+            "created_at": pool.created_at,
+            "is_active": pool.is_active,
+            "creator": pool.creator,
+            "creator_name": creator_user.full_name if creator_user else None,
+            "creator_phone": creator_user.phone_number if creator_user else None,
+            "chats": pool.chats,
+            "interests": []
+        }
+        for interest in pool.interests:
+            user = db.query(models.User).filter(models.User.roll_number == interest.user_roll).first()
+            pool_dict["interests"].append({
+                "id": interest.id,
+                "user_roll": interest.user_roll,
+                "status": interest.status,
+                "joined_at": interest.joined_at,
+                "user_name": user.full_name if user else None,
+                "user_phone": user.phone_number if user else None
+            })
+        history_pools.append(pool_dict)
+
+    return history_pools

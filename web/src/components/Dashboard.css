@@ -377,53 +377,77 @@
    MAIN NAVIGATION
    ================================================================ */
 .dash__section-nav {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
+  display: flex;
+  gap: 8px;
   background: var(--surface-0);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  padding: 4px;
+  padding: 8px;
   box-shadow: var(--shadow-xs);
+  align-items: center;
+  justify-content: space-between;
 }
 
 .section-tab {
+  flex: 1; /* Inactive tabs share equal space */
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  padding: 10px 12px;
-  font-size: 13px;
+  gap: 0;
+  padding: 12px 0;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text-secondary);
   border-radius: 7px;
-  transition: all 0.15s var(--ease-std);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   background: transparent;
   letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.section-tab .tab-icon {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.section-tab .tab-label {
+  display: inline-block;
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: max-width 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), margin-left 0.3s ease;
+}
+
+.section-tab.is-active {
+  flex: 2; /* Active tab takes up more space */
+  background: var(--text-primary);
+  color: #ffffff;
+  padding: 12px 18px;
+}
+
+.section-tab.is-active .tab-label {
+  max-width: 120px; /* Expand to fit text */
+  opacity: 1;
+  margin-left: 8px; /* Gap between icon and text */
 }
 
 @media (max-width: 600px) {
   .section-tab {
-    padding: 8px 4px;
-    gap: 4px;
-    font-size: 11px;
-    white-space: nowrap;
+    padding: 10px 0;
+    font-size: 12px;
+  }
+  .section-tab.is-active {
+    padding: 10px 14px;
+    flex: 2.5; /* Slightly more space on mobile for text */
+  }
+  .section-tab.is-active .tab-label {
+    margin-left: 6px;
   }
 }
 
-.section-tab .tab-icon {
-  font-size: 15px;
-  line-height: 1;
-}
-
-.section-tab:hover {
+.section-tab:hover:not(.is-active) {
   background: var(--surface-2);
   color: var(--text-primary);
-}
-
-.section-tab.is-active {
-  background: var(--text-primary);
-  color: #ffffff;
 }
 
 /* ================================================================

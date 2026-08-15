@@ -22,9 +22,9 @@
   --surface-1:    rgba(249, 249, 249, 0.65);
   --surface-2:    rgba(242, 242, 242, 0.65);
   --surface-3:    rgba(234, 234, 234, 0.65);
-  --border:       rgba(224, 224, 224, 0.5);
-  --border-mid:   rgba(208, 208, 208, 0.5);
-  --border-strong:rgba(184, 184, 184, 0.5);
+  --border:       rgba(200, 200, 200, 0.75);
+  --border-mid:   rgba(180, 180, 180, 0.85);
+  --border-strong:rgba(150, 150, 150, 0.9);
   --divider:      rgba(236, 236, 236, 0.6);
 
   /* --- Bus type badges --- */

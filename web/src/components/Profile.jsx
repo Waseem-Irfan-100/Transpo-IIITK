@@ -11,6 +11,8 @@ const STATUS_BADGE = {
   resolved: { label: "Resolved", cls: "profile__issue-badge--resolved" },
 };
 
+
+
 function ScoreBar({ score }) {
   const level =
     score >= 100 ? { label: "Gold Contributor", color: "#f59e0b", pct: 100 } :
@@ -38,6 +40,9 @@ export function ProfileSection({ user, onOpenAuth }) {
   const [issueStatus, setIssueStatus] = useState("idle"); // idle | loading | success | error
   const [issueError, setIssueError] = useState("");
 
+  const [poolHistory, setPoolHistory] = useState([]);
+  const [loadingPools, setLoadingPools] = useState(false);
+
   const fetchSubmissions = useCallback(async () => {
     if (!user?.token || !user?.roll_number) return;
     setLoadingSubs(true);
@@ -56,9 +61,25 @@ export function ProfileSection({ user, onOpenAuth }) {
     }
   }, [user]);
 
+  const fetchPoolHistory = useCallback(async () => {
+    if (!user?.roll_number) return;
+    setLoadingPools(true);
+    try {
+      const res = await fetch(`${API_BASE}/users/${user.roll_number}/pools/history`);
+      if (res.ok) {
+        setPoolHistory(await res.json());
+      }
+    } catch {
+      // ignore
+    } finally {
+      setLoadingPools(false);
+    }
+  }, [user]);
+
   useEffect(() => {
     if (activeTab === "submissions") fetchSubmissions();
-  }, [activeTab, fetchSubmissions]);
+    if (activeTab === "pools") fetchPoolHistory();
+  }, [activeTab, fetchSubmissions, fetchPoolHistory]);
 
   const handleIssueSubmit = async (e) => {
     e.preventDefault();
@@ -161,6 +182,7 @@ export function ProfileSection({ user, onOpenAuth }) {
         {[
           { id: "overview", label: "Overview", icon: <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> },
           { id: "submissions", label: "My Submissions", icon: <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg> },
+          { id: "pools", label: "Pool History", icon: <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg> },
           { id: "report", label: "Report Issue", icon: <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 1.8-1.6 3.5-3.5 3.7"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.1 3.8 1.9 3.8 4"/></svg> },
         ].map((t) => (
           <button
@@ -240,6 +262,37 @@ export function ProfileSection({ user, onOpenAuth }) {
         </div>
       )}
 
+      {/* ── Pools tab ── */}
+      {activeTab === "pools" && (
+        <div className="profile__panel">
+          <h3 className="profile__panel-title">My Pool History</h3>
+          {loadingPools ? (
+            <div className="profile__loading">Loading your past pools…</div>
+          ) : poolHistory.length === 0 ? (
+            <div className="profile__empty">No past pool requests found.</div>
+          ) : (
+            <div className="profile__subs-list">
+              {poolHistory.map((pool) => (
+                <div key={pool.id} className="profile__sub-card">
+                  <div className="profile__sub-header">
+                    <span className="profile__sub-stop">{pool.origin} → {pool.destination}</span>
+                    <span className="profile__sub-date">{new Date(pool.created_at).toLocaleDateString()}</span>
+                  </div>
+                  <div className="profile__sub-body" style={{ marginTop: 8 }}>
+                    <p style={{ fontSize: 13, color: "var(--text-secondary)", marginBottom: 4 }}>
+                      <strong>Vehicle:</strong> {pool.vehicle_type} • <strong>Date:</strong> {pool.departure_date} at {pool.departure_time}
+                    </p>
+                    <p style={{ fontSize: 13, color: "var(--text-secondary)" }}>
+                      <strong>Role:</strong> {pool.creator === user.roll_number.toLowerCase() ? "Creator" : "Participant"}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* ── Submissions tab ── */}
       {activeTab === "submissions" && (
         <div className="profile__panel">
@@ -279,6 +332,7 @@ export function ProfileSection({ user, onOpenAuth }) {
           )}
         </div>
       )}
+      {/* ── Removed Pools Tab ── */}
 
       {/* ── Report Issue tab ── */}
       {activeTab === "report" && (
