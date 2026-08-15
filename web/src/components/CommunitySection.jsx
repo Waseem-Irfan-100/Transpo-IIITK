@@ -61,9 +61,9 @@ function LocationInput({ label, value, onChange, placeholder, required = false }
         className="community__input"
       />
       {showDropdown && suggestions.length > 0 && (
-        <ul style={{ position: "absolute", top: "100%", left: 0, right: 0, background: "var(--surface-0)", border: "1px solid var(--border)", zIndex: 10, listStyle: "none", padding: 0, margin: "4px 0 0 0", maxHeight: "150px", overflowY: "auto", borderRadius: "8px", boxShadow: "0 4px 12px rgba(0,0,0,0.1)" }}>
+        <ul className="community__location-dropdown">
           {suggestions.map((s, i) => (
-            <li key={i} style={{ padding: "10px 12px", cursor: "pointer", borderBottom: "1px solid var(--border-light)", fontSize: "12px", color: "var(--text-primary)" }} onClick={() => { onChange(s); setShowDropdown(false); }}>
+            <li key={i} className="community__location-option" onClick={() => { onChange(s); setShowDropdown(false); }}>
               {s}
             </li>
           ))}
