@@ -7,6 +7,7 @@ from slowapi.errors import RateLimitExceeded
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 from typing import List, Optional, Dict
+from pydantic import BaseModel
 import os
 import re
 import smtplib
