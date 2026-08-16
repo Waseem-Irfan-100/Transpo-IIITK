@@ -19,6 +19,8 @@ import jwt
 from datetime import datetime, timedelta, date
 import hashlib
 import time
+import json
+from pywebpush import webpush, WebPushException
 from dotenv import load_dotenv
 
 # ── Load .env file (must come before reading env vars) ────────────────────────
@@ -28,6 +30,12 @@ load_dotenv(dotenv_path=os.path.join(os.path.dirname(os.path.abspath(__file__)),
 SECRET_KEY = os.environ.get("SECRET_KEY")
 if not SECRET_KEY:
     raise RuntimeError("SECRET_KEY environment variable is not set. Create backend/.env from .env.example.")
+
+VAPID_PUBLIC_KEY = os.environ.get("VAPID_PUBLIC_KEY")
+VAPID_PRIVATE_KEY_PATH = os.environ.get("VAPID_PRIVATE_KEY_PATH")
+VAPID_CLAIMS_EMAIL = os.environ.get("VAPID_CLAIMS_EMAIL")
+if VAPID_PRIVATE_KEY_PATH:
+    VAPID_PRIVATE_KEY_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', VAPID_PRIVATE_KEY_PATH)
 
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 1440  # 24 hours
@@ -387,6 +395,82 @@ def login(request: Request, creds: schemas.UserLogin, db: Session = Depends(data
         raise HTTPException(status_code=401, detail="Invalid credentials")
     user.token = create_access_token({"sub": user.roll_number})
     return user
+
+def send_push_notification(roll_number: str, title: str, body: str, db: Session):
+    if not VAPID_PRIVATE_KEY_PATH or not VAPID_CLAIMS_EMAIL:
+        return
+    subs = db.query(models.PushSubscription).filter(models.PushSubscription.roll_number == roll_number).all()
+    if not subs:
+        return
+    for sub in subs:
+        try:
+            sub_info = {
+                "endpoint": sub.endpoint,
+                "keys": {
+                    "p256dh": sub.p256dh,
+                    "auth": sub.auth
+                }
+            }
+            webpush(
+                subscription_info=sub_info,
+                data=json.dumps({"title": title, "body": body}),
+                vapid_private_key=VAPID_PRIVATE_KEY_PATH,
+                vapid_claims={"sub": VAPID_CLAIMS_EMAIL}
+            )
+        except WebPushException as ex:
+            if ex.response and ex.response.status_code in [404, 410]:
+                db.delete(sub)
+                db.commit()
+            print("WebPush Error:", repr(ex))
+
+def send_push_notification_to_all(title: str, body: str, db: Session, exclude_roll: str = None):
+    if not VAPID_PRIVATE_KEY_PATH or not VAPID_CLAIMS_EMAIL:
+        return
+    q = db.query(models.PushSubscription)
+    if exclude_roll:
+        q = q.filter(models.PushSubscription.roll_number != exclude_roll)
+    subs = q.all()
+    for sub in subs:
+        try:
+            sub_info = {
+                "endpoint": sub.endpoint,
+                "keys": {
+                    "p256dh": sub.p256dh,
+                    "auth": sub.auth
+                }
+            }
+            webpush(
+                subscription_info=sub_info,
+                data=json.dumps({"title": title, "body": body}),
+                vapid_private_key=VAPID_PRIVATE_KEY_PATH,
+                vapid_claims={"sub": VAPID_CLAIMS_EMAIL}
+            )
+        except WebPushException as ex:
+            if ex.response and ex.response.status_code in [404, 410]:
+                db.delete(sub)
+                db.commit()
+            print("WebPush Error:", repr(ex))
+
+@app.post("/notifications/subscribe")
+def subscribe_push(
+    sub: schemas.PushSubscriptionCreate,
+    roll: str = Depends(get_current_user),
+    db: Session = Depends(database.get_db)
+):
+    existing = db.query(models.PushSubscription).filter(models.PushSubscription.endpoint == sub.endpoint).first()
+    if not existing:
+        new_sub = models.PushSubscription(
+            roll_number=roll,
+            endpoint=sub.endpoint,
+            p256dh=sub.p256dh,
+            auth=sub.auth
+        )
+        db.add(new_sub)
+        db.commit()
+    elif existing.roll_number != roll:
+        existing.roll_number = roll
+        db.commit()
+    return {"status": "ok"}
 
 @app.post("/auth/send-otp/")
 @limiter.limit("5/minute")
@@ -1082,6 +1166,15 @@ def create_pool(
     db.add(db_pool)
     db.commit()
     db.refresh(db_pool)
+
+    # Notify everyone else
+    send_push_notification_to_all(
+        title="New Community Pool",
+        body=f"Someone is traveling from {db_pool.origin} to {db_pool.destination}. Join them to save CO₂!",
+        db=db,
+        exclude_roll=roll_number
+    )
+
     return db_pool
 
 @app.get("/pools/", response_model=List[schemas.PoolRequestResponse])

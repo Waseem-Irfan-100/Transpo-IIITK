@@ -2,6 +2,10 @@ from pydantic import BaseModel, Field
 from typing import List, Optional, Dict
 from datetime import datetime, date
 
+class PushSubscriptionCreate(BaseModel):
+    endpoint: str
+    p256dh: str
+    auth: str
 # --- User & Auth Schemas ---
 class UserCreate(BaseModel):
     full_name:        str           = Field(..., max_length=100)

@@ -18,6 +18,20 @@ class User(Base):
     user_type = Column(String, default="student")          # 'student', 'staff', 'guest'
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
+    push_subscriptions = relationship("PushSubscription", back_populates="user", cascade="all, delete-orphan")
+
+class PushSubscription(Base):
+    __tablename__ = "push_subscriptions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    roll_number = Column(String, ForeignKey("users.roll_number"))
+    endpoint = Column(String, unique=True, index=True)
+    p256dh = Column(String)
+    auth = Column(String)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    user = relationship("User", back_populates="push_subscriptions")
+
 
 class Route(Base):
     __tablename__ = "routes"

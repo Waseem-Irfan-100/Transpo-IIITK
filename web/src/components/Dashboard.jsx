@@ -3,6 +3,8 @@ import { STOPS } from "../data/stops";
 import { AutoSection, CabSection } from "./AutoCabSection";
 import { CommunitySection } from "./CommunitySection";
 import AuthModal from "./AuthModal";
+import { subscribeUserToPush } from "../pushService";
+import TermsModal from "./TermsModal";
 import { ProfileSection } from "./Profile";
 import ReactAnimatedWeather from 'react-animated-weather';
 import "./Dashboard.css";
@@ -1545,6 +1547,7 @@ export default function Dashboard() {
           onAuthSuccess={(u) => {
             setUser(u);
             refreshUser();
+            subscribeUserToPush(u.token);
           }}
         />
       )}
