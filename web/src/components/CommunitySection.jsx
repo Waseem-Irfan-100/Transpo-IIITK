@@ -269,10 +269,7 @@ export function CommunitySection({ user, onOpenAuth }) {
           <button onClick={() => setToastMsg(null)} style={{ background: "transparent", border: "none", color: "var(--text-secondary)", cursor: "pointer", fontSize: "16px", padding: "4px" }}>✕</button>
         </div>
       )}
-      <div className="community-hero">
-        <h2>👥 Community Pool</h2>
-        <p>Save fuel and money by traveling collectively.</p>
-      </div>
+
 
       <div className="create-pool-banner">
         <h3>Heading somewhere? Start a pool!</h3>
