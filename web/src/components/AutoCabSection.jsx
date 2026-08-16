@@ -467,8 +467,7 @@ export function AutoSection({ user, onOpenAuth, onUserRefresh }) {
                   </ul>
                 </div>
               )}
-
-
+            </>
           )}
         </div>
       )}
