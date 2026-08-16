@@ -43,6 +43,10 @@ export function ProfileSection({ user, onOpenAuth }) {
   const [poolHistory, setPoolHistory] = useState([]);
   const [loadingPools, setLoadingPools] = useState(false);
 
+  // Admin Hub states
+  const [pendingFeedbackGroups, setPendingFeedbackGroups] = useState([]);
+  const [loadingAdmin, setLoadingAdmin] = useState(false);
+
   const fetchSubmissions = useCallback(async () => {
     if (!user?.token || !user?.roll_number) return;
     setLoadingSubs(true);
@@ -76,10 +80,49 @@ export function ProfileSection({ user, onOpenAuth }) {
     }
   }, [user]);
 
+  const fetchAdminHub = useCallback(async () => {
+    if (user?.type !== "admin" || !user?.token) return;
+    setLoadingAdmin(true);
+    try {
+      const res = await fetch(`${API_BASE}/admin/pending/`, {
+        headers: { Authorization: `Bearer ${user.token}` }
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setPendingFeedbackGroups(data.feedback_groups || []);
+      }
+    } catch {
+      // ignore
+    } finally {
+      setLoadingAdmin(false);
+    }
+  }, [user]);
+
   useEffect(() => {
     if (activeTab === "submissions") fetchSubmissions();
     if (activeTab === "pools") fetchPoolHistory();
-  }, [activeTab, fetchSubmissions, fetchPoolHistory]);
+    if (activeTab === "adminhub") fetchAdminHub();
+  }, [activeTab, fetchSubmissions, fetchPoolHistory, fetchAdminHub]);
+
+  const handleVerifyFeedback = async (id) => {
+    if (!user?.token) return;
+    try {
+      await fetch(`${API_BASE}/feedback/${id}/verify/`, {
+        method: "PUT",
+        headers: { "Authorization": `Bearer ${user.token}` }
+      });
+    } catch { }
+  };
+
+  const handleRejectFeedback = async (id) => {
+    if (!user?.token) return;
+    try {
+      await fetch(`${API_BASE}/feedback/${id}/reject/`, {
+        method: "PUT",
+        headers: { "Authorization": `Bearer ${user.token}` }
+      });
+    } catch { }
+  };
 
   const handleIssueSubmit = async (e) => {
     e.preventDefault();
@@ -184,6 +227,7 @@ export function ProfileSection({ user, onOpenAuth }) {
           { id: "submissions", label: "My Submissions", icon: <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg> },
           { id: "pools", label: "Pool History", icon: <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg> },
           { id: "report", label: "Report Issue", icon: <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 1.8-1.6 3.5-3.5 3.7"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.1 3.8 1.9 3.8 4"/></svg> },
+          ...(user?.type === "admin" ? [{ id: "adminhub", label: "Admin Hub", icon: <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.287 1.288L3 12l5.8 1.9a2 2 0 0 1 1.288 1.287L12 21l1.9-5.8a2 2 0 0 1 1.287-1.288L21 12l-5.8-1.9a2 2 0 0 1-1.288-1.287Z"/></svg> }] : [])
         ].map((t) => (
           <button
             key={t.id}
@@ -383,6 +427,63 @@ export function ProfileSection({ user, onOpenAuth }) {
                 {issueStatus === "loading" ? "Submitting…" : "Submit Report"}
               </button>
             </form>
+          )}
+        </div>
+      )}
+
+      {/* ── Admin Hub tab ── */}
+      {activeTab === "adminhub" && user?.type === "admin" && (
+        <div className="profile__panel">
+          <h3 className="profile__panel-title">🛡️ Centralized Admin Hub</h3>
+          <p style={{ color: "var(--text-secondary)", marginBottom: "1.5rem" }}>
+            Review and approve bus timing corrections submitted by contributors.
+          </p>
+
+          {loadingAdmin ? (
+            <div className="profile__empty" style={{ margin: "20px 0" }}>Loading queue...</div>
+          ) : pendingFeedbackGroups.length === 0 ? (
+            <div className="profile__empty" style={{ margin: "20px 0" }}>No pending corrections in the queue.</div>
+          ) : (
+            <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
+              <h4 style={{ margin: "0", color: "var(--text-primary)" }}>🚌 Pending Timing Corrections ({pendingFeedbackGroups.reduce((acc, g) => acc + g.requests.length, 0)})</h4>
+              <ul className="profile__sub-list" style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: "16px" }}>
+                {pendingFeedbackGroups.map((group) => (
+                  <li key={group.bus_key} className="profile__sub-card" style={{ flexDirection: "column", alignItems: "stretch", gap: "12px", border: "1px solid var(--border)", background: "var(--surface-1)" }}>
+                    <div style={{ borderBottom: "1px solid var(--border)", paddingBottom: "12px" }}>
+                      <span className="profile__issue-badge profile__issue-badge--review">⏱️ {group.stop_from} · {group.bus_time} ({group.operator || "Bus"})</span>
+                    </div>
+                    <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+                      {group.requests.map(fb => (
+                        <div key={fb.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", background: "var(--bg-main)", padding: "12px", borderRadius: "8px", border: "1px solid var(--border)" }}>
+                          <div>
+                            <p style={{ fontSize: "14px", margin: "0 0 6px", color: "var(--text-primary)", fontWeight: "500" }}>
+                              &ldquo;{fb.comment}&rdquo;
+                            </p>
+                            <span style={{ fontSize: "12px", color: "var(--text-secondary)" }}>
+                              👤 Contributed by: <strong>{fb.submitted_by || "Anonymous"}</strong>
+                            </span>
+                          </div>
+                          <div style={{ display: "flex", gap: "8px" }}>
+                            <button onClick={() => {
+                              handleVerifyFeedback(fb.id);
+                              setPendingFeedbackGroups(prev => prev.map(g => g.bus_key === group.bus_key ? { ...g, requests: g.requests.filter(r => r.id !== fb.id) } : g).filter(g => g.requests.length > 0));
+                            }} style={{ background: "#10b981", color: "white", padding: "6px 12px", borderRadius: "6px", border: "none", cursor: "pointer", fontWeight: "600", fontSize: "13px" }}>
+                              ✓ Approve
+                            </button>
+                            <button onClick={() => {
+                              handleRejectFeedback(fb.id);
+                              setPendingFeedbackGroups(prev => prev.map(g => g.bus_key === group.bus_key ? { ...g, requests: g.requests.filter(r => r.id !== fb.id) } : g).filter(g => g.requests.length > 0));
+                            }} style={{ background: "#ef4444", color: "white", padding: "6px 12px", borderRadius: "6px", border: "none", cursor: "pointer", fontWeight: "600", fontSize: "13px" }}>
+                              ✕ Reject
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
         </div>
       )}

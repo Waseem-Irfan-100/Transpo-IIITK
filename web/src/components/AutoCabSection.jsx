@@ -271,7 +271,7 @@ export function AutoSection({ user, onOpenAuth, onUserRefresh }) {
 
   const verifiedAutos = autos.filter((a) => a.is_verified);
   const pendingAutos = autos.filter((a) => !a.is_verified);
-  const totalPendingCount = pendingAutos.length + pendingFeedbackGroups.reduce((acc, g) => acc + g.requests.length, 0);
+  const totalPendingCount = pendingAutos.length;
 
   const stands = ["All", "IIITK Gate", "Valavoor", "Nechipuzhoor", "Veranal", "Pala"];
   const displayedAutos = standFilter === "All"
@@ -468,49 +468,7 @@ export function AutoSection({ user, onOpenAuth, onUserRefresh }) {
                 </div>
               )}
 
-              {pendingFeedbackGroups.length > 0 && (
-                <div style={{ marginTop: "1.5rem" }}>
-                  <h4 style={{ marginBottom: "0.75rem", color: "var(--text-primary)" }}>🚌 Pending Timing Corrections ({pendingFeedbackGroups.reduce((acc, g) => acc + g.requests.length, 0)})</h4>
-                  <ul className="autocab-list">
-                    {pendingFeedbackGroups.map((group) => (
-                      <li key={group.bus_key} className="autocab-card autocab-card--pending" style={{ flexDirection: "column", alignItems: "stretch", gap: "12px" }}>
-                        <div className="card-info" style={{ borderBottom: "1px solid var(--border)", paddingBottom: "12px" }}>
-                          <span className="stand-tag stand-tag--pending">⏱️ {group.stop_from} · {group.bus_time} ({group.operator || "Bus"})</span>
-                        </div>
-                        <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-                          {group.requests.map(fb => (
-                            <div key={fb.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", background: "var(--surface-1)", padding: "10px", borderRadius: "8px" }}>
-                              <div>
-                                <p style={{ fontSize: "14px", margin: "0 0 4px", color: "var(--text-primary)", fontWeight: "500" }}>
-                                  &ldquo;{fb.comment}&rdquo;
-                                </p>
-                                <span className="contributor-badge">
-                                  👤 Contributed by: <strong>{fb.submitted_by || "Anonymous"}</strong>
-                                </span>
-                              </div>
-                              <div className="card-actions" style={{ marginTop: 0 }}>
-                                <button onClick={() => {
-                                  handleVerifyFeedback(fb.id);
-                                  setPendingFeedbackGroups(prev => prev.map(g => g.bus_key === group.bus_key ? { ...g, requests: g.requests.filter(r => r.id !== fb.id) } : g).filter(g => g.requests.length > 0));
-                                }} className="admin-btn admin-btn--verify">
-                                  ✓ Verify & Approve
-                                </button>
-                                <button onClick={() => {
-                                  handleRejectFeedback(fb.id);
-                                  setPendingFeedbackGroups(prev => prev.map(g => g.bus_key === group.bus_key ? { ...g, requests: g.requests.filter(r => r.id !== fb.id) } : g).filter(g => g.requests.length > 0));
-                                }} className="admin-btn admin-btn--reject">
-                                  ✕ Reject
-                                </button>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </>
+
           )}
         </div>
       )}
