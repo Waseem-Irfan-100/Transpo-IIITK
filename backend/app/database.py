@@ -2,7 +2,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
 
 # The SQLite database URL (creates a file named transpo.db in the backend folder)
-SQLALCHEMY_DATABASE_URL = "sqlite:///./transpo.db"
+SQLALCHEMY_DATABASE_URL = "sqlite:///./transpo2.db"
 
 # connect_args={"check_same_thread": False} is needed only for SQLite
 engine = create_engine(

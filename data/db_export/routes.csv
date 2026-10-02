@@ -1,0 +1,13 @@
+id,name,bidirectional,directions,stops_forward
+route_1,Koothattukulam ↔ Pala via Ramapuram,True,koothattukulam_to_pala | pala_to_koothattukulam,stop_koothattukulam -> stop_ramapuram -> stop_nechipuzhoor -> stop_pala
+route_2,Koothattukulam ↔ Pala via Uzhavoor,True,koothattukulam_to_pala | pala_to_koothattukulam,stop_koothattukulam -> stop_uzhavoor -> stop_valavoor -> stop_pala
+route_3,Ernakulam ↔ Erumeli via Nechipuzhoor,True,ernakulam_to_erumeli | erumeli_to_ernakulam,stop_ernakulam -> stop_vyttila -> stop_piravom -> stop_koothattukulam -> stop_ramapuram -> stop_nechipuzhoor -> stop_pala -> stop_bharananganam -> stop_erattupetta -> stop_kanjirappally -> stop_erumeli
+route_4,Ernakulam ↔ Pala via Uzhavoor and Valavoor,True,ernakulam_to_pala | pala_to_ernakulam,stop_ernakulam -> stop_vyttila -> stop_piravom -> stop_elanji -> stop_monippally -> stop_uzhavoor -> stop_valavoor -> stop_pala
+route_5,Pala ↔ Vagamon,True,pala_to_vagamon | vagamon_to_pala,stop_pala -> stop_bharananganam -> stop_erattupetta -> stop_vagamon
+route_6,Pala ↔ Ranni via Erumeli,True,pala_to_ranni | ranni_to_pala,stop_pala -> stop_bharananganam -> stop_erattupetta -> stop_kanjirappally -> stop_erumeli -> stop_ranni
+route_7,Pala ↔ Munnar,True,pala_to_munnar | munnar_to_pala,stop_pala -> stop_thodupuzha -> stop_adimali -> stop_kallar__munnar_area_ -> stop_munnar
+route_8,Pala ↔ Kottayam,True,pala_to_kottayam | kottayam_to_pala,stop_pala -> stop_ettumanoor -> stop_kottayam
+route_9,Pala → DC Road via Vagamon,False,pala_to_dc_road,stop_pala -> stop_erattupetta -> stop_vagamon -> stop_dc_road
+route_10,Pala ↔ Kozhikode via Koothattukulam,True,pala_to_kozhikode | kozhikode_to_pala,stop_pala -> stop_nechipuzhoor -> stop_ramapuram -> stop_koothattukulam -> stop_muvattupuzha -> stop_perumbavoor -> stop_angamaly -> stop_chalakudy -> stop_thrissur -> stop_kunnamkulam -> stop_chavakkad -> stop_kuttippuram -> stop_kottakkal -> stop_kozhikode
+route_11,Pala ↔ Vyttila via Valavoor,True,pala_to_vyttila | vyttila_to_pala,stop_pala -> stop_valavoor -> stop_uzhavoor -> stop_monippally -> stop_elanji -> stop_piravom -> stop_vyttila
+route_12,Pala ↔ High Court via Valavoor,True,pala_to_high_court | high_court_to_pala,stop_pala -> stop_valavoor -> stop_uzhavoor -> stop_monippally -> stop_elanji -> stop_piravom -> stop_vyttila -> stop_high_court

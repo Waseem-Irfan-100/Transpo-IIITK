@@ -39,14 +39,14 @@ const FALLBACK_AUTOS = [
   { id: 30, name: "Shaji", phone: "9744840154", stand_location: "Valavoor", is_verified: true },
   { id: 31, name: "Mohanan", phone: "7902304783", stand_location: "Valavoor", is_verified: true },
 
-  // ── Nechipuzhoor Auto Stand ──
-  { id: 32, name: "Baby", phone: "9605269961", stand_location: "Nechipuzhoor", is_verified: true },
-  { id: 33, name: "Shine", phone: "9747146002", stand_location: "Nechipuzhoor", is_verified: true },
-  { id: 34, name: "Sanu", phone: "9656152403", stand_location: "Nechipuzhoor", is_verified: true },
-  { id: 35, name: "Bibin", phone: "8921660427", stand_location: "Nechipuzhoor", is_verified: true },
-  { id: 36, name: "Biju", phone: "7510672732", stand_location: "Nechipuzhoor", is_verified: true },
-  { id: 37, name: "Ajimon", phone: "9961406071", stand_location: "Nechipuzhoor", is_verified: true },
-  { id: 38, name: "Appachan", phone: "9961588158", stand_location: "Nechipuzhoor", is_verified: true },
+  // ── Nechiphuzhoor Auto Stand ──
+  { id: 32, name: "Baby", phone: "9605269961", stand_location: "Nechiphuzhoor", is_verified: true },
+  { id: 33, name: "Shine", phone: "9747146002", stand_location: "Nechiphuzhoor", is_verified: true },
+  { id: 34, name: "Sanu", phone: "9656152403", stand_location: "Nechiphuzhoor", is_verified: true },
+  { id: 35, name: "Bibin", phone: "8921660427", stand_location: "Nechiphuzhoor", is_verified: true },
+  { id: 36, name: "Biju", phone: "7510672732", stand_location: "Nechiphuzhoor", is_verified: true },
+  { id: 37, name: "Ajimon", phone: "9961406071", stand_location: "Nechiphuzhoor", is_verified: true },
+  { id: 38, name: "Appachan", phone: "9961588158", stand_location: "Nechiphuzhoor", is_verified: true },
 
   // ── Veranal Auto Stand ──
   { id: 39, name: "Siby", phone: "9961243187", stand_location: "Veranal", is_verified: true },
@@ -60,16 +60,16 @@ const FALLBACK_AUTOS = [
 ];
 
 const FALLBACK_CABS = [
-  { id: 101, name: "Jose Prakash", phone: "9447197386", vehicle_type: "Taxi / Cab", base_location: "Pala", notes: "JP Travels — Airport, Station & outstation trips" },
-  { id: 102, name: "Renjith", phone: "9447612905", vehicle_type: "Taxi / Cab", base_location: "Pala", notes: "KC Travels — Available for all routes" },
-  { id: 103, name: "Sajeev", phone: "9496161737", vehicle_type: "Taxi / Cab", base_location: "Pala", notes: "Pala Taxi — Local & outstation" },
-  { id: 104, name: "Prasad", phone: "9645999699", vehicle_type: "Taxi / Cab", base_location: "Pala", notes: "Panackan Taxi — Group & outstation" },
+  { id: 101, name: "Jose Prakash", phone: "9447197386", vehicle_type: "Taxi / Cab", base_location: "Pala", notes: "JP Travels - Airport, Station & outstation trips" },
+  { id: 102, name: "Renjith", phone: "9447612905", vehicle_type: "Taxi / Cab", base_location: "Pala", notes: "KC Travels - Available for all routes" },
+  { id: 103, name: "Sajeev", phone: "9496161737", vehicle_type: "Taxi / Cab", base_location: "Pala", notes: "Pala Taxi - Local & outstation" },
+  { id: 104, name: "Prasad", phone: "9645999699", vehicle_type: "Taxi / Cab", base_location: "Pala", notes: "Panackan Taxi - Group & outstation" },
   { id: 105, name: "Taxi Eldho", phone: "9744276878", vehicle_type: "Taxi / Cab", base_location: "Pala", notes: "Available for campus pickups & drops" },
-  { id: 106, name: "Anzar", phone: "9567031801", vehicle_type: "Taxi / Cab", base_location: "Pala", notes: "Anzar Cab Services — Flexible & reliable" },
-  { id: 107, name: "Aji", phone: "7902323808", vehicle_type: "Taxi / Cab", base_location: "Pala", notes: "Aji Cab Services — Campus pickups & outstation" },
-  { id: 108, name: "Jijo", phone: "9846979793", vehicle_type: "Taxi / Cab", base_location: "Pala", notes: "Jijo Cab Services — Available for local & outstation trips" },
-  { id: 109, name: "Ajmal", phone: "7594837576", vehicle_type: "Taxi / Cab", base_location: "Pala", notes: "Ajmal Cab Services — Campus pickups & local travel" },
-  { id: 110, name: "Nazar KH", phone: "7907819761", vehicle_type: "Taxi/Cab", base_location: "Pala", notes: "Taxi on the Spot Services — Available for all routes" },
+  { id: 106, name: "Anzar", phone: "9567031801", vehicle_type: "Taxi / Cab", base_location: "Pala", notes: "Anzar Cab Services - Flexible & reliable" },
+  { id: 107, name: "Aji", phone: "7902323808", vehicle_type: "Taxi / Cab", base_location: "Pala", notes: "Aji Cab Services - Campus pickups & outstation" },
+  { id: 108, name: "Jijo", phone: "9846979793", vehicle_type: "Taxi / Cab", base_location: "Pala", notes: "Jijo Cab Services - Available for local & outstation trips" },
+  { id: 109, name: "Ajmal", phone: "7594837576", vehicle_type: "Taxi / Cab", base_location: "Pala", notes: "Ajmal Cab Services - Campus pickups & local travel" },
+  { id: 110, name: "Nazar KH", phone: "7907819761", vehicle_type: "Taxi / Cab", base_location: "Pala", notes: "Taxi on the Spot Services - Available for all routes" },
 ];
 
 let cachedAutos = null;
@@ -141,6 +141,7 @@ export function AutoSection({ user, onOpenAuth, onUserRefresh }) {
 
   const handleSuggest = async (e) => {
     e.preventDefault();
+    if (!user) { alert("You must log in to contribute."); return; }
     if (!name.trim() || !phone.trim()) return;
     setSubmitError("");
     if (autos.some(a => a.phone.replace(/[^0-9]/g, "") === phone.trim().replace(/[^0-9]/g, ""))) {
@@ -273,7 +274,7 @@ export function AutoSection({ user, onOpenAuth, onUserRefresh }) {
   const pendingAutos = autos.filter((a) => !a.is_verified);
   const totalPendingCount = pendingAutos.length;
 
-  const stands = ["All", "IIITK Gate", "Valavoor", "Nechipuzhoor", "Veranal", "Pala"];
+  const stands = ["All", "IIITK Gate", "Valavoor", "Nechiphuzhoor", "Veranal", "Pala"];
   const displayedAutos = standFilter === "All"
     ? verifiedAutos
     : verifiedAutos.filter((a) => a.stand_location === standFilter);
@@ -416,7 +417,7 @@ export function AutoSection({ user, onOpenAuth, onUserRefresh }) {
                 <select value={stand} onChange={(e) => setStand(e.target.value)}>
                   <option value="IIITK Gate">IIITK Gate</option>
                   <option value="Valavoor">Valavoor Stand</option>
-                  <option value="Nechipuzhoor">Nechipuzhoor Stand</option>
+                  <option value="Nechiphuzhoor">Nechiphuzhoor Stand</option>
                   <option value="Veranal">Veranal Stand</option>
                   <option value="Pala">Pala Town</option>
                 </select>
@@ -479,6 +480,9 @@ export function CabSection({ user, onOpenAuth, onUserRefresh }) {
   const [cabs, setCabs] = useState(() => cachedCabs || FALLBACK_CABS.map(c => ({ ...c, is_verified: c.is_verified !== false })));
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState("directory"); // 'directory' | 'suggest' | 'admin'
+  const [vehicleFilter, setVehicleFilter] = useState("All");
+  const [showFareDirectory, setShowFareDirectory] = useState(false);
+  const [showFareForm, setShowFareForm] = useState(false);
 
   // Suggest Cab form state
   const [name, setName] = useState("");
@@ -515,6 +519,7 @@ export function CabSection({ user, onOpenAuth, onUserRefresh }) {
 
   const handleSuggest = async (e) => {
     e.preventDefault();
+    if (!user) { alert("You must log in to contribute."); return; }
     if (!name.trim() || !phone.trim()) return;
     const phoneClean = phone.trim().replace(/[^0-9]/g, "");
     if (phoneClean.length < 10) {
@@ -613,6 +618,16 @@ export function CabSection({ user, onOpenAuth, onUserRefresh }) {
   const verifiedCabs = cabs.filter((c) => c.is_verified !== false);
   const pendingCabs = cabs.filter((c) => c.is_verified === false);
 
+  const displayedCabs = verifiedCabs.filter((c) => {
+    if (vehicleFilter === "All") return true;
+    if (vehicleFilter === "Travellers") return c.vehicle_type?.toLowerCase().includes("traveller");
+    return !c.vehicle_type?.toLowerCase().includes("traveller");
+  });
+
+  const countAll = verifiedCabs.length;
+  const countTravellers = verifiedCabs.filter((c) => c.vehicle_type?.toLowerCase().includes("traveller")).length;
+  const countCabs = countAll - countTravellers;
+
   return (
     <div className="autocab-wrap">
       <div className="autocab-hero autocab-hero--cab">
@@ -628,7 +643,13 @@ export function CabSection({ user, onOpenAuth, onUserRefresh }) {
             📋 Directory ({verifiedCabs.length})
           </button>
           <button
-            className={`autocab-btn-tab ${activeTab === "suggest" ? "is-active" : ""}`}
+            className="autocab-btn-tab"
+            onClick={() => setShowFareDirectory(true)}
+          >
+            ₹ Fare Directory
+          </button>
+          <button
+            className={`autocab-btn-tab autocab-btn-tab--suggest ${activeTab === "suggest" ? "is-active" : ""}`}
             onClick={() => {
               if (!user && onOpenAuth) {
                 onOpenAuth();
@@ -637,7 +658,7 @@ export function CabSection({ user, onOpenAuth, onUserRefresh }) {
               setActiveTab("suggest");
             }}
           >
-            ➕ Suggest Cab
+            ➕ Add Information
           </button>
           {user && user.is_admin && (
             <button
@@ -650,13 +671,145 @@ export function CabSection({ user, onOpenAuth, onUserRefresh }) {
         </div>
       </div>
 
+      {showFareDirectory && (
+        <div className="fare-directory-overlay" onClick={() => { setShowFareDirectory(false); setShowFareForm(false); }}>
+          <div className="fare-directory-modal" onClick={e => e.stopPropagation()} style={{ position: 'relative' }}>
+            <div className="modal-header">
+              <h3>₹ Fare Directory (Approximate)</h3>
+              <button className="close-btn" onClick={() => setShowFareDirectory(false)}>×</button>
+            </div>
+            <div className="modal-body">
+              <table className="fare-table">
+                <thead>
+                  <tr>
+                    <th>Place</th>
+                    <th>Seat Capacity</th>
+                    <th>Trip Type</th>
+                    <th>Approx Fare</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Sabarimala</td>
+                    <td>17 Seater</td>
+                    <td>Two Way (IIITK ↔ Sabarimala)</td>
+                    <td>₹ 8,500</td>
+                  </tr>
+                  <tr>
+                    <td>Ernakulam (KSRTC LS)</td>
+                    <td>Ordinary Bus</td>
+                    <td>One Way (Pala ➝ Ernakulam)</td>
+                    <td>₹ 74</td>
+                  </tr>
+                  <tr>
+                    <td>Ernakulam (SF & FS)</td>
+                    <td>KSRTC Bus</td>
+                    <td>One Way (Pala ➝ Ernakulam)</td>
+                    <td>₹ 81</td>
+                  </tr>
+                  <tr>
+                    <td>Kochi</td>
+                    <td>12 Seater</td>
+                    <td>Two Way (IIITK ↔ Kochi)</td>
+                    <td>₹ 6,500</td>
+                  </tr>
+                  <tr>
+                    <td>Kochi</td>
+                    <td>24 Seater</td>
+                    <td>Two Way (IIITK ↔ Kochi)</td>
+                    <td>₹ 8,500</td>
+                  </tr>
+                  <tr>
+                    <td>Kottayam</td>
+                    <td>14 Seater</td>
+                    <td>One Way (IIITK ➝ Kottayam)</td>
+                    <td>₹ 4,000</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p className="fare-note">Note: Fares are approximate and may vary during peak seasons or based on the operator.</p>
+              
+              {!showFareForm ? (
+                <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '16px' }}>
+                  <button 
+                    className="action-btn action-btn--call-rect" 
+                    style={{ background: 'var(--brand)', color: 'white', border: 'none', padding: '8px 16px', borderRadius: '8px', cursor: 'pointer', fontWeight: 600, fontSize: '14px' }}
+                    onClick={() => {
+                      if (!user) onOpenAuth();
+                      else setShowFareForm(true);
+                    }}
+                  >
+                    ➕ Add Information
+                  </button>
+                </div>
+              ) : (
+                <form className="suggest-form" style={{ marginTop: '20px', borderTop: '1px solid var(--border-mid)', paddingTop: '20px' }} onSubmit={async (e) => {
+                  e.preventDefault();
+                  if (!user) return;
+                  const fd = new FormData(e.target);
+                  const msg = `Fare Update Request:\nPlace: ${fd.get('place')}\nCapacity: ${fd.get('capacity')}\nType: ${fd.get('type')}\nFare: ${fd.get('fare')}`;
+                  try {
+                    await fetch(API_BASE + "/issues/", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ category: "Other", message: msg, submitted_by: user.roll_number })
+                    });
+                    setShowFareForm(false);
+                    alert("Fare request submitted! An admin will review and accept it.");
+                  } catch (err) {
+                    alert("Failed to submit");
+                  }
+                }}>
+                  <h4 style={{ margin: '0 0 16px 0', color: 'var(--text-primary)' }}>Submit Fare Request</h4>
+                  <div className="form-row">
+                    <input name="place" type="text" placeholder="Place (e.g. Sabarimala)" required />
+                  </div>
+                  <div className="form-row">
+                    <input name="capacity" type="text" placeholder="Seat Capacity (e.g. 17 Seater)" required />
+                  </div>
+                  <div className="form-row">
+                    <input name="type" type="text" placeholder="Trip Type (e.g. Two Way)" required />
+                  </div>
+                  <div className="form-row">
+                    <input name="fare" type="text" placeholder="Approx Fare (e.g. ₹ 8,500)" required />
+                  </div>
+                  <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end', marginTop: '16px' }}>
+                    <button type="button" className="pill-btn" onClick={() => setShowFareForm(false)}>Cancel</button>
+                    <button type="submit" className="submit-auto-btn" style={{ margin: 0, padding: '8px 16px' }}>Submit Request</button>
+                  </div>
+                </form>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {activeTab === "directory" && (
-        <ul className="autocab-list">
-          {verifiedCabs.map((cab) => (
-            <li key={cab.id} className="autocab-card autocab-card--cab">
-              <div className="card-info">
-                <div className="cab-tags">
-                  <span className="vehicle-tag">🚗 {cab.vehicle_type}</span>
+        <div className="directory-view">
+          <div className="filter-pills">
+            <span className="filter-label">Filter Vehicles:</span>
+            {["All", "Cabs", "Travellers"].map((f) => {
+              const count = f === "All" ? countAll : f === "Cabs" ? countCabs : countTravellers;
+              return (
+                <button
+                  key={f}
+                  className={`pill-btn ${vehicleFilter === f ? "is-active" : ""}`}
+                  onClick={() => setVehicleFilter(f)}
+                >
+                  {f} ({count})
+                </button>
+              );
+            })}
+          </div>
+          {displayedCabs.length === 0 ? (
+            <div className="empty-state">No {vehicleFilter.toLowerCase()} available right now.</div>
+          ) : (
+            <ul className="autocab-list">
+              {displayedCabs.map((cab) => (
+                <li key={cab.id} className="autocab-card autocab-card--cab">
+                  <div className="card-info">
+                    <div className="cab-tags">
+                      <span className="vehicle-tag">🚗 {cab.vehicle_type}</span>
                   <span className="location-tag">📍 Base: {cab.base_location}</span>
                 </div>
                 <h4 className="driver-name">{cab.name}</h4>
@@ -684,6 +837,8 @@ export function CabSection({ user, onOpenAuth, onUserRefresh }) {
             </li>
           ))}
         </ul>
+          )}
+        </div>
       )}
 
       {activeTab === "suggest" && (
@@ -762,7 +917,7 @@ export function CabSection({ user, onOpenAuth, onUserRefresh }) {
       {activeTab === "admin" && user && user.is_admin && (
         <div className="admin-queue">
           <div className="admin-head">
-            <h3>🛡️ Centralized Admin Verification Hub — Cabs</h3>
+            <h3>🛡️ Centralized Admin Verification Hub - Cabs</h3>
             <p>Review and approve newly submitted cab driver contacts.</p>
           </div>
 

@@ -257,7 +257,7 @@
 }
 
 /* ================================================================
-   DARK MODE — TermsModal overrides
+   DARK MODE - TermsModal overrides
    ================================================================ */
 [data-theme="dark"] .terms-overlay {
   background: rgba(0, 0, 0, 0.8);
@@ -268,7 +268,7 @@
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
 }
 
-/* header gradient stays (it's brand red — fine in dark) */
+/* header gradient stays (it's brand red - fine in dark) */
 
 [data-theme="dark"] .terms-body::-webkit-scrollbar-track {
   background: var(--surface-2);

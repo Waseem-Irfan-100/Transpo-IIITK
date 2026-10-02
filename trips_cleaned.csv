@@ -1,0 +1,183 @@
+trip_id,route_id,operator,full_stop_sequence,known_stop,known_time,inferred_full_trip,continues_beyond_last_stop,raw_note
+trip_001,route_1,KSRTC,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Koothattukulam,06:30,FALSE,,
+trip_002,route_1,KSRTC,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Koothattukulam,06:40,FALSE,,
+trip_003,route_1,KSRTC,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Koothattukulam,07:00,FALSE,Seethathode,Seethathode
+trip_004,route_1,KSRTC,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Koothattukulam,07:40,FALSE,Pathanamthitta,Pathanamthitta
+trip_005,route_1,KSRTC,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Koothattukulam,08:00,FALSE,Mundakayam,Mundakayam
+trip_006,route_1,St Rocky's,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,06:28,TRUE,,
+trip_007,route_1,KSRTC,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,06:30,TRUE,,
+trip_008,route_1,Devamatha,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,06:38,TRUE,,
+trip_009,route_1,St Rocky's,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,06:50,TRUE,,
+trip_010,route_1,St Thomas,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,07:00,TRUE,Pala/Kottayam,Pala/Kottayam
+trip_011,route_1,KSRTC,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,07:05,TRUE,,
+trip_012,route_1,KSRTC,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,07:15,TRUE,,
+trip_013,route_1,St Rocky's,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,07:25,TRUE,,
+trip_014,route_1,KSRTC,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,07:35,TRUE,Seethathode,Seethathode
+trip_015,route_1,St Rocky's,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,07:45,TRUE,,
+trip_016,route_1,St Rocky's,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,08:05,TRUE,,
+trip_017,route_1,KSRTC,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,08:10,TRUE,Pathanamthitta,Pathanamthitta
+trip_018,route_1,St Rocky's,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,08:20,TRUE,,
+trip_019,route_1,St Rocky's,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,08:30,TRUE,,
+trip_020,route_1,KSRTC,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,08:32,TRUE,Pala/Kottayam,Pala/Kottayam
+trip_021,route_1,St Rocky's,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,08:50,TRUE,,
+trip_022,route_1,St Rocky's,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,09:00,TRUE,,
+trip_023,route_1,KSRTC,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,09:05,TRUE,,
+trip_024,route_1,KSRTC,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,09:10,TRUE,Pala/Kottayam,Pala/Kottayam
+trip_025,route_1,Devamatha,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,09:15,TRUE,,
+trip_026,route_1,St Rocky's,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,09:28,TRUE,,
+trip_027,route_1,KSRTC,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,09:30,TRUE,,
+trip_028,route_1,KSRTC,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,09:40,TRUE,Pala/Kottayam,Pala/Kottayam
+trip_029,route_1,KSRTC,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,09:42,TRUE,Pala/Kumily,Pala/Kumily
+trip_030,route_1,St Rocky's,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,09:48,TRUE,,
+trip_031,route_1,Allons,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,10:02,TRUE,,
+trip_032,route_1,KSRTC,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,10:05,TRUE,,
+trip_033,route_1,Sivaparvathy,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,10:20,TRUE,,
+trip_034,route_1,St Rocky's,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,10:30,TRUE,,
+trip_035,route_1,KSRTC,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,10:35,TRUE,,
+trip_036,route_1,KSRTC,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,10:40,TRUE,,
+trip_037,route_1,St Rocky's,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,10:50,TRUE,,
+trip_038,route_1,St Rocky's,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,11:00,TRUE,,
+trip_039,route_1,St Thomas,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,11:15,TRUE,,
+trip_040,route_1,KSRTC,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,11:17,TRUE,,
+trip_041,route_1,St Rocky's,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,11:25,TRUE,,
+trip_042,route_1,KSRTC,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,11:35,TRUE,,
+trip_043,route_1,St Rocky's,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,11:45,TRUE,,
+trip_044,route_1,KSRTC,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,11:55,TRUE,,
+trip_045,route_1,St Rocky's,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,12:07,TRUE,,
+trip_046,route_1,Devamatha,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,12:15,TRUE,,
+trip_047,route_1,KSRTC,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,12:20,TRUE,,
+trip_048,route_1,St Rocky's,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,12:40,TRUE,,
+trip_049,route_1,St Rocky's,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,12:55,TRUE,,
+trip_050,route_1,St Rocky's,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,13:05,TRUE,,
+trip_051,route_1,St Rocky's,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,13:25,TRUE,,
+trip_052,route_1,St Rocky's,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,13:27,TRUE,,
+trip_053,route_1,KSRTC,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,13:40,TRUE,Mundakayam,Mundakayam
+trip_054,route_1,St Rocky's,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,13:50,TRUE,,
+trip_055,route_1,St Rocky's,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,14:10,TRUE,,
+trip_056,route_1,KSRTC,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,14:10,TRUE,,SF
+trip_057,route_1,St Rocky's,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,14:20,TRUE,,
+trip_058,route_1,KSRTC,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,14:22,TRUE,,
+trip_059,route_1,St Rocky's,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,14:35,TRUE,,
+trip_060,route_1,Allons,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,14:43,TRUE,,
+trip_061,route_1,KSRTC,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,14:45,TRUE,,
+trip_062,route_1,Sivaparvathy,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,14:53,TRUE,,
+trip_063,route_1,KSRTC,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,14:55,TRUE,Kumily/Thekkady,Kumily/Thekkady
+trip_064,route_1,KSRTC,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,15:05,TRUE,,
+trip_065,route_1,Devamatha,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,15:20,TRUE,,
+trip_066,route_1,Thusharam,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,15:22,TRUE,Kumily/Thekkady,Kumily/Thekkady
+trip_067,route_1,St Rocky's,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,15:40,TRUE,,
+trip_068,route_1,KSRTC,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,15:45,TRUE,Erumely/Thulapally,Erumely/Thulapally
+trip_069,route_1,St Thomas,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,15:52,TRUE,Pala/Kottayam,Pala/Kottayam
+trip_070,route_1,KMS,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,15:55,TRUE,Erumely/Thulapally,Erumely/Thulapally
+trip_071,route_1,KSRTC,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,15:57,TRUE,,
+trip_072,route_1,St Rocky's,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,16:00,TRUE,,
+trip_073,route_1,St Rocky's,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,16:20,TRUE,,
+trip_074,route_1,KSRTC,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,16:25,TRUE,,
+trip_075,route_1,St Rocky's,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,16:40,TRUE,,
+trip_076,route_1,KSRTC,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,16:42,TRUE,,
+trip_077,route_1,St Rocky's,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,17:05,TRUE,,
+trip_078,route_1,KSRTC,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,17:15,TRUE,Erumely/Ranni,Erumely/Ranni
+trip_079,route_1,St Rocky's,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,17:17,TRUE,,
+trip_080,route_1,KSRTC,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,17:28,TRUE,,
+trip_081,route_1,KSRTC,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,17:30,TRUE,Vagamon/Kattapana,Vagamon/Kattapana
+trip_082,route_1,St Rocky's,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,17:35,TRUE,,
+trip_083,route_1,St Rocky's,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,17:52,TRUE,,
+trip_084,route_1,Devamatha,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,18:10,TRUE,,
+trip_085,route_1,KSRTC,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,18:15,TRUE,,
+trip_086,route_1,St Rocky's,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,18:30,TRUE,,
+trip_087,route_1,KSRTC,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,18:32,TRUE,Vagamon,Vagamon
+trip_088,route_1,Sivaparvathy,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,19:00,TRUE,,
+trip_089,route_1,KSRTC,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,19:05,TRUE,,
+trip_090,route_1,KSRTC,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,19:10,TRUE,,
+trip_091,route_1,KSRTC,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,19:30,TRUE,Ponkunnam,Ponkunnam
+trip_092,route_1,KSRTC,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,20:00,TRUE,Ponkunnam,Ponkunnam
+trip_093,route_1,KSRTC,Koothattukulam -> Ramapuram -> Nechipuzhoor -> Pala,Nechipuzhoor,20:45,TRUE,,Last direct service toward Pala
+trip_094,route_2,Christuraj,Uzhavoor -> Valavoor -> Pala,Valavoor,06:45,TRUE,,
+trip_095,route_2,KSRTC,Uzhavoor -> Valavoor -> Pala,Valavoor,07:00,TRUE,,
+trip_096,route_2,Christuraj,Uzhavoor -> Valavoor -> Pala,Valavoor,07:20,TRUE,,
+trip_097,route_2,Christuraj,Uzhavoor -> Valavoor -> Pala,Valavoor,07:45,TRUE,,
+trip_098,route_2,Christuraj,Uzhavoor -> Valavoor -> Pala,Valavoor,08:10,TRUE,,
+trip_099,route_2,Christuraj,Uzhavoor -> Valavoor -> Pala,Valavoor,08:20,TRUE,,
+trip_100,route_2,KSRTC,Uzhavoor -> Valavoor -> Pala,Valavoor,08:25,TRUE,Kanjirapally-Mundakkayam,Kanjirapally-Mundakkayam
+trip_101,route_2,KSRTC,Uzhavoor -> Valavoor -> Pala,Valavoor,08:30,TRUE,Kumily,Kumily
+trip_102,route_2,Sivaparvathy,Uzhavoor -> Valavoor -> Pala,Valavoor,08:45,TRUE,,
+trip_103,route_2,KSRTC,Uzhavoor -> Valavoor -> Pala,Valavoor,09:05,TRUE,,
+trip_104,route_2,KSRTC,Uzhavoor -> Valavoor -> Pala,Valavoor,09:10,TRUE,Vagamon-Kattapana,Vagamon-Kattapana
+trip_105,route_2,KSRTC,Uzhavoor -> Valavoor -> Pala,Valavoor,09:45,TRUE,,Pala
+trip_106,route_2,Christuraj,Uzhavoor -> Valavoor -> Pala,Valavoor,09:50,TRUE,,
+trip_107,route_2,Christuraj,Uzhavoor -> Valavoor -> Pala,Valavoor,10:15,TRUE,,
+trip_108,route_2,Christuraj,Uzhavoor -> Valavoor -> Pala,Valavoor,10:35,TRUE,,
+trip_109,route_2,Christuraj,Uzhavoor -> Valavoor -> Pala,Valavoor,11:05,TRUE,,
+trip_110,route_2,Christuraj,Uzhavoor -> Valavoor -> Pala,Valavoor,11:30,TRUE,,
+trip_111,route_2,St George,Uzhavoor -> Valavoor -> Pala,Valavoor,11:35,TRUE,Pala-Erattupetta,Pala-Erattupetta
+trip_112,route_2,Kuzhithottu,Uzhavoor -> Valavoor -> Pala,Valavoor,11:55,TRUE,,
+trip_113,route_2,Christuraj,Uzhavoor -> Valavoor -> Pala,Valavoor,12:25,TRUE,,
+trip_114,route_2,KSRTC,Uzhavoor -> Valavoor -> Pala,Valavoor,12:40,TRUE,,FP
+trip_115,route_2,Christuraj,Uzhavoor -> Valavoor -> Pala,Valavoor,12:45,TRUE,,
+trip_116,route_2,Christuraj,Uzhavoor -> Valavoor -> Pala,Valavoor,13:15,TRUE,,
+trip_117,route_2,Christin,Uzhavoor -> Valavoor -> Pala,Valavoor,13:30,TRUE,,
+trip_118,route_2,Christuraj,Uzhavoor -> Valavoor -> Pala,Valavoor,14:00,TRUE,,
+trip_119,route_2,Sree Lakshmi,Uzhavoor -> Valavoor -> Pala,Valavoor,14:15,TRUE,Ponkunnam-Mundakkayam,Ponkunnam-Mundakkayam
+trip_120,route_2,Christuraj,Uzhavoor -> Valavoor -> Pala,Valavoor,14:40,TRUE,,
+trip_121,route_2,Sivaparvathy,Uzhavoor -> Valavoor -> Pala,Valavoor,15:10,TRUE,,
+trip_122,route_2,Christuraj,Uzhavoor -> Valavoor -> Pala,Valavoor,15:35,TRUE,,
+trip_123,route_2,Christuraj,Uzhavoor -> Valavoor -> Pala,Valavoor,16:00,TRUE,,
+trip_124,route_2,Christuraj,Uzhavoor -> Valavoor -> Pala,Valavoor,16:30,TRUE,,
+trip_125,route_2,Christuraj,Uzhavoor -> Valavoor -> Pala,Valavoor,16:50,TRUE,,
+trip_126,route_2,Christuraj,Uzhavoor -> Valavoor -> Pala,Valavoor,17:03,TRUE,,
+trip_127,route_2,KSRTC,Uzhavoor -> Valavoor -> Pala,Valavoor,17:05,TRUE,,IIIT-Pala
+trip_128,route_2,Kunnumell,Uzhavoor -> Valavoor -> Pala,Valavoor,17:10,TRUE,,
+trip_129,route_2,Christuraj,Uzhavoor -> Valavoor -> Pala,Valavoor,17:30,TRUE,,
+trip_130,route_2,KSRTC,Uzhavoor -> Valavoor -> Pala,Valavoor,17:45,TRUE,Ranni,Ranni
+trip_131,route_2,Christuraj,Uzhavoor -> Valavoor -> Pala,Valavoor,18:05,TRUE,,
+trip_132,route_2,Christuraj,Uzhavoor -> Valavoor -> Pala,Valavoor,18:25,TRUE,,
+trip_133,route_2,Christuraj,Uzhavoor -> Valavoor -> Pala,Valavoor,18:50,TRUE,,
+trip_134,route_2,St George,Uzhavoor -> Valavoor -> Pala,Valavoor,18:52,TRUE,Erattupetta-Kanjirapally,Erattupetta-Kanjirapally
+trip_135,route_2,KSRTC,Uzhavoor -> Valavoor -> Pala,Valavoor,19:40,TRUE,Ponkunnam-Erumely,Ponkunnam-Erumely
+trip_136,route_2,Christin,Uzhavoor -> Valavoor -> Pala,Valavoor,20:10,TRUE,Pala-Erattupetta,Pala-Erattupetta
+trip_137,route_2,KSRTC,Uzhavoor -> Valavoor -> Pala,Valavoor,20:50,TRUE,,Last Valavoor → Pala
+trip_138,route_4,KSRTC,Valavoor -> Ernakulam,Valavoor,05:25,FALSE,,Ernakulam/Guruvayoor/Kozhikode
+trip_139,route_4,KSRTC,Valavoor -> Ernakulam,Valavoor,06:05,FALSE,,Ernakulam/Amrutha Hospital
+trip_140,route_4,KSRTC,Valavoor -> Ernakulam,Valavoor,06:15,FALSE,,Ernakulam/Guruvayoor
+trip_141,route_4,St George,Valavoor -> Ernakulam,Valavoor,06:35,FALSE,,Vyttila
+trip_142,route_4,Kunnumel/Edens,Valavoor -> Ernakulam,Valavoor,06:50,FALSE,,Vyttila
+trip_143,route_4,KSRTC,Valavoor -> Ernakulam,Valavoor,07:35,FALSE,,Vyttila/High Court
+trip_144,route_4,Christin,Valavoor -> Ernakulam,Valavoor,08:30,FALSE,,Vyttila
+trip_145,route_4,KSRTC,Valavoor -> Ernakulam,Valavoor,08:45,FALSE,,Vyttila
+trip_146,route_4,Sree Lakshmi,Valavoor -> Ernakulam,Valavoor,08:55,FALSE,,Vyttila
+trip_147,route_4,St George,Valavoor -> Ernakulam,Valavoor,13:45,FALSE,,Vyttila
+trip_148,route_4,Christin,Valavoor -> Ernakulam,Valavoor,16:15,FALSE,,Vyttila
+trip_149,route_4,KSRTC,Valavoor -> Ernakulam,Valavoor,17:20,FALSE,,Ernakulam
+trip_150,route_3,KSRTC,Nechipuzhoor -> Ernakulam,Nechipuzhoor,06:20,FALSE,,Vyttila
+trip_151,route_3,KSRTC,Nechipuzhoor -> Ernakulam,Nechipuzhoor,07:10,FALSE,,Ernakulam
+trip_152,route_3,KSRTC,Nechipuzhoor -> Ernakulam,Nechipuzhoor,07:30,FALSE,,Ernakulam
+trip_153,route_3,KSRTC,Nechipuzhoor -> Ernakulam,Nechipuzhoor,07:40,FALSE,,Ernakulam
+trip_154,route_3,KSRTC,Nechipuzhoor -> Ernakulam,Nechipuzhoor,07:50,FALSE,,Vyttila
+trip_155,route_3,KSRTC,Nechipuzhoor -> Ernakulam,Nechipuzhoor,08:00,FALSE,,Vyttila
+trip_156,route_3,KSRTC,Nechipuzhoor -> Ernakulam,Nechipuzhoor,08:15,FALSE,,Vyttila
+trip_157,route_3,KSRTC,Nechipuzhoor -> Ernakulam,Nechipuzhoor,08:45,FALSE,,Ernakulam
+trip_158,route_3,Thusharam,Nechipuzhoor -> Ernakulam,Nechipuzhoor,09:10,FALSE,,Vyttila
+trip_159,route_3,KSRTC,Nechipuzhoor -> Ernakulam,Nechipuzhoor,09:15,FALSE,,Ernakulam
+trip_160,route_3,KSRTC,Nechipuzhoor -> Ernakulam,Nechipuzhoor,09:45,FALSE,,Vyttila
+trip_161,route_3,KSRTC,Nechipuzhoor -> Ernakulam,Nechipuzhoor,09:55,FALSE,,Vyttila
+trip_162,route_3,KMS,Nechipuzhoor -> Ernakulam,Nechipuzhoor,10:10,FALSE,,Vyttila
+trip_163,route_3,KSRTC,Nechipuzhoor -> Ernakulam,Nechipuzhoor,10:30,FALSE,,Vyttila
+trip_164,route_3,KSRTC,Nechipuzhoor -> Ernakulam,Nechipuzhoor,10:50,FALSE,,Vyttila
+trip_165,route_3,KSRTC,Nechipuzhoor -> Ernakulam,Nechipuzhoor,11:30,FALSE,,Vyttila
+trip_166,route_3,KSRTC,Nechipuzhoor -> Ernakulam,Nechipuzhoor,11:55,FALSE,,Vyttila
+trip_167,route_3,KSRTC,Nechipuzhoor -> Ernakulam,Nechipuzhoor,12:20,FALSE,,Vyttila
+trip_168,route_3,KSRTC,Nechipuzhoor -> Ernakulam,Nechipuzhoor,12:55,FALSE,,Vyttila
+trip_169,route_3,KSRTC,Nechipuzhoor -> Ernakulam,Nechipuzhoor,13:25,FALSE,,Vyttila
+trip_170,route_3,KSRTC,Nechipuzhoor -> Ernakulam,Nechipuzhoor,13:55,FALSE,,Vyttila
+trip_171,route_3,KSRTC,Nechipuzhoor -> Ernakulam,Nechipuzhoor,14:30,FALSE,,Vyttila
+trip_172,route_3,KSRTC,Nechipuzhoor -> Ernakulam,Nechipuzhoor,14:50,FALSE,,Vyttila
+trip_173,route_3,KSRTC,Nechipuzhoor -> Ernakulam,Nechipuzhoor,15:10,FALSE,,Vyttila
+trip_174,route_3,KSRTC,Nechipuzhoor -> Ernakulam,Nechipuzhoor,15:15,FALSE,,Vyttila
+trip_175,route_3,KSRTC,Nechipuzhoor -> Ernakulam,Nechipuzhoor,15:40,FALSE,,Vyttila
+trip_176,route_3,KSRTC,Nechipuzhoor -> Ernakulam,Nechipuzhoor,16:00,FALSE,,Vyttila
+trip_177,route_3,KSRTC,Nechipuzhoor -> Ernakulam,Nechipuzhoor,16:25,FALSE,,Vyttila
+trip_178,route_3,KSRTC,Nechipuzhoor -> Ernakulam,Nechipuzhoor,17:10,FALSE,,Vyttila
+trip_179,route_3,KSRTC,Nechipuzhoor -> Ernakulam,Nechipuzhoor,17:25,FALSE,,Vyttila
+trip_180,route_3,KSRTC,Nechipuzhoor -> Ernakulam,Nechipuzhoor,18:00,FALSE,,Ernakulam
+trip_181,route_3,KSRTC,Nechipuzhoor -> Ernakulam,Nechipuzhoor,18:30,FALSE,,Ernakulam
+trip_182,route_3,KSRTC,Nechipuzhoor -> Ernakulam,Nechipuzhoor,18:40,FALSE,,Ernakulam/Thrissur/Kozhikode

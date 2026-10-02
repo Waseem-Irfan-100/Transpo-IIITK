@@ -1,0 +1,86 @@
+Client ID : 603656669818-ppqgeg481i75u5juf6g2ltq4r7ftfn8p.apps.googleusercontent.com
+
+Koothattukulam: 9.8500, 76.5833
+Ramapuram: 9.79636, 76.66002
+Nechipuzhoor: 9.75252, 76.66123
+Pala: 9.7133, 76.6873
+Uzhavoor: 9.7992, 76.5993
+Valavoor: 9.74926, 76.64404
+IIIT Kottayam: 9.754833, 76.650099
+Piravom: 9.8667, 76.5000
+Elanji: 9.8350, 76.5381
+Monippally: 9.80639, 76.57528
+Ernakulam: 9.9816, 76.2999
+Vyttila: 9.9688, 76.32175
+High Court (Kochi): 9.98625, 76.27496
+Bharananganam: 9.7000, 76.7278
+Erattupetta: 9.68799, 76.77977
+Kanjirappally: 9.5500, 76.7833
+Erumeli: 9.4711, 76.7650
+Ranni: 9.3800, 76.8100
+Thulappally / Thulapally: 9.4137, 76.9612
+Mundakayam: 9.5343, 76.8894
+Ponkunnam: 9.5600, 76.7500
+Vagamon: 9.6862, 76.9052
+Kattappana: 9.7542, 77.1158
+Kumily: 9.6068, 77.1671
+Thekkady: 9.5805, 77.1811
+Thodupuzha: 9.8977, 76.7134
+Adimali: 10.0144, 76.9555
+Kallar (Munnar area): ~10.033, ~76.967
+Munnar: 10.0892, 77.0597
+Ettumanoor: 9.6700, 76.5700
+Kottayam: 9.5917, 76.5222
+Vaikom: 9.7498, 76.3926
+Thrissur: 10.5271, 76.2144
+Guruvayur: 10.5950, 76.0364
+Palakkad: 10.7652, 76.6550
+Kozhikode: 11.2480, 75.7804
+Kannur: 11.8700, 75.3700
+Pathanamthitta: 9.2647, 76.7864
+Seethathode: ~9.38, ~77.00
+Kunnamkulam: 10.6460, 76.0760
+Chavakkad: 10.5950, 76.0460
+Kuttippuram: 10.8333, 76.0333
+Kottakkal: 10.5594, 76.0000
+Muvattupuzha: 9.9847, 76.5792
+Perumbavoor: 10.1106, 76.4730
+Angamaly: 10.1960, 76.3860
+Chalakudy: 10.3000, 76.3310
+DC Road: [not a single geographic point]
+Kunnumel: [coordinates not yet reliably established]
+
+Routes : 
+
+route_1: Koothattukulam <-> Pala via Ramapuram, Nechipuzhoor
+route_2: Koothattukulam <-> Pala via Uzhavoor, Valavoor
+route_3: Ernakulam <-> Erumeli via Piravom, Koothattukulam, Ramapuram, Nechipuzhoor, Pala, Bharananganam, Erattupetta, Kanjirapally
+route_4: Ernakulam <-> Pala via Piravom, Elanji, Monippally, Uzhavoor, Valavoor
+route_5: Pala <-> Vagamon via Bharananganam, Erattupetta
+route_6: Pala <-> Ranni via Bharananganam, Erattupetta, Kanjirapally, Erumeli
+route_7: Pala <-> Munnar via Thodupuzha, Adimali, Kallar
+route_8: Pala <-> Kottayam via Ettumanoor
+route_9: Pala -> DC Road via Erattupetta, Vagamon (KSRTC)
+route_10: Pala <-> Kozhikode via Nechipuzhoor, Ramapuram, Koothattukulam, Muvattupuzha, Perumbavoor, Angamaly, Chalakudy, Thrissur, Kunnamkulam, Chavakkad, Kuttippuram, Kottakkal
+route_11: Pala <-> Vyttila via Valavoor, Uzhavoor, Monippally, Elanji, Piravom
+route_12: Pala <-> High Court, Kochi via Valavoor, Uzhavoor, Monippally, Elanji, Piravom, Vyttila
+
+Trips : 
+
+
+traveller numbers : 
+
+Robin (Traveller) +91 94473 74537
+Sharon Jacob (Traveller) +91 97476 47407
+Roshan Ettan (College) +91 75618 31673
+Renju Balakrishnan +91 94470 24537
+Vishnu (Traveller Pala) +91 81578 84590
+Vijith Kumar - 79070 68106 (no whatsapp)
+Renju Balakrishnan (Company - Daffodils)+91 94469 96363 , 94472 63075 , 86069 01747
+akhil m m - 62384 77399
+Daniel Dani - 85907 27156
+(company - spicehut manakulam ) 94470 24537
+fare information (approx): 
+Sabarimala : 17 seater 8500 two way iiik<-> sabarimala)
+Kochi : 12 seater 6500 , 24 seater 8500 (two way iiitk <-> kochi)
+kottayam 14 seater : 4000 (one way iiitk -> Kottayam)

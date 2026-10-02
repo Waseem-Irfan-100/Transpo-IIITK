@@ -1,0 +1,10 @@
+INSERT INTO cab_drivers (name, phone, vehicle_type, base_location, notes, has_whatsapp) VALUES ('Robin', '+91 94473 74537', 'Traveller', 'Pala', '', 1);
+INSERT INTO cab_drivers (name, phone, vehicle_type, base_location, notes, has_whatsapp) VALUES ('Sharon Jacob', '+91 97476 47407', 'Traveller', 'Pala', '', 1);
+INSERT INTO cab_drivers (name, phone, vehicle_type, base_location, notes, has_whatsapp) VALUES ('Roshan Ettan', '+91 75618 31673', 'Traveller (College)', 'IIITK', '', 1);
+INSERT INTO cab_drivers (name, phone, vehicle_type, base_location, notes, has_whatsapp) VALUES ('Renju Balakrishnan', '+91 94470 24537', 'Traveller', 'Pala', '', 1);
+INSERT INTO cab_drivers (name, phone, vehicle_type, base_location, notes, has_whatsapp) VALUES ('Vishnu (Pala)', '+91 81578 84590', 'Traveller', 'Pala', '', 1);
+INSERT INTO cab_drivers (name, phone, vehicle_type, base_location, notes, has_whatsapp) VALUES ('Vijith Kumar', '+91 79070 68106', 'Traveller', 'Pala', '', 0);
+INSERT INTO cab_drivers (name, phone, vehicle_type, base_location, notes, has_whatsapp) VALUES ('Renju Balakrishnan (Daffodils)', '+91 94469 96363', 'Traveller', 'Pala', 'Also: 94472 63075, 86069 01747', 1);
+INSERT INTO cab_drivers (name, phone, vehicle_type, base_location, notes, has_whatsapp) VALUES ('Akhil M M', '+91 62384 77399', 'Traveller', 'Pala', '', 1);
+INSERT INTO cab_drivers (name, phone, vehicle_type, base_location, notes, has_whatsapp) VALUES ('Daniel Dani', '+91 85907 27156', 'Traveller', 'Pala', '', 1);
+INSERT INTO cab_drivers (name, phone, vehicle_type, base_location, notes, has_whatsapp) VALUES ('Spicehut Manakulam', '+91 94470 24537', 'Traveller', 'Manakulam', '', 1);

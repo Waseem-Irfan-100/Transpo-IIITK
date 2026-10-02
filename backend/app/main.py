@@ -23,6 +23,13 @@ import json
 from pywebpush import webpush, WebPushException
 from dotenv import load_dotenv
 
+TRIPS_JSON_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "trips_full.json")
+try:
+    with open(TRIPS_JSON_PATH, "r") as f:
+        TRIPS_FULL_DATA = json.load(f)
+except Exception:
+    TRIPS_FULL_DATA = []
+
 # ── Load .env file (must come before reading env vars) ────────────────────────
 load_dotenv(dotenv_path=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '.env'))
 
@@ -150,6 +157,18 @@ def seed_initial_data():
             db.execute(text("ALTER TABLE users ADD COLUMN user_type VARCHAR(20) DEFAULT 'student';"))
         except Exception:
             pass
+        try:
+            db.execute(text("ALTER TABLE auto_contacts ADD COLUMN has_whatsapp BOOLEAN DEFAULT 1;"))
+        except Exception:
+            pass
+        try:
+            db.execute(text("ALTER TABLE cab_drivers ADD COLUMN has_whatsapp BOOLEAN DEFAULT 1;"))
+        except Exception:
+            pass
+        try:
+            db.execute(text("ALTER TABLE pool_requests ADD COLUMN driver_phone VARCHAR(20) DEFAULT NULL;"))
+        except Exception:
+            pass
         # ── Migrate new tables ──
         try:
             db.execute(text("""
@@ -246,15 +265,16 @@ def seed_initial_data():
                 models.AutoContact(name="Raji",              phone="8086941235", stand_location="Valavoor", is_verified=True),
                 models.AutoContact(name="Shaji",             phone="9744840154", stand_location="Valavoor", is_verified=True),
                 models.AutoContact(name="Mohanan",           phone="7902304783", stand_location="Valavoor", is_verified=True),
+                models.AutoContact(name="Raji Rajapan",          phone="9746308808", stand_location="Valavoor", is_verified=True),
 
-                # ── Nechipuzhoor Auto Stand ──
-                models.AutoContact(name="Baby",     phone="9605269961", stand_location="Nechipuzhoor", is_verified=True),
-                models.AutoContact(name="Shine",    phone="9747146002", stand_location="Nechipuzhoor", is_verified=True),
-                models.AutoContact(name="Sanu",     phone="9656152403", stand_location="Nechipuzhoor", is_verified=True),
-                models.AutoContact(name="Bibin",    phone="8921660427", stand_location="Nechipuzhoor", is_verified=True),
-                models.AutoContact(name="Biju",     phone="7510672732", stand_location="Nechipuzhoor", is_verified=True),
-                models.AutoContact(name="Ajimon",   phone="9961406071", stand_location="Nechipuzhoor", is_verified=True),
-                models.AutoContact(name="Appachan", phone="9961588158", stand_location="Nechipuzhoor", is_verified=True),
+                # ── Nechiphuzhoor Auto Stand ──
+                models.AutoContact(name="Baby",     phone="9605269961", stand_location="Nechiphuzhoor", is_verified=True),
+                models.AutoContact(name="Shine",    phone="9747146002", stand_location="Nechiphuzhoor", is_verified=True),
+                models.AutoContact(name="Sanu",     phone="9656152403", stand_location="Nechiphuzhoor", is_verified=True),
+                models.AutoContact(name="Bibin",    phone="8921660427", stand_location="Nechiphuzhoor", is_verified=True),
+                models.AutoContact(name="Biju",     phone="7510672732", stand_location="Nechiphuzhoor", is_verified=True),
+                models.AutoContact(name="Ajimon",   phone="9961406071", stand_location="Nechiphuzhoor", is_verified=True),
+                models.AutoContact(name="Appachan", phone="9961588158", stand_location="Nechiphuzhoor", is_verified=True),
 
                 # ── Veranal Auto Stand ──
                 models.AutoContact(name="Siby",          phone="9961243187", stand_location="Veranal", is_verified=True),
@@ -262,27 +282,31 @@ def seed_initial_data():
                 models.AutoContact(name="Renjith",       phone="9645034173", stand_location="Veranal", is_verified=True),
                 models.AutoContact(name="Ananthan",      phone="9495234721", stand_location="Veranal", is_verified=True),
 
+                # ── Pala Auto Stand ──
+                models.AutoContact(name="Shaiju",          phone="9496464729", stand_location="Pala", is_verified=True),
+                models.AutoContact(name="Noble Thomas",          phone="9605440213", stand_location="Pala", is_verified=True),
+
                 # ── Kottayam Stand ──
-                models.AutoContact(name="Shahul (Kottayam Stand)", phone="7907379578", stand_location="Pala", is_verified=True),
+                models.AutoContact(name="Shahul (Kottayam Stand)", phone="7907379578", stand_location="Kottayam", is_verified=True),
             ]
             db.add_all(initial_autos)
 
         # ── Seed Cabs (Verified Taxi Contacts) ──
         if db.query(models.CabDriver).count() == 0:
             initial_cabs = [
-                models.CabDriver(name="Jose Prakash", phone="9447197386", vehicle_type="Taxi / Cab",  base_location="Pala", notes="JP Travels — Airport, Station & outstation trips"),
-                models.CabDriver(name="Renjith",      phone="9447612905", vehicle_type="Taxi / Cab",  base_location="Pala", notes="KC Travels — Available for all routes"),
-                models.CabDriver(name="Sajeev",       phone="9496161737", vehicle_type="Taxi / Cab",  base_location="Pala", notes="Pala Taxi — Local & outstation"),
-                models.CabDriver(name="Prasad",       phone="9645999699", vehicle_type="Taxi / Cab",  base_location="Pala", notes="Panackan Taxi — Group & outstation"),
+                models.CabDriver(name="Jose Prakash", phone="9447197386", vehicle_type="Taxi / Cab",  base_location="Pala", notes="JP Travels - Airport, Station & outstation trips"),
+                models.CabDriver(name="Renjith",      phone="9447612905", vehicle_type="Taxi / Cab",  base_location="Pala", notes="KC Travels - Available for all routes"),
+                models.CabDriver(name="Sajeev",       phone="9496161737", vehicle_type="Taxi / Cab",  base_location="Pala", notes="Pala Taxi - Local & outstation"),
+                models.CabDriver(name="Prasad",       phone="9645999699", vehicle_type="Taxi / Cab",  base_location="Pala", notes="Panackan Taxi - Group & outstation"),
                 models.CabDriver(name="Taxi Eldho",   phone="9744276878", vehicle_type="Taxi / Cab",  base_location="Pala", notes="Available for campus pickups & drops"),
-                models.CabDriver(name="Anzar",        phone="9567031801", vehicle_type="Taxi / Cab",  base_location="Pala", notes="Anzar Cab Services — Flexible & reliable"),
+                models.CabDriver(name="Anzar",        phone="9567031801", vehicle_type="Taxi / Cab",  base_location="Pala", notes="Anzar Cab Services - Flexible & reliable"),
             ]
             db.add_all(initial_cabs)
 
         # ── Seed Sample Feedback Correction ──
         if db.query(models.Feedback).count() == 0:
             sample_fb = models.Feedback(
-                stop_from="Nechipuzhoor",
+                stop_from="Nechiphuzhoor",
                 bus_time="08:35",
                 operator="St. Rocky's",
                 comment="Bus arrived 5 mins earlier than scheduled today.",
@@ -317,13 +341,96 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-HTML_TEMPLATE = '<!DOCTYPE html>\n<html lang="en" xmlns="http://www.w3.org/1999/xhtml">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<meta name="color-scheme" content="light dark">\n<meta name="supported-color-schemes" content="light dark">\n<title>Verify Your IIIT Kottayam Email</title>\n<style>\n  body, table, td, p, h1, h2, h3 {{ margin:0; padding:0; }}\n  img {{ border:0; outline:none; text-decoration:none; display:block; }}\n  table {{ border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; }}\n  @media (prefers-color-scheme: dark) {{\n    .email-body  {{ background-color: #0d0d0d !important; }}\n    .email-card  {{ background-color: #1a1a1a !important; border-color: #2d2d2d !important; }}\n    .card-body   {{ background-color: #1a1a1a !important; }}\n    .card-body p {{ color: #d1d5db !important; }}\n    .card-body li {{ color: #d1d5db !important; }}\n    .card-body h2 {{ color: #f3f4f6 !important; }}\n    .card-body h3 {{ color: #f3f4f6 !important; border-color: #374151 !important; }}\n    .otp-cell    {{ background-color: #111827 !important; border-color: #b0412e !important; }}\n    .otp-digits  {{ color: #f87171 !important; }}\n    .validity    {{ background-color: #1f2937 !important; border-color: #374151 !important; }}\n    .validity td {{ color: #fbbf24 !important; }}\n    .card-footer {{ background-color: #111111 !important; border-color: #2d2d2d !important; }}\n    .card-footer p {{ color: #6b7280 !important; }}\n  }}\n</style>\n</head>\n<body class="email-body" style="margin:0;padding:0;background-color:#f0f2f5;\n     font-family:\'Helvetica Neue\',Helvetica,Arial,sans-serif;">\n\n<table width="100%" cellpadding="0" cellspacing="0"\n       style="background-color:#f0f2f5;padding:32px 16px;">\n  <tr><td align="center">\n\n    <table class="email-card" width="600" cellpadding="0" cellspacing="0"\n           style="background:#ffffff;border-radius:14px;overflow:hidden;\n                  border:1px solid #e5e7eb;max-width:600px;width:100%;">\n\n      <!-- HEADER -->\n      <tr>\n        <td style="background:#891f0e;padding:22px 36px;">\n          <table width="100%" cellpadding="0" cellspacing="0"><tr>\n            <td style="vertical-align:middle;">\n              <img src="cid:iiitk_logo" alt="IIIT Kottayam"\n                   height="52" style="height:52px;width:auto;display:block;" />\n            </td>\n            <td style="text-align:right;vertical-align:middle;">\n              <img src="cid:trendles_logo" alt="Trendles"\n                   height="46" style="height:46px;width:auto;display:block;margin-left:auto;" />\n            </td>\n          </tr></table>\n        </td>\n      </tr>\n\n      <!-- ACCENT LINE -->\n      <tr><td style="background:#b0412e;height:3px;font-size:0;line-height:0;">&nbsp;</td></tr>\n\n      <!-- BODY -->\n      <tr>\n        <td class="card-body" style="background:#ffffff;padding:36px 36px 28px;">\n\n          <h2 style="margin:0 0 4px;font-size:21px;font-weight:700;\n                     color:#111827;letter-spacing:-0.3px;">\n            Email Verification Required\n          </h2>\n          <p style="margin:0 0 24px;font-size:13px;color:#9ca3af;">\n            Indian Institute of Information Technology, Kottayam &mdash; TRANSPO Portal\n          </p>\n\n          <p style="margin:0 0 16px;font-size:15px;color:#374151;line-height:1.7;">\n            Dear <strong style="color:#111827;">{full_name}</strong>,\n          </p>\n\n          <p style="margin:0 0 28px;font-size:14.5px;color:#4b5563;line-height:1.75;">\n            Thank you for registering with <strong>TRANSPO</strong> &mdash; the official\n            smart campus mobility platform of IIIT Kottayam, developed by\n            <strong>Trendles</strong>.\n            Please use the One-Time Password below to verify your institutional email\n            address and complete your account setup.\n          </p>\n\n          <!-- OTP BOX -->\n          <table width="100%" cellpadding="0" cellspacing="0">\n            <tr><td align="center" style="padding-bottom:28px;">\n              <table cellpadding="0" cellspacing="0"><tr>\n                <td class="otp-cell"\n                    style="background:#fdf4f4;border:2px solid #b0412e;\n                           border-radius:12px;padding:22px 52px;text-align:center;">\n                  <p style="margin:0 0 6px;font-size:10px;font-weight:700;\n                            color:#9ca3af;letter-spacing:2px;text-transform:uppercase;">\n                    Your One-Time Password\n                  </p>\n                  <p class="otp-digits"\n                     style="margin:0;font-size:48px;font-weight:800;color:#b0412e;\n                            letter-spacing:18px;line-height:1.1;\n                            font-family:\'Courier New\',Courier,monospace;">\n                    {code}\n                  </p>\n                </td>\n              </tr></table>\n            </td></tr>\n          </table>\n\n          <!-- VALIDITY -->\n          <table class="validity" width="100%" cellpadding="0" cellspacing="0"\n                 style="background:#fffbeb;border:1px solid #fde68a;\n                        border-radius:8px;margin-bottom:28px;">\n            <tr><td style="padding:13px 18px;font-size:13.5px;\n                           color:#92400e;line-height:1.65;">\n              &#9200;&ensp;This OTP expires in <strong>5 minutes</strong>.\n              Use the <em>Resend</em> option on the portal to generate a new code.\n              Each OTP can only be used once.\n            </td></tr>\n          </table>\n\n          <!-- SECURITY -->\n          <h3 style="margin:0 0 10px;font-size:11.5px;font-weight:700;color:#374151;\n                     text-transform:uppercase;letter-spacing:1px;\n                     padding-bottom:8px;border-bottom:1px solid #e5e7eb;">\n            Security Notice\n          </h3>\n          <ul style="margin:10px 0 26px 18px;padding:0;\n                     font-size:13.5px;color:#4b5563;line-height:1.8;">\n            <li>Never share this OTP with anyone &mdash; including IIIT Kottayam\n                staff or Trendles team members.</li>\n            <li>TRANSPO will <strong>never</strong> request your OTP via phone call,\n                WhatsApp, or SMS.</li>\n            <li>If you did not initiate this request, discard this email.\n                No account has been created yet.</li>\n            <li>This code cannot be reused once verified or after it expires.</li>\n          </ul>\n\n          <!-- T&C SUMMARY -->\n          <h3 style="margin:0 0 10px;font-size:11.5px;font-weight:700;color:#374151;\n                     text-transform:uppercase;letter-spacing:1px;\n                     padding-bottom:8px;border-bottom:1px solid #e5e7eb;">\n            Terms &amp; Conditions Summary\n          </h3>\n          <ul style="margin:10px 0 28px 18px;padding:0;\n                     font-size:13.5px;color:#4b5563;line-height:1.8;">\n            <li>TRANSPO is exclusively for enrolled students, faculty, and staff\n                of IIIT Kottayam.</li>\n            <li>Your institutional email and roll number are used solely for identity\n                verification and are not shared with third parties.</li>\n            <li>Submission of false schedule corrections may result in account\n                suspension.</li>\n            <li>Contribution points awarded for verified corrections are\n                non-monetary and non-transferable.</li>\n            <li>TRANSPO is not liable for transport delays or inaccuracies in\n                community-reported data.</li>\n          </ul>\n\n          <p style="margin:0;font-size:13.5px;color:#4b5563;line-height:1.7;">\n            Questions? Contact us at\n            <a href="mailto:trendles@iiitkottayam.ac.in"\n               style="color:#b0412e;text-decoration:none;font-weight:600;">\n              trendles@iiitkottayam.ac.in\n            </a>\n          </p>\n        </td>\n      </tr>\n\n      <!-- FOOTER -->\n      <tr>\n        <td class="card-footer"\n            style="background:#f9fafb;border-top:1px solid #e5e7eb;padding:18px 36px;">\n          <p style="margin:0 0 4px;font-size:11.5px;color:#9ca3af;line-height:1.6;">\n            &copy; 2025 Trendles &mdash; IIIT Kottayam. All rights reserved.\n          </p>\n          <p style="margin:0;font-size:10.5px;color:#d1d5db;line-height:1.5;">\n            This is an automated security email. Please do not reply to this message.\n          </p>\n        </td>\n      </tr>\n\n    </table>\n  </td></tr>\n</table>\n</body>\n</html>'
+HTML_TEMPLATE = '<!DOCTYPE html>\n<html lang="en" xmlns="http://www.w3.org/1999/xhtml">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<meta name="color-scheme" content="light dark">\n<meta name="supported-color-schemes" content="light dark">\n<title>Verify Your IIIT Kottayam Email</title>\n<style>\n  body, table, td, p, h1, h2, h3 {{ margin:0; padding:0; }}\n  img {{ border:0; outline:none; text-decoration:none; display:block; }}\n  table {{ border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; }}\n  @media (prefers-color-scheme: dark) {{\n    .email-body  {{ background-color: #0d0d0d !important; }}\n    .email-card  {{ background-color: #1a1a1a !important; border-color: #2d2d2d !important; }}\n    .card-body   {{ background-color: #1a1a1a !important; }}\n    .card-body p {{ color: #d1d5db !important; }}\n    .card-body li {{ color: #d1d5db !important; }}\n    .card-body h2 {{ color: #f3f4f6 !important; }}\n    .card-body h3 {{ color: #f3f4f6 !important; border-color: #374151 !important; }}\n    .otp-cell    {{ background-color: #111827 !important; border-color: #b0412e !important; }}\n    .otp-digits  {{ color: #f87171 !important; }}\n    .validity    {{ background-color: #1f2937 !important; border-color: #374151 !important; }}\n    .validity td {{ color: #fbbf24 !important; }}\n    .card-footer {{ background-color: #111111 !important; border-color: #2d2d2d !important; }}\n    .card-footer p {{ color: #6b7280 !important; }}\n  }}\n</style>\n</head>\n<body class="email-body" style="margin:0;padding:0;background-color:#f0f2f5;\n     font-family:\'Helvetica Neue\',Helvetica,Arial,sans-serif;">\n\n<table width="100%" cellpadding="0" cellspacing="0"\n       style="background-color:#f0f2f5;padding:32px 16px;">\n  <tr><td align="center">\n\n    <table class="email-card" width="600" cellpadding="0" cellspacing="0"\n           style="background:#ffffff;border-radius:14px;overflow:hidden;\n                  border:1px solid #e5e7eb;max-width:600px;width:100%;">\n\n      <!-- HEADER -->\n      <tr>\n        <td style="background:#891f0e;padding:22px 36px;">\n          <table width="100%" cellpadding="0" cellspacing="0"><tr>\n            <td style="vertical-align:middle;">\n              <img src="cid:iiitk_logo" alt="IIIT Kottayam"\n                   height="52" style="height:52px;width:auto;display:block;" />\n            </td>\n            <td style="text-align:right;vertical-align:middle;">\n              <img src="cid:trendles_logo" alt="Trendles"\n                   height="46" style="height:46px;width:auto;display:block;margin-left:auto;" />\n            </td>\n          </tr></table>\n        </td>\n      </tr>\n\n      <!-- ACCENT LINE -->\n      <tr><td style="background:#b0412e;height:3px;font-size:0;line-height:0;">&nbsp;</td></tr>\n\n      <!-- BODY -->\n      <tr>\n        <td class="card-body" style="background:#ffffff;padding:36px 36px 28px;">\n\n          <h2 style="margin:0 0 4px;font-size:21px;font-weight:700;\n                     color:#111827;letter-spacing:-0.3px;">\n            Email Verification Required\n          </h2>\n          <p style="margin:0 0 24px;font-size:13px;color:#9ca3af;">\n            Indian Institute of Information Technology, Kottayam - TRANSPO Portal\n          </p>\n\n          <p style="margin:0 0 16px;font-size:15px;color:#374151;line-height:1.7;">\n            Dear <strong style="color:#111827;">{full_name}</strong>,\n          </p>\n\n          <p style="margin:0 0 28px;font-size:14.5px;color:#4b5563;line-height:1.75;">\n            Thank you for registering with <strong>TRANSPO</strong> - the official\n            smart campus mobility platform of IIIT Kottayam, developed by\n            <strong>Trendles</strong>.\n            Please use the One-Time Password below to verify your institutional email\n            address and complete your account setup.\n          </p>\n\n          <!-- OTP BOX -->\n          <table width="100%" cellpadding="0" cellspacing="0">\n            <tr><td align="center" style="padding-bottom:28px;">\n              <table cellpadding="0" cellspacing="0"><tr>\n                <td class="otp-cell"\n                    style="background:#fdf4f4;border:2px solid #b0412e;\n                           border-radius:12px;padding:22px 52px;text-align:center;">\n                  <p style="margin:0 0 6px;font-size:10px;font-weight:700;\n                            color:#9ca3af;letter-spacing:2px;text-transform:uppercase;">\n                    Your One-Time Password\n                  </p>\n                  <p class="otp-digits"\n                     style="margin:0;font-size:48px;font-weight:800;color:#b0412e;\n                            letter-spacing:18px;line-height:1.1;\n                            font-family:\'Courier New\',Courier,monospace;">\n                    {code}\n                  </p>\n                </td>\n              </tr></table>\n            </td></tr>\n          </table>\n\n          <!-- VALIDITY -->\n          <table class="validity" width="100%" cellpadding="0" cellspacing="0"\n                 style="background:#fffbeb;border:1px solid #fde68a;\n                        border-radius:8px;margin-bottom:28px;">\n            <tr><td style="padding:13px 18px;font-size:13.5px;\n                           color:#92400e;line-height:1.65;">\n              &#9200;&ensp;This OTP expires in <strong>5 minutes</strong>.\n              Use the <em>Resend</em> option on the portal to generate a new code.\n              Each OTP can only be used once.\n            </td></tr>\n          </table>\n\n          <!-- SECURITY -->\n          <h3 style="margin:0 0 10px;font-size:11.5px;font-weight:700;color:#374151;\n                     text-transform:uppercase;letter-spacing:1px;\n                     padding-bottom:8px;border-bottom:1px solid #e5e7eb;">\n            Security Notice\n          </h3>\n          <ul style="margin:10px 0 26px 18px;padding:0;\n                     font-size:13.5px;color:#4b5563;line-height:1.8;">\n            <li>Never share this OTP with anyone - including IIIT Kottayam\n                staff or Trendles team members.</li>\n            <li>TRANSPO will <strong>never</strong> request your OTP via phone call,\n                WhatsApp, or SMS.</li>\n            <li>If you did not initiate this request, discard this email.\n                No account has been created yet.</li>\n            <li>This code cannot be reused once verified or after it expires.</li>\n          </ul>\n\n          <!-- T&C SUMMARY -->\n          <h3 style="margin:0 0 10px;font-size:11.5px;font-weight:700;color:#374151;\n                     text-transform:uppercase;letter-spacing:1px;\n                     padding-bottom:8px;border-bottom:1px solid #e5e7eb;">\n            Terms &amp; Conditions Summary\n          </h3>\n          <ul style="margin:10px 0 28px 18px;padding:0;\n                     font-size:13.5px;color:#4b5563;line-height:1.8;">\n            <li>TRANSPO is exclusively for enrolled students, faculty, and staff\n                of IIIT Kottayam.</li>\n            <li>Your institutional email and roll number are used solely for identity\n                verification and are not shared with third parties.</li>\n            <li>Submission of false schedule corrections may result in account\n                suspension.</li>\n            <li>Contribution points awarded for verified corrections are\n                non-monetary and non-transferable.</li>\n            <li>TRANSPO is not liable for transport delays or inaccuracies in\n                community-reported data.</li>\n          </ul>\n\n          <p style="margin:0;font-size:13.5px;color:#4b5563;line-height:1.7;">\n            Questions? Contact us at\n            <a href="mailto:trendles@iiitkottayam.ac.in"\n               style="color:#b0412e;text-decoration:none;font-weight:600;">\n              trendles@iiitkottayam.ac.in\n            </a>\n          </p>\n        </td>\n      </tr>\n\n      <!-- FOOTER -->\n      <tr>\n        <td class="card-footer"\n            style="background:#f9fafb;border-top:1px solid #e5e7eb;padding:18px 36px;">\n          <p style="margin:0 0 4px;font-size:11.5px;color:#9ca3af;line-height:1.6;">\n            &copy; 2025 Trendles - IIIT Kottayam. All rights reserved.\n          </p>\n          <p style="margin:0;font-size:10.5px;color:#d1d5db;line-height:1.5;">\n            This is an automated security email. Please do not reply to this message.\n          </p>\n        </td>\n      </tr>\n\n    </table>\n  </td></tr>\n</table>\n</body>\n</html>'
 
 @app.get("/")
 def read_root():
     return {"message": "Welcome to the Transpo API!"}
 
 # --- Authentication & User Endpoints ---
+
+# --- Passwordless & Multi-step Onboarding ---
+
+class OTPVerifyRequest(BaseModel):
+    college_mail_id: str
+    otp_code: str
+
+@app.post("/auth/verify-otp/")
+@limiter.limit("10/minute")
+def verify_otp_only(request: Request, req: OTPVerifyRequest, db: Session = Depends(database.get_db)):
+    email = req.college_mail_id.strip().lower()
+    stored = _otp_store.get(email)
+    if not stored:
+        raise HTTPException(status_code=400, detail="No OTP was sent to this address. Please request a new one.")
+    stored_code, expiry = stored
+    if time.time() > expiry:
+        _otp_store.pop(email, None)
+        raise HTTPException(status_code=400, detail="OTP has expired. Please request a new one.")
+    if not hmac_compare(req.otp_code.strip(), stored_code):
+        raise HTTPException(status_code=400, detail="Invalid OTP code.")
+    
+    _otp_store.pop(email, None)
+    
+    user = db.query(models.User).filter(models.User.college_mail_id == email).first()
+    if user:
+        user.token = create_access_token({"sub": user.roll_number})
+        return {"is_new": False, "user": user}
+    else:
+        temp_token = create_access_token({"sub": email, "type": "setup"})
+        return {"is_new": True, "temp_token": temp_token, "email": email}
+
+class CompleteProfileRequest(BaseModel):
+    temp_token: str
+    full_name: str
+    phone_number: str
+
+class UpdatePhoneRequest(BaseModel):
+    phone: str
+
+@app.put("/users/{roll_number}/phone")
+def update_user_phone(roll_number: str, req: UpdatePhoneRequest, db: Session = Depends(database.get_db)):
+    user = db.query(models.User).filter(models.User.roll_number == roll_number).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    user.phone_number = req.phone
+    db.commit()
+    return {"status": "success", "phone": req.phone}
+
+@app.post("/auth/complete-profile/")
+def complete_profile(req: CompleteProfileRequest, db: Session = Depends(database.get_db)):
+    try:
+        payload = jwt.decode(req.temp_token, SECRET_KEY, algorithms=[ALGORITHM])
+        if payload.get("type") != "setup":
+            raise HTTPException(status_code=401, detail="Invalid token type")
+        email = payload.get("sub")
+        if not email:
+            raise HTTPException(status_code=401, detail="Invalid token")
+    except Exception:
+        raise HTTPException(status_code=401, detail="Invalid or expired session. Please verify again.")
+        
+    existing_user = db.query(models.User).filter(models.User.college_mail_id == email).first()
+    if existing_user:
+        existing_user.token = create_access_token({"sub": existing_user.roll_number})
+        return existing_user
+
+    domain = email.split('@')[-1] if '@' in email else ''
+    u_type = 'iiitk' if domain == 'iiitkottayam.ac.in' else 'guest'
+
+    new_user = models.User(
+        roll_number=email,
+        password=hash_password("PASSWORDLESS_AUTH"),
+        full_name=strip_html(req.full_name.strip()),
+        phone_number=req.phone_number.strip(),
+        college_mail_id=email,
+        score=0,
+        is_admin=False,
+        user_type=u_type
+    )
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
+    new_user.token = create_access_token({"sub": new_user.roll_number})
+    return new_user
 
 @app.post("/auth/signup/", response_model=schemas.UserResponse, status_code=201)
 def signup(user_data: schemas.UserCreate, db: Session = Depends(database.get_db)):
@@ -395,6 +502,43 @@ def login(request: Request, creds: schemas.UserLogin, db: Session = Depends(data
         raise HTTPException(status_code=401, detail="Invalid credentials")
     user.token = create_access_token({"sub": user.roll_number})
     return user
+
+from google.oauth2 import id_token
+from google.auth.transport import requests as google_requests
+
+GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "")
+
+@app.post("/auth/google/")
+@limiter.limit("10/minute")
+def google_auth(request: Request, creds: schemas.GoogleLoginRequest, db: Session = Depends(database.get_db)):
+    if not GOOGLE_CLIENT_ID:
+        raise HTTPException(status_code=500, detail="Google Auth is not configured on the server")
+    
+    try:
+        # Verify the Google ID token
+        idinfo = id_token.verify_oauth2_token(creds.credential, google_requests.Request(), GOOGLE_CLIENT_ID)
+        
+        email = idinfo.get("email")
+        name = idinfo.get("name")
+        
+        if not email:
+            raise HTTPException(status_code=400, detail="Google token missing email")
+            
+        clean_roll = email.strip().lower()
+        
+        # Check if user exists
+        user = db.query(models.User).filter(models.User.roll_number == clean_roll).first()
+        
+        if not user:
+            # Generate a temporary token for profile completion
+            temp_token = create_access_token({"sub": clean_roll, "type": "setup", "name": name})
+            return {"is_new": True, "temp_token": temp_token, "email": clean_roll, "name": name}
+            
+        user.token = create_access_token({"sub": user.roll_number})
+        return {"is_new": False, "user": user}
+        
+    except ValueError:
+        raise HTTPException(status_code=401, detail="Invalid Google token")
 
 def send_push_notification(roll_number: str, title: str, body: str, db: Session):
     if not VAPID_PRIVATE_KEY_PATH or not VAPID_CLAIMS_EMAIL:
@@ -488,12 +632,12 @@ def send_otp_email(request: Request, req: schemas.SendOTPRequest, db: Session = 
 
     # Generate 6-digit OTP server-side using CSPRNG (secrets module)
     import secrets as _secrets
-    code = str(_secrets.randbelow(900000) + 100000)  # 100000–999999
+    code = str(_secrets.randbelow(900000) + 100000)  # 100000-999999
     # Store OTP with expiry
     _otp_store[recipient] = (code, time.time() + OTP_TTL_SECONDS)
     full_name  = (req.name or "").strip() or recipient.split("@")[0].replace(".", " ").replace("_", " ").title()
 
-    subject    = "Action Required: Verify Your IIIT Kottayam Email — TRANSPO"
+    subject    = "Action Required: Verify Your IIIT Kottayam Email - TRANSPO"
 
     # Resolve logo paths (co-located in email_assets/ alongside main.py)
     _here       = os.path.dirname(os.path.abspath(__file__))
@@ -573,7 +717,7 @@ def reset_password(request: Request, req: schemas.PasswordResetRequest, db: Sess
         raise HTTPException(status_code=400, detail="OTP has expired. Please request a new one.")
     if not hmac_compare(req.otp_code.strip(), stored_code):
         raise HTTPException(status_code=400, detail="Invalid OTP. Please try again.")
-    # OTP valid — consume it so it can't be reused
+    # OTP valid - consume it so it can't be reused
     _otp_store.pop(email, None)
 
     user = db.query(models.User).filter(models.User.college_mail_id == email).first()
@@ -606,7 +750,7 @@ def get_admin_pending_requests(
     db: Session = Depends(database.get_db),
     _admin: models.User = Depends(require_admin)
 ):
-    """Fetch all unverified timing corrections and auto contact submissions — admin only."""
+    """Fetch all unverified timing corrections and auto contact submissions - admin only."""
     feedbacks = db.query(models.Feedback).filter(models.Feedback.is_verified == False).order_by(models.Feedback.submitted_at.desc()).all()
     autos = db.query(models.AutoContact).filter(models.AutoContact.is_verified == False).order_by(models.AutoContact.submitted_at.desc()).all()
     
@@ -657,15 +801,38 @@ def get_admin_pending_requests(
         "autos": [serialize_auto(a) for a in autos]
     }
 
-# --- Route & Schedule Endpoints ---
+from fastapi.responses import StreamingResponse
+import io
+import csv
 
-@app.post("/routes/", response_model=schemas.Route)
-def create_route(route: schemas.RouteCreate, db: Session = Depends(database.get_db)):
-    db_route = models.Route(name=route.name, route_number=route.route_number)
-    db.add(db_route)
-    db.commit()
-    db.refresh(db_route)
-    return db_route
+@app.get("/admin/export-feedback")
+@limiter.limit("10/minute")
+def export_feedback_csv(request: Request, roll: str = Depends(require_admin), db: Session = Depends(database.get_db)):    
+    """Export all feedback as CSV."""
+    feedbacks = db.query(models.Feedback).order_by(models.Feedback.submitted_at.desc()).all()
+    
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow(["ID", "Stop From", "Bus Time", "Operator", "Comment", "Submitted By", "Is Verified", "Submitted At"])
+    
+    for fb in feedbacks:
+        writer.writerow([
+            fb.id,
+            fb.stop_from,
+            fb.bus_time,
+            fb.operator or "",
+            fb.comment,
+            fb.submitted_by or "Anonymous",
+            fb.is_verified,
+            fb.submitted_at.strftime("%Y-%m-%d %H:%M:%S") if fb.submitted_at else ""
+        ])
+        
+    output.seek(0)
+    response = StreamingResponse(output, media_type="text/csv")
+    response.headers["Content-Disposition"] = "attachment; filename=transpo_feedback.csv"
+    return response
+
+# --- Route & Schedule Endpoints ---
 
 from .ksrtc_scraper import fetch_ksrtc_schedule
 
@@ -678,29 +845,6 @@ def get_ksrtc_schedule(source: str, destination: str):
     data = fetch_ksrtc_schedule(source, destination)
     return {"buses": data}
 
-@app.get("/routes/", response_model=List[schemas.Route])
-@limiter.limit("120/minute")
-def get_routes(request: Request, skip: int = 0, limit: int = Query(100, le=100), db: Session = Depends(database.get_db)):
-    return db.query(models.Route).offset(skip).limit(limit).all()
-
-@app.get("/routes/{route_id}", response_model=schemas.Route)
-@limiter.limit("120/minute")
-def get_route(request: Request, route_id: int, db: Session = Depends(database.get_db)):
-    route = db.query(models.Route).filter(models.Route.id == route_id).first()
-    if route is None:
-        raise HTTPException(status_code=404, detail="Route not found")
-    return route
-
-@app.post("/routes/{route_id}/schedules/", response_model=schemas.Schedule)
-def create_schedule_for_route(route_id: int, schedule: schemas.ScheduleCreate, db: Session = Depends(database.get_db)):
-    db_route = db.query(models.Route).filter(models.Route.id == route_id).first()
-    if not db_route:
-        raise HTTPException(status_code=404, detail="Route not found")
-    db_schedule = models.Schedule(**schedule.model_dump(), route_id=route_id)
-    db.add(db_schedule)
-    db.commit()
-    db.refresh(db_schedule)
-    return db_schedule
 
 # --- Feedback & Timing Corrections Endpoints ---
 
@@ -784,7 +928,7 @@ def delete_feedback(
 @app.post("/autos/request/", response_model=schemas.AutoContactResponse, status_code=201)
 @limiter.limit("3/minute")
 def request_auto_contact(request: Request, auto: schemas.AutoContactCreate, db: Session = Depends(database.get_db)):
-    """Public endpoint — rate-limited. Checks for duplicate phone/name before inserting."""
+    """Public endpoint - rate-limited. Checks for duplicate phone/name before inserting."""
     phone_norm = normalize_phone(auto.phone)
     # ── Duplicate phone check ──
     existing = db.query(models.AutoContact).all()
@@ -953,7 +1097,7 @@ def report_cab_no_wa(
 
 
 # =============================================================================
-# BUS STARS — Community Reliability Voting
+# BUS STARS - Community Reliability Voting
 # =============================================================================
 
 @app.post("/bus-stars/", response_model=schemas.BusStarResponse)
@@ -988,14 +1132,14 @@ def toggle_bus_star(
     points = int((payload.distance_km or 0.0) * 192)
 
     if existing_vote:
-        # Toggle off — remove the vote and points
+        # Toggle off - remove the vote and points
         db.delete(existing_vote)
         if user:
             user.score = max(0, (user.score or 0) - points)
         db.commit()
         user_voted = False
     else:
-        # Toggle on — add the vote and points
+        # Toggle on - add the vote and points
         new_star = models.BusStar(bus_key=bus_key, roll_number=roll, star_date=today)
         db.add(new_star)
         if user:
@@ -1058,7 +1202,7 @@ def get_star_for_key(
 
 
 # =============================================================================
-# ISSUE REPORTS — General User Feedback & Bug Reports
+# ISSUE REPORTS - General User Feedback & Bug Reports
 # =============================================================================
 
 @app.post("/issues/", response_model=schemas.IssueResponse, status_code=201)
@@ -1161,6 +1305,7 @@ def create_pool(
         departure_date=pool.departure_date.strip(),
         departure_time=pool.departure_time.strip(),
         distance_km=pool.distance_km,
+        total_price=pool.total_price,
         driver_phone=pool.driver_phone.strip() if pool.driver_phone else None,
     )
     db.add(db_pool)
@@ -1192,10 +1337,10 @@ def get_pools(request: Request, db: Session = Depends(database.get_db)):
     now = datetime.now()
     
     for pool in list(pools):
-        # Auto-delete expired pools (15 mins grace period)
+        # Auto-delete expired pools (60 mins grace period)
         try:
             pool_dt = datetime.strptime(f"{pool.departure_date} {pool.departure_time}", "%Y-%m-%d %H:%M")
-            if now > pool_dt + timedelta(minutes=15):
+            if now > pool_dt + timedelta(minutes=60):
                 pool.is_active = False
                 db.commit()
                 continue
@@ -1266,6 +1411,18 @@ def toggle_pool_interest(
     db.add(interest)
     db.commit()
     db.refresh(interest)
+    
+    # Send targeted push notification to pool creator
+    if pool.creator and pool.creator != roll_norm:
+        requester_user = db.query(models.User).filter(models.User.roll_number == roll_norm).first()
+        req_name = requester_user.full_name if requester_user else roll_norm.upper()
+        send_push_notification(
+            pool.creator,
+            "New Pool Request",
+            f"{req_name} wants to join your trip to {pool.destination}!",
+            db
+        )
+        
     return interest
 
 class PoolInterestUpdate(BaseModel):
@@ -1303,6 +1460,18 @@ def update_pool_interest_status(
     interest.status = update_data.status
     db.commit()
     db.refresh(interest)
+    
+    if update_data.status == "accepted":
+        # Send targeted push notification to accepted user
+        creator_user = db.query(models.User).filter(models.User.roll_number == pool.creator).first()
+        creator_name = creator_user.full_name if creator_user else pool.creator.upper()
+        send_push_notification(
+            interest.user_roll,
+            "Pool Request Accepted",
+            f"{creator_name} accepted your request to join the trip to {pool.destination}!",
+            db
+        )
+        
     return interest
 
 @app.post("/pools/{pool_id}/chat", response_model=schemas.PoolChatResponse)
@@ -1470,3 +1639,72 @@ def get_user_pool_history(
         history_pools.append(pool_dict)
 
     return history_pools
+
+@app.get("/trips_full")
+def get_all_trips_full():
+    return TRIPS_FULL_DATA
+
+@app.get("/trips_full/match")
+@limiter.limit("60/minute")
+def get_trip_full(operator: str, stop: str, time: str, request: Request, dest: str = None):
+    """Return all stops for a trip matching the given operator, stop, and time."""
+    match_trip_id = None
+    stop_lower = stop.lower().strip()
+    dest_lower = dest.lower().strip() if dest else None
+    
+    def normalize_op(op_str: str):
+        if not op_str:
+            return ""
+        return re.sub(r'[^a-z0-9]', '', op_str.lower())
+
+    op_norm = normalize_op(operator)
+    
+    def time_diff_mins(t1: str, t2: str):
+        try:
+            h1, m1 = map(int, t1.split(':'))
+            h2, m2 = map(int, t2.split(':'))
+            return abs((h1 * 60 + m1) - (h2 * 60 + m2))
+        except:
+            return 999
+
+    best_match_id = None
+    best_match_diff = 999
+    
+    for row in TRIPS_FULL_DATA:
+        if row['stop'] and row['stop'].lower().strip() == stop_lower:
+            row_op = normalize_op(row['operator'])
+            if row_op == op_norm:
+                diff = time_diff_mins(row['arrival_time'], time)
+                if diff <= 15:
+                    if dest_lower:
+                        # Ensure the trip contains the destination stop
+                        has_dest = any(dest_lower in r['stop'].lower().strip() for r in TRIPS_FULL_DATA if r['trip_id'] == row['trip_id'])
+                        if not has_dest:
+                            continue
+                            
+                    if diff < best_match_diff:
+                        best_match_diff = diff
+                        best_match_id = row['trip_id']
+                        if diff == 0:
+                            break
+            
+    if not best_match_id:
+        return []
+        
+    trip_stops = [r for r in TRIPS_FULL_DATA if r['trip_id'] == best_match_id]
+    trip_stops.sort(key=lambda x: x['arrival_time'] if x['arrival_time'] else "23:59")
+    return trip_stops
+
+@app.get("/stops", response_model=List[schemas.BusStopResponse])
+@limiter.limit("60/minute")
+def get_stops(request: Request, db: Session = Depends(database.get_db)):
+    """Return all bus stops with lat/lon and their departures."""
+    stops = db.query(models.BusStop).order_by(models.BusStop.name).all()
+    return stops
+
+@app.get("/routes", response_model=List[schemas.RouteResponse])
+@limiter.limit("60/minute")
+def get_routes(request: Request, db: Session = Depends(database.get_db)):
+    """Return all routes with metadata and direction stop sequences."""
+    routes = db.query(models.Route).order_by(models.Route.id).all()
+    return routes

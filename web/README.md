@@ -1,16 +1,21 @@
-# React + Vite
+# Transpo — IIIT Kottayam Campus Transit
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Transpo is a comprehensive, responsive web application designed for students and staff of IIIT Kottayam to track bus timings, connect with local cab and auto drivers, and manage community carpools.
 
-Currently, two official plugins are available:
+## Features
+- **Live Bus Dashboard:** Real-time departures and estimated arrival times calculated dynamically from backend data.
+- **Route Search:** Search any route (e.g., Pala to Nechiphuzhoor) with twin-city support and predictive timings.
+- **Community Pools:** Peer-to-peer carpooling network for students.
+- **Contact Directory:** Quick access to verified Auto and Cab drivers.
+- **Weather & Alerts:** Live integration with Open-Meteo for localized weather and flood warnings.
+- **Authentication:** Google OAuth login (optimized for `@iiitkottayam.ac.in`) with email fallback OTP verification.
+- **UI/UX:** Fully custom UI with fluid animations, custom dropdowns, dark mode, and responsive layout.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Tech Stack
+- **Frontend:** React (Vite), native CSS, DotLottie for animations.
+- **Backend:** FastAPI (Python), SQLite.
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## Deployment
+- Run `npm run dev` to start the frontend.
+- Run `npm run build` to compile for production.
+- Ensure the backend API is running and `VITE_API_BASE` is configured correctly.

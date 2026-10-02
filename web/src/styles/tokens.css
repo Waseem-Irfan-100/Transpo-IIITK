@@ -1,5 +1,5 @@
 /* ============================================================
-   TRANSPO — Design tokens (Professional Transit Theme)
+   TRANSPO - Design tokens (Professional Transit Theme)
    Inspired by real government transit apps and institutional
    information systems. Clean, functional, trustworthy.
    ============================================================ */
@@ -10,7 +10,7 @@
   --safe-bottom:     env(safe-area-inset-bottom, 0px); /* iOS notch support */
 
   /* --- Brand --- */
-  --brand:        #c0392b;   /* deep kerala-red — institutional, not flashy */
+  --brand:        #c0392b;   /* deep kerala-red - institutional, not flashy */
   --brand-dark:   #a93226;
   --brand-light:  #fdf2f1;
   --brand-mid:    #e74c3c;
@@ -28,11 +28,11 @@
   --divider:      rgba(236, 236, 236, 0.6);
 
   /* --- Bus type badges --- */
-  /* KSRTC — government blue (authentic govt scheme) */
+  /* KSRTC - government blue (authentic govt scheme) */
   --badge-ksrtc-bg:     #eef3fc;
   --badge-ksrtc-text:   #1a4db3;
   --badge-ksrtc-border: #c3d6f5;
-  /* Private — warm green (distinct from KSRTC) */
+  /* Private - warm green (distinct from KSRTC) */
   --badge-private-bg:   #f0faf4;
   --badge-private-text: #1e7e4a;
   --badge-private-border: #afe8c5;
@@ -88,12 +88,12 @@
 }
 
 /* ============================================================
-   DARK MODE — overrides via [data-theme="dark"] on <html>
+   DARK MODE - overrides via [data-theme="dark"] on <html>
    All components using these tokens automatically adapt.
    ============================================================ */
 
 [data-theme="dark"] {
-  /* --- Brand (preserved — red reads well on dark) --- */
+  /* --- Brand (preserved - red reads well on dark) --- */
   --brand:        #e05252;
   --brand-dark:   #c0392b;
   --brand-light:  #2a1010;

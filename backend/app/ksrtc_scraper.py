@@ -21,16 +21,16 @@ def fetch_ksrtc_schedule(source: str, destination: str):
     if source.lower() == "ernakulam" and destination.lower() == "pala":
         def add_etas(bus):
             # Calculate ETAs based on kottaraETA (Pala arrival)
-            # Flow: Koothattukulam <-20m-> Ramapuram <-15m-> Nechipuzhoor <-15m-> Pala
+            # Flow: Koothattukulam <-20m-> Ramapuram <-15m-> Nechiphuzhoor <-15m-> Pala
             eta_str = bus["kottaraETA"]
             h, m = map(int, eta_str.split(':'))
             dt = datetime.datetime.now().replace(hour=h, minute=m, second=0)
             
-            # Nechipuzhoor is 15 mins before Pala
+            # Nechiphuzhoor is 15 mins before Pala
             nechi_dt = dt - datetime.timedelta(minutes=15)
             bus["nechiETA"] = nechi_dt.strftime("%H:%M")
             
-            # Ramapuram is 15 mins before Nechipuzhoor (30 mins before Pala)
+            # Ramapuram is 15 mins before Nechiphuzhoor (30 mins before Pala)
             rama_dt = dt - datetime.timedelta(minutes=30)
             bus["ramapuramETA"] = rama_dt.strftime("%H:%M")
 

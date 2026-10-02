@@ -1,0 +1,3 @@
+import sqlite3
+conn=sqlite3.connect('backend/transpo.db')
+print([row[0] for row in conn.execute('SELECT name FROM sqlite_master WHERE type="view"').fetchall()])

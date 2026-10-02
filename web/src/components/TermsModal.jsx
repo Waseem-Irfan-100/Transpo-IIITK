@@ -11,7 +11,7 @@ export default function TermsModal({ isOpen, onClose }) {
             <img src="/transpo-logo.png" alt="Transpo" className="terms-logo" />
             <div>
               <h2 className="terms-title">Terms &amp; Conditions</h2>
-              <p className="terms-subtitle">TRANSPO — IIIT Kottayam Campus Mobility Platform</p>
+              <p className="terms-subtitle">TRANSPO - IIIT Kottayam Campus Mobility Platform</p>
             </div>
           </div>
           <button className="terms-close" onClick={onClose} aria-label="Close">✕</button>
@@ -131,7 +131,7 @@ export default function TermsModal({ isOpen, onClose }) {
             <p>For questions, data requests, or to report a security concern:</p>
             <ul>
               <li><strong>Email:</strong> trendles@iiitkottayam.ac.in</li>
-              <li><strong>Institution:</strong> Indian Institute of Information Technology, Kottayam, Kerala — 686 635</li>
+              <li><strong>Institution:</strong> Indian Institute of Information Technology, Kottayam, Kerala - 686 635</li>
             </ul>
           </section>
 

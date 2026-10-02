@@ -1,0 +1,1677 @@
+{
+  "stops": [
+    {
+      "id": "stop_koothattukulam",
+      "name": "Koothattukulam",
+      "lat": 9.85,
+      "lon": 76.5833
+    },
+    {
+      "id": "stop_piravom",
+      "name": "Piravom",
+      "lat": 9.8667,
+      "lon": 76.5
+    },
+    {
+      "id": "stop_elanji",
+      "name": "Elanji",
+      "lat": 9.835,
+      "lon": 76.5381
+    },
+    {
+      "id": "stop_monippally",
+      "name": "Monippally",
+      "lat": 9.8064,
+      "lon": 76.5753
+    },
+    {
+      "id": "stop_uzhavoor",
+      "name": "Uzhavoor",
+      "lat": 9.7992,
+      "lon": 76.5993
+    },
+    {
+      "id": "stop_valavoor",
+      "name": "Valavoor",
+      "lat": 9.7493,
+      "lon": 76.644
+    },
+    {
+      "id": "stop_iiit_kottayam",
+      "name": "IIIT Kottayam",
+      "lat": 9.7548,
+      "lon": 76.6501
+    },
+    {
+      "id": "stop_nechiphuzhoor",
+      "name": "Nechiphuzhoor",
+      "lat": 9.7525,
+      "lon": 76.6613
+    },
+    {
+      "id": "stop_ramapuram",
+      "name": "Ramapuram",
+      "lat": 9.7964,
+      "lon": 76.66
+    },
+    {
+      "id": "stop_pala",
+      "name": "Pala",
+      "lat": 9.7,
+      "lon": 76.7
+    },
+    {
+      "id": "stop_bharananganam",
+      "name": "Bharananganam",
+      "lat": 9.7,
+      "lon": 76.7278
+    },
+    {
+      "id": "stop_erattupetta",
+      "name": "Erattupetta",
+      "lat": 9.688,
+      "lon": 76.7798
+    },
+    {
+      "id": "stop_kanjirappally",
+      "name": "Kanjirappally",
+      "lat": 9.55,
+      "lon": 76.7833
+    },
+    {
+      "id": "stop_erumeli",
+      "name": "Erumeli",
+      "lat": 9.4711,
+      "lon": 76.765
+    },
+    {
+      "id": "stop_ranni",
+      "name": "Ranni",
+      "lat": 9.38,
+      "lon": 76.81
+    },
+    {
+      "id": "stop_thulappally",
+      "name": "Thulappally / Thulapally",
+      "lat": 9.4137,
+      "lon": 76.9612
+    },
+    {
+      "id": "stop_mundakayam",
+      "name": "Mundakayam",
+      "lat": 9.5343,
+      "lon": 76.8894
+    },
+    {
+      "id": "stop_ponkunnam",
+      "name": "Ponkunnam",
+      "lat": 9.56,
+      "lon": 76.75
+    },
+    {
+      "id": "stop_vagamon",
+      "name": "Vagamon",
+      "lat": 9.6862,
+      "lon": 76.9052
+    },
+    {
+      "id": "stop_kattappana",
+      "name": "Kattappana",
+      "lat": 9.7542,
+      "lon": 77.1158
+    },
+    {
+      "id": "stop_kumily",
+      "name": "Kumily",
+      "lat": 9.6068,
+      "lon": 77.1671
+    },
+    {
+      "id": "stop_thekkady",
+      "name": "Thekkady",
+      "lat": 9.5805,
+      "lon": 77.1811
+    },
+    {
+      "id": "stop_thodupuzha",
+      "name": "Thodupuzha",
+      "lat": 9.8977,
+      "lon": 76.7134
+    },
+    {
+      "id": "stop_adimali",
+      "name": "Adimali",
+      "lat": 10.0144,
+      "lon": 76.9555
+    },
+    {
+      "id": "stop_kallar__munnar_area_",
+      "name": "Kallar (Munnar area)",
+      "lat": 10.033,
+      "lon": 76.967
+    },
+    {
+      "id": "stop_munnar",
+      "name": "Munnar",
+      "lat": 10.0892,
+      "lon": 77.0597
+    },
+    {
+      "id": "stop_ettumanoor",
+      "name": "Ettumanoor",
+      "lat": 9.67,
+      "lon": 76.57
+    },
+    {
+      "id": "stop_kottayam",
+      "name": "Kottayam",
+      "lat": 9.5917,
+      "lon": 76.5222
+    },
+    {
+      "id": "stop_vaikom",
+      "name": "Vaikom",
+      "lat": 9.7498,
+      "lon": 76.3926
+    },
+    {
+      "id": "stop_ernakulam",
+      "name": "Ernakulam",
+      "lat": 9.9816,
+      "lon": 76.2999
+    },
+    {
+      "id": "stop_vyttila",
+      "name": "Vyttila",
+      "lat": 9.9677,
+      "lon": 76.318
+    },
+    {
+      "id": "stop_thrissur",
+      "name": "Thrissur",
+      "lat": 10.5271,
+      "lon": 76.2144
+    },
+    {
+      "id": "stop_guruvayur",
+      "name": "Guruvayur",
+      "lat": 10.595,
+      "lon": 76.0364
+    },
+    {
+      "id": "stop_palakkad",
+      "name": "Palakkad",
+      "lat": 10.7652,
+      "lon": 76.655
+    },
+    {
+      "id": "stop_kozhikode",
+      "name": "Kozhikode",
+      "lat": 11.248,
+      "lon": 75.7804
+    },
+    {
+      "id": "stop_kannur",
+      "name": "Kannur",
+      "lat": 11.87,
+      "lon": 75.37
+    },
+    {
+      "id": "stop_pathanamthitta",
+      "name": "Pathanamthitta",
+      "lat": 9.2647,
+      "lon": 76.7864
+    },
+    {
+      "id": "stop_seethathode",
+      "name": "Seethathode",
+      "lat": 9.38,
+      "lon": 77.0
+    },
+    {
+      "id": "stop_dc_road",
+      "name": "DC Road",
+      "lat": 9.7378345,
+      "lon": 76.8747993
+    },
+    {
+      "id": "stop_vyttila",
+      "name": "Vyttila",
+      "lat": 9.9677,
+      "lon": 76.318
+    },
+    {
+      "id": "stop_high_court",
+      "name": "High Court, Kochi",
+      "lat": 9.98625,
+      "lon": 76.27496
+    },
+    {
+      "id": "stop_muvattupuzha",
+      "name": "Muvattupuzha",
+      "lat": 9.9847,
+      "lon": 76.5792
+    },
+    {
+      "id": "stop_perumbavoor",
+      "name": "Perumbavoor",
+      "lat": 10.1106,
+      "lon": 76.473
+    },
+    {
+      "id": "stop_angamaly",
+      "name": "Angamaly",
+      "lat": 10.196,
+      "lon": 76.386
+    },
+    {
+      "id": "stop_chalakudy",
+      "name": "Chalakudy",
+      "lat": 10.3,
+      "lon": 76.331
+    },
+    {
+      "id": "stop_kunnamkulam",
+      "name": "Kunnamkulam",
+      "lat": 10.646,
+      "lon": 76.076
+    },
+    {
+      "id": "stop_chavakkad",
+      "name": "Chavakkad",
+      "lat": 10.595,
+      "lon": 76.046
+    },
+    {
+      "id": "stop_kuttippuram",
+      "name": "Kuttippuram",
+      "lat": 10.8333,
+      "lon": 76.0333
+    },
+    {
+      "id": "stop_kottakkal",
+      "name": "Kottakkal",
+      "lat": 10.5594,
+      "lon": 76
+    },
+    {
+      "id": "stop_kunnumel",
+      "name": "Kunnumel",
+      "lat": null,
+      "lon": null
+    }
+  ],
+  "routes": [
+    {
+      "id": "route_1",
+      "name": "Koothattukulam \u2194 Pala via Ramapuram",
+      "bidirectional": true,
+      "directions": {
+        "koothattukulam_to_pala": [
+          "stop_koothattukulam",
+          "stop_ramapuram",
+          "stop_nechiphuzhoor",
+          "stop_pala"
+        ],
+        "pala_to_koothattukulam": [
+          "stop_pala",
+          "stop_nechiphuzhoor",
+          "stop_ramapuram",
+          "stop_koothattukulam"
+        ]
+      }
+    },
+    {
+      "id": "route_2",
+      "name": "Koothattukulam \u2194 Pala via Uzhavoor",
+      "bidirectional": true,
+      "directions": {
+        "koothattukulam_to_pala": [
+          "stop_koothattukulam",
+          "stop_uzhavoor",
+          "stop_valavoor",
+          "stop_pala"
+        ],
+        "pala_to_koothattukulam": [
+          "stop_pala",
+          "stop_valavoor",
+          "stop_uzhavoor",
+          "stop_koothattukulam"
+        ]
+      }
+    },
+    {
+      "id": "route_3",
+      "name": "Ernakulam \u2194 Erumeli via Nechiphuzhoor",
+      "bidirectional": true,
+      "directions": {
+        "ernakulam_to_erumeli": [
+          "stop_ernakulam",
+          "stop_vyttila",
+          "stop_piravom",
+          "stop_koothattukulam",
+          "stop_ramapuram",
+          "stop_nechiphuzhoor",
+          "stop_pala",
+          "stop_bharananganam",
+          "stop_erattupetta",
+          "stop_kanjirappally",
+          "stop_erumeli"
+        ],
+        "erumeli_to_ernakulam": [
+          "stop_erumeli",
+          "stop_kanjirappally",
+          "stop_erattupetta",
+          "stop_bharananganam",
+          "stop_pala",
+          "stop_nechiphuzhoor",
+          "stop_ramapuram",
+          "stop_koothattukulam",
+          "stop_piravom",
+          "stop_vyttila",
+          "stop_ernakulam"
+        ]
+      }
+    },
+    {
+      "id": "route_4",
+      "name": "Ernakulam \u2194 Pala via Uzhavoor and Valavoor",
+      "bidirectional": true,
+      "directions": {
+        "ernakulam_to_pala": [
+          "stop_ernakulam",
+          "stop_vyttila",
+          "stop_piravom",
+          "stop_elanji",
+          "stop_monippally",
+          "stop_uzhavoor",
+          "stop_valavoor",
+          "stop_pala"
+        ],
+        "pala_to_ernakulam": [
+          "stop_pala",
+          "stop_valavoor",
+          "stop_uzhavoor",
+          "stop_monippally",
+          "stop_elanji",
+          "stop_piravom",
+          "stop_vyttila",
+          "stop_ernakulam"
+        ]
+      }
+    },
+    {
+      "id": "route_5",
+      "name": "Pala \u2194 Vagamon",
+      "bidirectional": true,
+      "directions": {
+        "pala_to_vagamon": [
+          "stop_pala",
+          "stop_bharananganam",
+          "stop_erattupetta",
+          "stop_vagamon"
+        ],
+        "vagamon_to_pala": [
+          "stop_vagamon",
+          "stop_erattupetta",
+          "stop_bharananganam",
+          "stop_pala"
+        ]
+      }
+    },
+    {
+      "id": "route_6",
+      "name": "Pala \u2194 Ranni via Erumeli",
+      "bidirectional": true,
+      "directions": {
+        "pala_to_ranni": [
+          "stop_pala",
+          "stop_bharananganam",
+          "stop_erattupetta",
+          "stop_kanjirappally",
+          "stop_erumeli",
+          "stop_ranni"
+        ],
+        "ranni_to_pala": [
+          "stop_ranni",
+          "stop_erumeli",
+          "stop_kanjirappally",
+          "stop_erattupetta",
+          "stop_bharananganam",
+          "stop_pala"
+        ]
+      }
+    },
+    {
+      "id": "route_7",
+      "name": "Pala \u2194 Munnar",
+      "bidirectional": true,
+      "directions": {
+        "pala_to_munnar": [
+          "stop_pala",
+          "stop_thodupuzha",
+          "stop_adimali",
+          "stop_kallar__munnar_area_",
+          "stop_munnar"
+        ],
+        "munnar_to_pala": [
+          "stop_munnar",
+          "stop_kallar__munnar_area_",
+          "stop_adimali",
+          "stop_thodupuzha",
+          "stop_pala"
+        ]
+      }
+    },
+    {
+      "id": "route_8",
+      "name": "Pala \u2194 Kottayam",
+      "bidirectional": true,
+      "directions": {
+        "pala_to_kottayam": [
+          "stop_pala",
+          "stop_ettumanoor",
+          "stop_kottayam"
+        ],
+        "kottayam_to_pala": [
+          "stop_kottayam",
+          "stop_ettumanoor",
+          "stop_pala"
+        ]
+      }
+    },
+    {
+      "id": "route_9",
+      "name": "Pala \u2192 DC Road via Vagamon",
+      "bidirectional": false,
+      "directions": {
+        "pala_to_dc_road": [
+          "stop_pala",
+          "stop_erattupetta",
+          "stop_vagamon",
+          "stop_dc_road"
+        ]
+      }
+    },
+    {
+      "id": "route_10",
+      "name": "Pala \u2194 Kozhikode via Koothattukulam",
+      "bidirectional": true,
+      "directions": {
+        "pala_to_kozhikode": [
+          "stop_pala",
+          "stop_nechiphuzhoor",
+          "stop_ramapuram",
+          "stop_koothattukulam",
+          "stop_muvattupuzha",
+          "stop_perumbavoor",
+          "stop_angamaly",
+          "stop_chalakudy",
+          "stop_thrissur",
+          "stop_kunnamkulam",
+          "stop_chavakkad",
+          "stop_kuttippuram",
+          "stop_kottakkal",
+          "stop_kozhikode"
+        ],
+        "kozhikode_to_pala": [
+          "stop_kozhikode",
+          "stop_kottakkal",
+          "stop_kuttippuram",
+          "stop_chavakkad",
+          "stop_kunnamkulam",
+          "stop_thrissur",
+          "stop_chalakudy",
+          "stop_angamaly",
+          "stop_perumbavoor",
+          "stop_muvattupuzha",
+          "stop_koothattukulam",
+          "stop_ramapuram",
+          "stop_nechiphuzhoor",
+          "stop_pala"
+        ]
+      }
+    },
+    {
+      "id": "route_11",
+      "name": "Pala \u2194 Vyttila via Valavoor",
+      "bidirectional": true,
+      "directions": {
+        "pala_to_vyttila": [
+          "stop_pala",
+          "stop_valavoor",
+          "stop_uzhavoor",
+          "stop_monippally",
+          "stop_elanji",
+          "stop_piravom",
+          "stop_vyttila"
+        ],
+        "vyttila_to_pala": [
+          "stop_vyttila",
+          "stop_piravom",
+          "stop_elanji",
+          "stop_monippally",
+          "stop_uzhavoor",
+          "stop_valavoor",
+          "stop_pala"
+        ]
+      }
+    },
+    {
+      "id": "route_12",
+      "name": "Pala \u2194 High Court via Valavoor",
+      "bidirectional": true,
+      "directions": {
+        "pala_to_high_court": [
+          "stop_pala",
+          "stop_valavoor",
+          "stop_uzhavoor",
+          "stop_monippally",
+          "stop_elanji",
+          "stop_piravom",
+          "stop_vyttila",
+          "stop_high_court"
+        ],
+        "high_court_to_pala": [
+          "stop_high_court",
+          "stop_vyttila",
+          "stop_piravom",
+          "stop_elanji",
+          "stop_monippally",
+          "stop_uzhavoor",
+          "stop_valavoor",
+          "stop_pala"
+        ]
+      }
+    }
+  ],
+  "trips": [
+    {
+      "id": "trip_002",
+      "route_id": "route_1",
+      "operator": "KSRTC",
+      "note": ""
+    },
+    {
+      "id": "trip_003",
+      "route_id": "route_1",
+      "operator": "KSRTC",
+      "note": "Seethathode"
+    },
+    {
+      "id": "trip_004",
+      "route_id": "route_1",
+      "operator": "KSRTC",
+      "note": "Pathanamthitta"
+    },
+    {
+      "id": "trip_005",
+      "route_id": "route_1",
+      "operator": "KSRTC",
+      "note": "Mundakayam"
+    },
+    {
+      "id": "trip_006",
+      "route_id": "route_1",
+      "operator": "St Rocky's",
+      "note": ""
+    },
+    {
+      "id": "trip_007",
+      "route_id": "route_1",
+      "operator": "KSRTC",
+      "note": ""
+    },
+    {
+      "id": "trip_008",
+      "route_id": "route_1",
+      "operator": "Devamatha",
+      "note": ""
+    },
+    {
+      "id": "trip_009",
+      "route_id": "route_1",
+      "operator": "St Rocky's",
+      "note": ""
+    },
+    {
+      "id": "trip_010",
+      "route_id": "route_1",
+      "operator": "St Thomas",
+      "note": "Pala/Kottayam"
+    },
+    {
+      "id": "trip_011",
+      "route_id": "route_1",
+      "operator": "KSRTC",
+      "note": ""
+    },
+    {
+      "id": "trip_012",
+      "route_id": "route_1",
+      "operator": "KSRTC",
+      "note": ""
+    },
+    {
+      "id": "trip_013",
+      "route_id": "route_1",
+      "operator": "St Rocky's",
+      "note": ""
+    },
+    {
+      "id": "trip_014",
+      "route_id": "route_1",
+      "operator": "KSRTC",
+      "note": "Seethathode"
+    },
+    {
+      "id": "trip_015",
+      "route_id": "route_1",
+      "operator": "St Rocky's",
+      "note": ""
+    },
+    {
+      "id": "trip_016",
+      "route_id": "route_1",
+      "operator": "St Rocky's",
+      "note": ""
+    },
+    {
+      "id": "trip_017",
+      "route_id": "route_1",
+      "operator": "KSRTC",
+      "note": "Pathanamthitta"
+    },
+    {
+      "id": "trip_018",
+      "route_id": "route_1",
+      "operator": "St Rocky's",
+      "note": ""
+    },
+    {
+      "id": "trip_019",
+      "route_id": "route_1",
+      "operator": "St Rocky's",
+      "note": ""
+    },
+    {
+      "id": "trip_020",
+      "route_id": "route_1",
+      "operator": "KSRTC",
+      "note": "Pala/Kottayam"
+    },
+    {
+      "id": "trip_021",
+      "route_id": "route_1",
+      "operator": "St Rocky's",
+      "note": ""
+    },
+    {
+      "id": "trip_022",
+      "route_id": "route_1",
+      "operator": "St Rocky's",
+      "note": ""
+    },
+    {
+      "id": "trip_023",
+      "route_id": "route_1",
+      "operator": "KSRTC",
+      "note": ""
+    },
+    {
+      "id": "trip_024",
+      "route_id": "route_1",
+      "operator": "KSRTC",
+      "note": "Pala/Kottayam"
+    },
+    {
+      "id": "trip_025",
+      "route_id": "route_1",
+      "operator": "Devamatha",
+      "note": ""
+    },
+    {
+      "id": "trip_026",
+      "route_id": "route_1",
+      "operator": "St Rocky's",
+      "note": ""
+    },
+    {
+      "id": "trip_027",
+      "route_id": "route_1",
+      "operator": "KSRTC",
+      "note": ""
+    },
+    {
+      "id": "trip_028",
+      "route_id": "route_1",
+      "operator": "KSRTC",
+      "note": "Pala/Kottayam"
+    },
+    {
+      "id": "trip_029",
+      "route_id": "route_1",
+      "operator": "KSRTC",
+      "note": "Pala/Kumily"
+    },
+    {
+      "id": "trip_030",
+      "route_id": "route_1",
+      "operator": "St Rocky's",
+      "note": ""
+    },
+    {
+      "id": "trip_031",
+      "route_id": "route_1",
+      "operator": "Allons",
+      "note": ""
+    },
+    {
+      "id": "trip_032",
+      "route_id": "route_1",
+      "operator": "KSRTC",
+      "note": ""
+    },
+    {
+      "id": "trip_033",
+      "route_id": "route_1",
+      "operator": "Sivaparvathy",
+      "note": ""
+    },
+    {
+      "id": "trip_034",
+      "route_id": "route_1",
+      "operator": "St Rocky's",
+      "note": ""
+    },
+    {
+      "id": "trip_035",
+      "route_id": "route_1",
+      "operator": "KSRTC",
+      "note": ""
+    },
+    {
+      "id": "trip_036",
+      "route_id": "route_1",
+      "operator": "KSRTC",
+      "note": ""
+    },
+    {
+      "id": "trip_037",
+      "route_id": "route_1",
+      "operator": "St Rocky's",
+      "note": ""
+    },
+    {
+      "id": "trip_038",
+      "route_id": "route_1",
+      "operator": "St Rocky's",
+      "note": ""
+    },
+    {
+      "id": "trip_039",
+      "route_id": "route_1",
+      "operator": "St Thomas",
+      "note": ""
+    },
+    {
+      "id": "trip_040",
+      "route_id": "route_1",
+      "operator": "KSRTC",
+      "note": ""
+    },
+    {
+      "id": "trip_041",
+      "route_id": "route_1",
+      "operator": "St Rocky's",
+      "note": ""
+    },
+    {
+      "id": "trip_042",
+      "route_id": "route_1",
+      "operator": "KSRTC",
+      "note": ""
+    },
+    {
+      "id": "trip_043",
+      "route_id": "route_1",
+      "operator": "St Rocky's",
+      "note": ""
+    },
+    {
+      "id": "trip_044",
+      "route_id": "route_1",
+      "operator": "KSRTC",
+      "note": ""
+    },
+    {
+      "id": "trip_045",
+      "route_id": "route_1",
+      "operator": "St Rocky's",
+      "note": ""
+    },
+    {
+      "id": "trip_046",
+      "route_id": "route_1",
+      "operator": "Devamatha",
+      "note": ""
+    },
+    {
+      "id": "trip_047",
+      "route_id": "route_1",
+      "operator": "KSRTC",
+      "note": ""
+    },
+    {
+      "id": "trip_048",
+      "route_id": "route_1",
+      "operator": "St Rocky's",
+      "note": ""
+    },
+    {
+      "id": "trip_049",
+      "route_id": "route_1",
+      "operator": "St Rocky's",
+      "note": ""
+    },
+    {
+      "id": "trip_050",
+      "route_id": "route_1",
+      "operator": "St Rocky's",
+      "note": ""
+    },
+    {
+      "id": "trip_051",
+      "route_id": "route_1",
+      "operator": "St Rocky's",
+      "note": ""
+    },
+    {
+      "id": "trip_052",
+      "route_id": "route_1",
+      "operator": "St Rocky's",
+      "note": ""
+    },
+    {
+      "id": "trip_053",
+      "route_id": "route_1",
+      "operator": "KSRTC",
+      "note": "Mundakayam"
+    },
+    {
+      "id": "trip_054",
+      "route_id": "route_1",
+      "operator": "St Rocky's",
+      "note": ""
+    },
+    {
+      "id": "trip_055",
+      "route_id": "route_1",
+      "operator": "St Rocky's",
+      "note": ""
+    },
+    {
+      "id": "trip_056",
+      "route_id": "route_1",
+      "operator": "KSRTC",
+      "note": "SF"
+    },
+    {
+      "id": "trip_057",
+      "route_id": "route_1",
+      "operator": "St Rocky's",
+      "note": ""
+    },
+    {
+      "id": "trip_058",
+      "route_id": "route_1",
+      "operator": "KSRTC",
+      "note": ""
+    },
+    {
+      "id": "trip_059",
+      "route_id": "route_1",
+      "operator": "St Rocky's",
+      "note": ""
+    },
+    {
+      "id": "trip_060",
+      "route_id": "route_1",
+      "operator": "Allons",
+      "note": ""
+    },
+    {
+      "id": "trip_061",
+      "route_id": "route_1",
+      "operator": "KSRTC",
+      "note": ""
+    },
+    {
+      "id": "trip_062",
+      "route_id": "route_1",
+      "operator": "Sivaparvathy",
+      "note": ""
+    },
+    {
+      "id": "trip_063",
+      "route_id": "route_1",
+      "operator": "KSRTC",
+      "note": "Kumily/Thekkady"
+    },
+    {
+      "id": "trip_064",
+      "route_id": "route_1",
+      "operator": "KSRTC",
+      "note": ""
+    },
+    {
+      "id": "trip_065",
+      "route_id": "route_1",
+      "operator": "Devamatha",
+      "note": ""
+    },
+    {
+      "id": "trip_066",
+      "route_id": "route_1",
+      "operator": "Thusharam",
+      "note": "Kumily/Thekkady"
+    },
+    {
+      "id": "trip_067",
+      "route_id": "route_1",
+      "operator": "St Rocky's",
+      "note": ""
+    },
+    {
+      "id": "trip_068",
+      "route_id": "route_1",
+      "operator": "KSRTC",
+      "note": "Erumely/Thulapally"
+    },
+    {
+      "id": "trip_069",
+      "route_id": "route_1",
+      "operator": "St Thomas",
+      "note": "Pala/Kottayam"
+    },
+    {
+      "id": "trip_070",
+      "route_id": "route_1",
+      "operator": "KMS",
+      "note": "Erumely/Thulapally"
+    },
+    {
+      "id": "trip_071",
+      "route_id": "route_1",
+      "operator": "KSRTC",
+      "note": ""
+    },
+    {
+      "id": "trip_072",
+      "route_id": "route_1",
+      "operator": "St Rocky's",
+      "note": ""
+    },
+    {
+      "id": "trip_073",
+      "route_id": "route_1",
+      "operator": "St Rocky's",
+      "note": ""
+    },
+    {
+      "id": "trip_074",
+      "route_id": "route_1",
+      "operator": "KSRTC",
+      "note": ""
+    },
+    {
+      "id": "trip_075",
+      "route_id": "route_1",
+      "operator": "St Rocky's",
+      "note": ""
+    },
+    {
+      "id": "trip_076",
+      "route_id": "route_1",
+      "operator": "KSRTC",
+      "note": ""
+    },
+    {
+      "id": "trip_077",
+      "route_id": "route_1",
+      "operator": "St Rocky's",
+      "note": ""
+    },
+    {
+      "id": "trip_078",
+      "route_id": "route_1",
+      "operator": "KSRTC",
+      "note": "Erumely/Ranni"
+    },
+    {
+      "id": "trip_079",
+      "route_id": "route_1",
+      "operator": "St Rocky's",
+      "note": ""
+    },
+    {
+      "id": "trip_080",
+      "route_id": "route_1",
+      "operator": "KSRTC",
+      "note": ""
+    },
+    {
+      "id": "trip_081",
+      "route_id": "route_1",
+      "operator": "KSRTC",
+      "note": "Vagamon/Kattapana"
+    },
+    {
+      "id": "trip_082",
+      "route_id": "route_1",
+      "operator": "St Rocky's",
+      "note": ""
+    },
+    {
+      "id": "trip_083",
+      "route_id": "route_1",
+      "operator": "St Rocky's",
+      "note": ""
+    },
+    {
+      "id": "trip_084",
+      "route_id": "route_1",
+      "operator": "Devamatha",
+      "note": ""
+    },
+    {
+      "id": "trip_085",
+      "route_id": "route_1",
+      "operator": "KSRTC",
+      "note": ""
+    },
+    {
+      "id": "trip_086",
+      "route_id": "route_1",
+      "operator": "St Rocky's",
+      "note": ""
+    },
+    {
+      "id": "trip_087",
+      "route_id": "route_1",
+      "operator": "KSRTC",
+      "note": "Vagamon"
+    },
+    {
+      "id": "trip_088",
+      "route_id": "route_1",
+      "operator": "Sivaparvathy",
+      "note": ""
+    },
+    {
+      "id": "trip_089",
+      "route_id": "route_1",
+      "operator": "KSRTC",
+      "note": ""
+    },
+    {
+      "id": "trip_090",
+      "route_id": "route_1",
+      "operator": "KSRTC",
+      "note": ""
+    },
+    {
+      "id": "trip_091",
+      "route_id": "route_1",
+      "operator": "KSRTC",
+      "note": "Ponkunnam"
+    },
+    {
+      "id": "trip_092",
+      "route_id": "route_1",
+      "operator": "KSRTC",
+      "note": "Ponkunnam"
+    },
+    {
+      "id": "trip_093",
+      "route_id": "route_1",
+      "operator": "KSRTC",
+      "note": "Last direct service toward Pala"
+    },
+    {
+      "id": "trip_094",
+      "route_id": "route_2",
+      "operator": "Christuraj",
+      "note": ""
+    },
+    {
+      "id": "trip_095",
+      "route_id": "route_2",
+      "operator": "KSRTC",
+      "note": ""
+    },
+    {
+      "id": "trip_096",
+      "route_id": "route_2",
+      "operator": "Christuraj",
+      "note": ""
+    },
+    {
+      "id": "trip_097",
+      "route_id": "route_2",
+      "operator": "Christuraj",
+      "note": ""
+    },
+    {
+      "id": "trip_098",
+      "route_id": "route_2",
+      "operator": "Christuraj",
+      "note": ""
+    },
+    {
+      "id": "trip_099",
+      "route_id": "route_2",
+      "operator": "Christuraj",
+      "note": ""
+    },
+    {
+      "id": "trip_100",
+      "route_id": "route_2",
+      "operator": "KSRTC",
+      "note": "Kanjirapally-Mundakkayam"
+    },
+    {
+      "id": "trip_101",
+      "route_id": "route_2",
+      "operator": "KSRTC",
+      "note": "Kumily"
+    },
+    {
+      "id": "trip_102",
+      "route_id": "route_2",
+      "operator": "Sivaparvathy",
+      "note": ""
+    },
+    {
+      "id": "trip_103",
+      "route_id": "route_2",
+      "operator": "KSRTC",
+      "note": ""
+    },
+    {
+      "id": "trip_104",
+      "route_id": "route_2",
+      "operator": "KSRTC",
+      "note": "Vagamon-Kattapana"
+    },
+    {
+      "id": "trip_105",
+      "route_id": "route_2",
+      "operator": "KSRTC",
+      "note": "Pala"
+    },
+    {
+      "id": "trip_106",
+      "route_id": "route_2",
+      "operator": "Christuraj",
+      "note": ""
+    },
+    {
+      "id": "trip_107",
+      "route_id": "route_2",
+      "operator": "Christuraj",
+      "note": ""
+    },
+    {
+      "id": "trip_108",
+      "route_id": "route_2",
+      "operator": "Christuraj",
+      "note": ""
+    },
+    {
+      "id": "trip_109",
+      "route_id": "route_2",
+      "operator": "Christuraj",
+      "note": ""
+    },
+    {
+      "id": "trip_110",
+      "route_id": "route_2",
+      "operator": "Christuraj",
+      "note": ""
+    },
+    {
+      "id": "trip_111",
+      "route_id": "route_2",
+      "operator": "St George",
+      "note": "Pala-Erattupetta"
+    },
+    {
+      "id": "trip_112",
+      "route_id": "route_2",
+      "operator": "Kuzhithottu",
+      "note": ""
+    },
+    {
+      "id": "trip_113",
+      "route_id": "route_2",
+      "operator": "Christuraj",
+      "note": ""
+    },
+    {
+      "id": "trip_114",
+      "route_id": "route_2",
+      "operator": "KSRTC",
+      "note": "FP"
+    },
+    {
+      "id": "trip_115",
+      "route_id": "route_2",
+      "operator": "Christuraj",
+      "note": ""
+    },
+    {
+      "id": "trip_116",
+      "route_id": "route_2",
+      "operator": "Christuraj",
+      "note": ""
+    },
+    {
+      "id": "trip_117",
+      "route_id": "route_2",
+      "operator": "Christin",
+      "note": ""
+    },
+    {
+      "id": "trip_118",
+      "route_id": "route_2",
+      "operator": "Christuraj",
+      "note": ""
+    },
+    {
+      "id": "trip_119",
+      "route_id": "route_2",
+      "operator": "Sree Lakshmi",
+      "note": "Ponkunnam-Mundakkayam"
+    },
+    {
+      "id": "trip_120",
+      "route_id": "route_2",
+      "operator": "Christuraj",
+      "note": ""
+    },
+    {
+      "id": "trip_121",
+      "route_id": "route_2",
+      "operator": "Sivaparvathy",
+      "note": ""
+    },
+    {
+      "id": "trip_122",
+      "route_id": "route_2",
+      "operator": "Christuraj",
+      "note": ""
+    },
+    {
+      "id": "trip_123",
+      "route_id": "route_2",
+      "operator": "Christuraj",
+      "note": ""
+    },
+    {
+      "id": "trip_124",
+      "route_id": "route_2",
+      "operator": "Christuraj",
+      "note": ""
+    },
+    {
+      "id": "trip_125",
+      "route_id": "route_2",
+      "operator": "Christuraj",
+      "note": ""
+    },
+    {
+      "id": "trip_126",
+      "route_id": "route_2",
+      "operator": "Christuraj",
+      "note": ""
+    },
+    {
+      "id": "trip_127",
+      "route_id": "route_2",
+      "operator": "KSRTC",
+      "note": "IIIT-Pala"
+    },
+    {
+      "id": "trip_128",
+      "route_id": "route_2",
+      "operator": "Kunnumell",
+      "note": ""
+    },
+    {
+      "id": "trip_129",
+      "route_id": "route_2",
+      "operator": "Christuraj",
+      "note": ""
+    },
+    {
+      "id": "trip_130",
+      "route_id": "route_2",
+      "operator": "KSRTC",
+      "note": "Ranni"
+    },
+    {
+      "id": "trip_131",
+      "route_id": "route_2",
+      "operator": "Christuraj",
+      "note": ""
+    },
+    {
+      "id": "trip_132",
+      "route_id": "route_2",
+      "operator": "Christuraj",
+      "note": ""
+    },
+    {
+      "id": "trip_133",
+      "route_id": "route_2",
+      "operator": "Christuraj",
+      "note": ""
+    },
+    {
+      "id": "trip_134",
+      "route_id": "route_2",
+      "operator": "St George",
+      "note": "Erattupetta-Kanjirapally"
+    },
+    {
+      "id": "trip_135",
+      "route_id": "route_2",
+      "operator": "KSRTC",
+      "note": "Ponkunnam-Erumely"
+    },
+    {
+      "id": "trip_136",
+      "route_id": "route_2",
+      "operator": "Christin",
+      "note": "Pala-Erattupetta"
+    },
+    {
+      "id": "trip_137",
+      "route_id": "route_2",
+      "operator": "KSRTC",
+      "note": "Last Valavoor \u2192 Pala"
+    },
+    {
+      "id": "trip_138",
+      "route_id": "route_4",
+      "operator": "KSRTC",
+      "note": "Ernakulam/Guruvayoor/Kozhikode"
+    },
+    {
+      "id": "trip_139",
+      "route_id": "route_4",
+      "operator": "KSRTC",
+      "note": "Ernakulam/Amrutha Hospital"
+    },
+    {
+      "id": "trip_140",
+      "route_id": "route_4",
+      "operator": "KSRTC",
+      "note": "Ernakulam/Guruvayoor"
+    },
+    {
+      "id": "trip_141",
+      "route_id": "route_4",
+      "operator": "St George",
+      "note": "Vyttila"
+    },
+    {
+      "id": "trip_142",
+      "route_id": "route_4",
+      "operator": "Kunnumel/Edens",
+      "note": "Vyttila"
+    },
+    {
+      "id": "trip_143",
+      "route_id": "route_4",
+      "operator": "KSRTC",
+      "note": "Vyttila/High Court"
+    },
+    {
+      "id": "trip_144",
+      "route_id": "route_4",
+      "operator": "Christin",
+      "note": "Vyttila"
+    },
+    {
+      "id": "trip_145",
+      "route_id": "route_4",
+      "operator": "KSRTC",
+      "note": "Vyttila"
+    },
+    {
+      "id": "trip_146",
+      "route_id": "route_4",
+      "operator": "Sree Lakshmi",
+      "note": "Vyttila"
+    },
+    {
+      "id": "trip_147",
+      "route_id": "route_4",
+      "operator": "St George",
+      "note": "Vyttila"
+    },
+    {
+      "id": "trip_148",
+      "route_id": "route_4",
+      "operator": "Christin",
+      "note": "Vyttila"
+    },
+    {
+      "id": "trip_149",
+      "route_id": "route_4",
+      "operator": "KSRTC",
+      "note": "Ernakulam"
+    },
+    {
+      "id": "trip_150",
+      "route_id": "route_3",
+      "operator": "KSRTC",
+      "note": "Vyttila"
+    },
+    {
+      "id": "trip_151",
+      "route_id": "route_3",
+      "operator": "KSRTC",
+      "note": "Ernakulam"
+    },
+    {
+      "id": "trip_152",
+      "route_id": "route_3",
+      "operator": "KSRTC",
+      "note": "Ernakulam"
+    },
+    {
+      "id": "trip_153",
+      "route_id": "route_3",
+      "operator": "KSRTC",
+      "note": "Ernakulam"
+    },
+    {
+      "id": "trip_154",
+      "route_id": "route_3",
+      "operator": "KSRTC",
+      "note": "Vyttila"
+    },
+    {
+      "id": "trip_155",
+      "route_id": "route_3",
+      "operator": "KSRTC",
+      "note": "Vyttila"
+    },
+    {
+      "id": "trip_156",
+      "route_id": "route_3",
+      "operator": "KSRTC",
+      "note": "Vyttila"
+    },
+    {
+      "id": "trip_157",
+      "route_id": "route_3",
+      "operator": "KSRTC",
+      "note": "Ernakulam"
+    },
+    {
+      "id": "trip_158",
+      "route_id": "route_3",
+      "operator": "Thusharam",
+      "note": "Vyttila"
+    },
+    {
+      "id": "trip_159",
+      "route_id": "route_3",
+      "operator": "KSRTC",
+      "note": "Ernakulam"
+    },
+    {
+      "id": "trip_160",
+      "route_id": "route_3",
+      "operator": "KSRTC",
+      "note": "Vyttila"
+    },
+    {
+      "id": "trip_161",
+      "route_id": "route_3",
+      "operator": "KSRTC",
+      "note": "Vyttila"
+    },
+    {
+      "id": "trip_162",
+      "route_id": "route_3",
+      "operator": "KMS",
+      "note": "Vyttila"
+    },
+    {
+      "id": "trip_163",
+      "route_id": "route_3",
+      "operator": "KSRTC",
+      "note": "Vyttila"
+    },
+    {
+      "id": "trip_164",
+      "route_id": "route_3",
+      "operator": "KSRTC",
+      "note": "Vyttila"
+    },
+    {
+      "id": "trip_165",
+      "route_id": "route_3",
+      "operator": "KSRTC",
+      "note": "Vyttila"
+    },
+    {
+      "id": "trip_166",
+      "route_id": "route_3",
+      "operator": "KSRTC",
+      "note": "Vyttila"
+    },
+    {
+      "id": "trip_167",
+      "route_id": "route_3",
+      "operator": "KSRTC",
+      "note": "Vyttila"
+    },
+    {
+      "id": "trip_168",
+      "route_id": "route_3",
+      "operator": "KSRTC",
+      "note": "Vyttila"
+    },
+    {
+      "id": "trip_169",
+      "route_id": "route_3",
+      "operator": "KSRTC",
+      "note": "Vyttila"
+    },
+    {
+      "id": "trip_170",
+      "route_id": "route_3",
+      "operator": "KSRTC",
+      "note": "Vyttila"
+    },
+    {
+      "id": "trip_171",
+      "route_id": "route_3",
+      "operator": "KSRTC",
+      "note": "Vyttila"
+    },
+    {
+      "id": "trip_172",
+      "route_id": "route_3",
+      "operator": "KSRTC",
+      "note": "Vyttila"
+    },
+    {
+      "id": "trip_173",
+      "route_id": "route_3",
+      "operator": "KSRTC",
+      "note": "Vyttila"
+    },
+    {
+      "id": "trip_174",
+      "route_id": "route_3",
+      "operator": "KSRTC",
+      "note": "Vyttila"
+    },
+    {
+      "id": "trip_175",
+      "route_id": "route_3",
+      "operator": "KSRTC",
+      "note": "Vyttila"
+    },
+    {
+      "id": "trip_176",
+      "route_id": "route_3",
+      "operator": "KSRTC",
+      "note": "Vyttila"
+    },
+    {
+      "id": "trip_177",
+      "route_id": "route_3",
+      "operator": "KSRTC",
+      "note": "Vyttila"
+    },
+    {
+      "id": "trip_178",
+      "route_id": "route_3",
+      "operator": "KSRTC",
+      "note": "Vyttila"
+    },
+    {
+      "id": "trip_179",
+      "route_id": "route_3",
+      "operator": "KSRTC",
+      "note": "Vyttila"
+    },
+    {
+      "id": "trip_180",
+      "route_id": "route_3",
+      "operator": "KSRTC",
+      "note": "Ernakulam"
+    },
+    {
+      "id": "trip_181",
+      "route_id": "route_3",
+      "operator": "KSRTC",
+      "note": "Ernakulam"
+    },
+    {
+      "id": "trip_182",
+      "route_id": "route_3",
+      "operator": "KSRTC",
+      "note": "Ernakulam/Thrissur/Kozhikode"
+    }
+  ],
+  "stop_times": []
+}

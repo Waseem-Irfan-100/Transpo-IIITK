@@ -1,46 +1,46 @@
 === KOOTHATTUKULAM DEPARTURES ===
-06:30 - KSRTC (ksrtc) to Pala | Note: via Nechipuzhoor (arr. ~07:15)
-06:40 - KSRTC (ksrtc) to Pala | Note: via Nechipuzhoor (arr. ~07:25)
-07:00 - KSRTC (ksrtc) to Seethathode | Note: via Nechipuzhoor (arr. ~07:45) to Seethathode
-07:40 - KSRTC (ksrtc) to Pathanamthitta | Note: via Nechipuzhoor (arr. ~08:25) to Pathanamthitta
-08:00 - KSRTC (ksrtc) to Mundakayam | Note: via Nechipuzhoor (arr. ~08:45) to Mundakayam
-08:30 - KSRTC (ksrtc) to Pala | Note: via Nechipuzhoor (arr. ~09:15)
-08:50 - KSRTC (ksrtc) to Pala | Note: via Nechipuzhoor (arr. ~09:35)
-09:10 - KSRTC (ksrtc) to Kumily | Note: via Nechipuzhoor (arr. ~09:55) to Kumily
-09:15 - KSRTC (ksrtc) to Pala | Note: via Nechipuzhoor (arr. ~10:00)
-09:30 - KSRTC (ksrtc) to Pala | Note: via Nechipuzhoor (arr. ~10:15)
-09:50 - KSRTC (ksrtc) to Pala | Note: via Nechipuzhoor (arr. ~10:35)
-10:15 - KSRTC (ksrtc) to Pala | Note: via Nechipuzhoor (arr. ~11:00)
-11:00 - KSRTC (ksrtc) to Pala | Note: via Nechipuzhoor (arr. ~11:45)
-11:20 - KSRTC (ksrtc) to Pala | Note: via Nechipuzhoor (arr. ~12:05)
-11:50 - KSRTC (ksrtc) to Pala | Note: via Nechipuzhoor (arr. ~12:35)
-12:10 - KSRTC (ksrtc) to Pala | Note: via Nechipuzhoor (arr. ~12:55)
-12:30 - KSRTC (ksrtc) to Pala | Note: via Nechipuzhoor (arr. ~13:15)
-13:50 - KSRTC (ksrtc) to Pala | Note: via Nechipuzhoor (arr. ~14:35)
-14:00 - KSRTC (ksrtc) to Pala | Note: via Nechipuzhoor (arr. ~14:45)
-14:20 - KSRTC (ksrtc) to Pala | Note: via Nechipuzhoor (arr. ~15:05)
-14:30 - KSRTC (ksrtc) to Pala | Note: via Nechipuzhoor (arr. ~15:15)
-14:45 - KSRTC (ksrtc) to Pala | Note: via Nechipuzhoor (arr. ~15:30)
-15:10 - KSRTC (ksrtc) to Pala | Note: via Nechipuzhoor (arr. ~15:55)
-15:30 - KSRTC (ksrtc) to Pala | Note: via Nechipuzhoor (arr. ~16:15)
-15:50 - KSRTC (ksrtc) to Pala | Note: via Nechipuzhoor (arr. ~16:35)
-16:15 - KSRTC (ksrtc) to Pala | Note: via Nechipuzhoor (arr. ~17:00)
-16:50 - KSRTC (ksrtc) to Pala | Note: via Nechipuzhoor (arr. ~17:35)
-17:00 - KSRTC (ksrtc) to Pala | Note: via Nechipuzhoor (arr. ~17:45)
-17:45 - KSRTC (ksrtc) to Pala | Note: via Nechipuzhoor (arr. ~18:30)
-18:00 - KSRTC (ksrtc) to Pala | Note: via Nechipuzhoor (arr. ~18:45)
-18:30 - KSRTC (ksrtc) to Pala | Note: via Nechipuzhoor (arr. ~19:15)
-18:45 - KSRTC (ksrtc) to Pala | Note: via Nechipuzhoor (arr. ~19:30)
-19:00 - KSRTC (ksrtc) to Pala | Note: via Nechipuzhoor (arr. ~19:45)
-19:30 - KSRTC (ksrtc) to Pala | Note: via Nechipuzhoor (arr. ~20:15)
-20:20 - KSRTC (ksrtc) to Pala | Note: via Nechipuzhoor (arr. ~21:05)
-20:30 - KSRTC (ksrtc) to Pala | Note: via Nechipuzhoor (arr. ~21:15)
-21:45 - KSRTC (ksrtc) to Pala | Note: via Nechipuzhoor (arr. ~22:30)
-22:30 - KSRTC (ksrtc) to Pala | Note: via Nechipuzhoor (arr. ~23:15)
-23:05 - KSRTC (ksrtc) to Pala | Note: via Nechipuzhoor (arr. ~23:50)
+06:30 - KSRTC (ksrtc) to Pala | Note: via Nechiphuzhoor (arr. ~07:15)
+06:40 - KSRTC (ksrtc) to Pala | Note: via Nechiphuzhoor (arr. ~07:25)
+07:00 - KSRTC (ksrtc) to Seethathode | Note: via Nechiphuzhoor (arr. ~07:45) to Seethathode
+07:40 - KSRTC (ksrtc) to Pathanamthitta | Note: via Nechiphuzhoor (arr. ~08:25) to Pathanamthitta
+08:00 - KSRTC (ksrtc) to Mundakayam | Note: via Nechiphuzhoor (arr. ~08:45) to Mundakayam
+08:30 - KSRTC (ksrtc) to Pala | Note: via Nechiphuzhoor (arr. ~09:15)
+08:50 - KSRTC (ksrtc) to Pala | Note: via Nechiphuzhoor (arr. ~09:35)
+09:10 - KSRTC (ksrtc) to Kumily | Note: via Nechiphuzhoor (arr. ~09:55) to Kumily
+09:15 - KSRTC (ksrtc) to Pala | Note: via Nechiphuzhoor (arr. ~10:00)
+09:30 - KSRTC (ksrtc) to Pala | Note: via Nechiphuzhoor (arr. ~10:15)
+09:50 - KSRTC (ksrtc) to Pala | Note: via Nechiphuzhoor (arr. ~10:35)
+10:15 - KSRTC (ksrtc) to Pala | Note: via Nechiphuzhoor (arr. ~11:00)
+11:00 - KSRTC (ksrtc) to Pala | Note: via Nechiphuzhoor (arr. ~11:45)
+11:20 - KSRTC (ksrtc) to Pala | Note: via Nechiphuzhoor (arr. ~12:05)
+11:50 - KSRTC (ksrtc) to Pala | Note: via Nechiphuzhoor (arr. ~12:35)
+12:10 - KSRTC (ksrtc) to Pala | Note: via Nechiphuzhoor (arr. ~12:55)
+12:30 - KSRTC (ksrtc) to Pala | Note: via Nechiphuzhoor (arr. ~13:15)
+13:50 - KSRTC (ksrtc) to Pala | Note: via Nechiphuzhoor (arr. ~14:35)
+14:00 - KSRTC (ksrtc) to Pala | Note: via Nechiphuzhoor (arr. ~14:45)
+14:20 - KSRTC (ksrtc) to Pala | Note: via Nechiphuzhoor (arr. ~15:05)
+14:30 - KSRTC (ksrtc) to Pala | Note: via Nechiphuzhoor (arr. ~15:15)
+14:45 - KSRTC (ksrtc) to Pala | Note: via Nechiphuzhoor (arr. ~15:30)
+15:10 - KSRTC (ksrtc) to Pala | Note: via Nechiphuzhoor (arr. ~15:55)
+15:30 - KSRTC (ksrtc) to Pala | Note: via Nechiphuzhoor (arr. ~16:15)
+15:50 - KSRTC (ksrtc) to Pala | Note: via Nechiphuzhoor (arr. ~16:35)
+16:15 - KSRTC (ksrtc) to Pala | Note: via Nechiphuzhoor (arr. ~17:00)
+16:50 - KSRTC (ksrtc) to Pala | Note: via Nechiphuzhoor (arr. ~17:35)
+17:00 - KSRTC (ksrtc) to Pala | Note: via Nechiphuzhoor (arr. ~17:45)
+17:45 - KSRTC (ksrtc) to Pala | Note: via Nechiphuzhoor (arr. ~18:30)
+18:00 - KSRTC (ksrtc) to Pala | Note: via Nechiphuzhoor (arr. ~18:45)
+18:30 - KSRTC (ksrtc) to Pala | Note: via Nechiphuzhoor (arr. ~19:15)
+18:45 - KSRTC (ksrtc) to Pala | Note: via Nechiphuzhoor (arr. ~19:30)
+19:00 - KSRTC (ksrtc) to Pala | Note: via Nechiphuzhoor (arr. ~19:45)
+19:30 - KSRTC (ksrtc) to Pala | Note: via Nechiphuzhoor (arr. ~20:15)
+20:20 - KSRTC (ksrtc) to Pala | Note: via Nechiphuzhoor (arr. ~21:05)
+20:30 - KSRTC (ksrtc) to Pala | Note: via Nechiphuzhoor (arr. ~21:15)
+21:45 - KSRTC (ksrtc) to Pala | Note: via Nechiphuzhoor (arr. ~22:30)
+22:30 - KSRTC (ksrtc) to Pala | Note: via Nechiphuzhoor (arr. ~23:15)
+23:05 - KSRTC (ksrtc) to Pala | Note: via Nechiphuzhoor (arr. ~23:50)
 
 === IIIT KOTTAYAM GATE DEPARTURES ===
-17:05 - KSRTC (ksrtc) to Pala | Note: 15–20 mins to Pala KSRTC Depot
+17:05 - KSRTC (ksrtc) to Pala | Note: 15-20 mins to Pala KSRTC Depot
 
 === NECHIPUZHOOR DEPARTURES ===
 05:10 - KSRTC (ksrtc) to Anaikatti | Note: From Pala (05:00) · Stop at Angamaly (Airport)  Stop at Thrissur 
@@ -228,74 +228,74 @@
 20:10 - Christian (private) to Pala | Note: LAST BUS VALAVOOR TO PALA
 
 === PALA DEPARTURES ===
-05:00 - KSRTC (ksrtc) to Anaikatti | Note: via Nechipuzhoor & Angamaly (Airport)
-06:10 - KSRTC (ksrtc) to Ernakulam | Note: via Nechipuzhoor (arr. ~06:25)
-06:30 - KSRTC (ksrtc) to Ramapuram | Note: via Nechipuzhoor (arr. ~06:45)
-07:00 - KSRTC (ksrtc) to Ernakulam | Note: via Nechipuzhoor (arr. ~07:15)
-07:05 - Devamatha (private) to Nechipuzhoor | Note: Direct private service
-07:10 - KSRTC (ksrtc) to Porikallor | Note: via Nechipuzhoor (arr. ~07:25)
-07:20 - KSRTC (ksrtc) to Ernakulam | Note: via Nechipuzhoor (arr. ~07:35)
+05:00 - KSRTC (ksrtc) to Anaikatti | Note: via Nechiphuzhoor & Angamaly (Airport)
+06:10 - KSRTC (ksrtc) to Ernakulam | Note: via Nechiphuzhoor (arr. ~06:25)
+06:30 - KSRTC (ksrtc) to Ramapuram | Note: via Nechiphuzhoor (arr. ~06:45)
+07:00 - KSRTC (ksrtc) to Ernakulam | Note: via Nechiphuzhoor (arr. ~07:15)
+07:05 - Devamatha (private) to Nechiphuzhoor | Note: Direct private service
+07:10 - KSRTC (ksrtc) to Porikallor | Note: via Nechiphuzhoor (arr. ~07:25)
+07:20 - KSRTC (ksrtc) to Ernakulam | Note: via Nechiphuzhoor (arr. ~07:35)
 07:30 - Christaraju (private) to Valavoor | Note: 15-20 mins to Valavoor
-07:35 - KSRTC (ksrtc) to Vyttila | Note: via Nechipuzhoor (arr. ~07:50)
-07:40 - KSRTC (ksrtc) to Ramapuram | Note: via Nechipuzhoor (arr. ~07:55)
-07:50 - KSRTC (ksrtc) to Vyttila | Note: via Nechipuzhoor (arr. ~08:05)
+07:35 - KSRTC (ksrtc) to Vyttila | Note: via Nechiphuzhoor (arr. ~07:50)
+07:40 - KSRTC (ksrtc) to Ramapuram | Note: via Nechiphuzhoor (arr. ~07:55)
+07:50 - KSRTC (ksrtc) to Vyttila | Note: via Nechiphuzhoor (arr. ~08:05)
 08:00 - Christaraju (private) to Valavoor | Note: 15-20 mins to Valavoor
-08:00 - KSRTC (ksrtc) to Kozhikode | Note: via Nechipuzhoor (arr. ~08:15)
+08:00 - KSRTC (ksrtc) to Kozhikode | Note: via Nechiphuzhoor (arr. ~08:15)
 08:00 - KSRTC (ksrtc) to Seethathode | Note: From Koothattukulam (arr. ~08:00)
 08:20 - Christaraju (private) to Valavoor | Note: 15-20 mins to Valavoor
-08:30 - KSRTC (ksrtc) to Ernakulam | Note: via Nechipuzhoor (arr. ~08:45)
+08:30 - KSRTC (ksrtc) to Ernakulam | Note: via Nechiphuzhoor (arr. ~08:45)
 08:40 - KSRTC (ksrtc) to Pathanamthitta | Note: From Koothattukulam (arr. ~08:40)
 08:45 - Christaraju (private) to Valavoor | Note: 15-20 mins to Valavoor
-08:50 - KSRTC (ksrtc) to IIITK Gate | Note: From Pala KSRTC Depot (takes 15–20 mins)
-09:00 - KSRTC (ksrtc) to Vyttila | Note: via Nechipuzhoor (arr. ~09:15)
+08:50 - KSRTC (ksrtc) to IIITK Gate | Note: From Pala KSRTC Depot (takes 15-20 mins)
+09:00 - KSRTC (ksrtc) to Vyttila | Note: via Nechiphuzhoor (arr. ~09:15)
 09:00 - KSRTC (ksrtc) to Mundakayam | Note: From Koothattukulam (arr. ~09:00)
 09:05 - Christaraju (private) to Valavoor | Note: 15-20 mins to Valavoor
 09:20 - Christaraju (private) to Valavoor | Note: 15-20 mins to Valavoor
-09:30 - KSRTC (ksrtc) to Vyttila | Note: via Nechipuzhoor (arr. ~09:45)
-09:50 - KSRTC (ksrtc) to Vyttila | Note: via Nechipuzhoor (arr. ~10:05)
+09:30 - KSRTC (ksrtc) to Vyttila | Note: via Nechiphuzhoor (arr. ~09:45)
+09:50 - KSRTC (ksrtc) to Vyttila | Note: via Nechiphuzhoor (arr. ~10:05)
 10:00 - Christaraju (private) to Valavoor | Note: 15-20 mins to Valavoor
-10:00 - Devamatha (private) to Nechipuzhoor | Note: Direct private service
+10:00 - Devamatha (private) to Nechiphuzhoor | Note: Direct private service
 10:10 - Christaraju (private) to Valavoor | Note: 15-20 mins to Valavoor
 10:10 - KSRTC (ksrtc) to Kumily | Note: From Koothattukulam (arr. ~10:10)
-10:15 - KSRTC (ksrtc) to Vyttila | Note: via Nechipuzhoor (arr. ~10:30)
+10:15 - KSRTC (ksrtc) to Vyttila | Note: via Nechiphuzhoor (arr. ~10:30)
 10:35 - Christaraju (private) to Valavoor | Note: 15-20 mins to Valavoor
-10:40 - KSRTC (ksrtc) to Vyttila | Note: via Nechipuzhoor (arr. ~10:55)
+10:40 - KSRTC (ksrtc) to Vyttila | Note: via Nechiphuzhoor (arr. ~10:55)
 10:50 - Christaraju (private) to Valavoor | Note: 15-20 mins to Valavoor
 11:10 - Christaraju (private) to Valavoor | Note: 15-20 mins to Valavoor
-11:15 - KSRTC (ksrtc) to Vyttila | Note: via Nechipuzhoor (arr. ~11:30)
+11:15 - KSRTC (ksrtc) to Vyttila | Note: via Nechiphuzhoor (arr. ~11:30)
 11:35 - Christaraju (private) to Valavoor | Note: 15-20 mins to Valavoor
-12:10 - KSRTC (ksrtc) to Vyttila | Note: via Nechipuzhoor (arr. ~12:25)
-12:40 - KSRTC (ksrtc) to Vyttila | Note: via Nechipuzhoor (arr. ~12:55)
+12:10 - KSRTC (ksrtc) to Vyttila | Note: via Nechiphuzhoor (arr. ~12:25)
+12:40 - KSRTC (ksrtc) to Vyttila | Note: via Nechiphuzhoor (arr. ~12:55)
 12:50 - Christaraju (private) to Valavoor | Note: 15-20 mins to Valavoor
-12:50 - Devamatha (private) to Nechipuzhoor | Note: Direct private service
+12:50 - Devamatha (private) to Nechiphuzhoor | Note: Direct private service
 13:10 - Christaraju (private) to Valavoor | Note: 15-20 mins to Valavoor
-13:15 - KSRTC (ksrtc) to Vyttila | Note: via Nechipuzhoor (arr. ~13:30)
+13:15 - KSRTC (ksrtc) to Vyttila | Note: via Nechiphuzhoor (arr. ~13:30)
 13:35 - Christaraju (private) to Valavoor | Note: 15-20 mins to Valavoor
-14:20 - KSRTC (ksrtc) to Vyttila | Note: via Nechipuzhoor (arr. ~14:35)
+14:20 - KSRTC (ksrtc) to Vyttila | Note: via Nechiphuzhoor (arr. ~14:35)
 14:25 - Christaraju (private) to Valavoor | Note: 15-20 mins to Valavoor
-14:40 - KSRTC (ksrtc) to Vyttila | Note: via Nechipuzhoor (arr. ~14:55)
+14:40 - KSRTC (ksrtc) to Vyttila | Note: via Nechiphuzhoor (arr. ~14:55)
 15:00 - Christaraju (private) to Valavoor | Note: 15-20 mins to Valavoor
-15:00 - KSRTC (ksrtc) to Vyttila | Note: via Nechipuzhoor (arr. ~15:15)
-15:10 - KSRTC (ksrtc) to Vyttila | Note: via Nechipuzhoor (arr. ~15:25)
+15:00 - KSRTC (ksrtc) to Vyttila | Note: via Nechiphuzhoor (arr. ~15:15)
+15:10 - KSRTC (ksrtc) to Vyttila | Note: via Nechiphuzhoor (arr. ~15:25)
 15:25 - Christaraju (private) to Valavoor | Note: 15-20 mins to Valavoor
-15:25 - KSRTC (ksrtc) to Vyttila | Note: via Nechipuzhoor (arr. ~15:40)
-15:55 - KSRTC (ksrtc) to Vyttila | Note: via Nechipuzhoor (arr. ~16:10)
+15:25 - KSRTC (ksrtc) to Vyttila | Note: via Nechiphuzhoor (arr. ~15:40)
+15:55 - KSRTC (ksrtc) to Vyttila | Note: via Nechiphuzhoor (arr. ~16:10)
 16:00 - Christaraju (private) to Valavoor | Note: 15-20 mins to Valavoor
-16:00 - Devamatha (private) to Nechipuzhoor | Note: Direct private service
+16:00 - Devamatha (private) to Nechiphuzhoor | Note: Direct private service
 16:10 - Christaraju (private) to Valavoor | Note: 15-20 mins to Valavoor
-16:15 - KSRTC (ksrtc) to Porikallor | Note: via Nechipuzhoor (arr. ~16:30)
+16:15 - KSRTC (ksrtc) to Porikallor | Note: via Nechiphuzhoor (arr. ~16:30)
 16:20 - Christaraju (private) to Valavoor | Note: 15-20 mins to Valavoor
 16:35 - Christaraju (private) to Valavoor | Note: 15-20 mins to Valavoor
-16:55 - KSRTC (ksrtc) to Vyttila | Note: via Nechipuzhoor (arr. ~17:10)
+16:55 - KSRTC (ksrtc) to Vyttila | Note: via Nechiphuzhoor (arr. ~17:10)
 17:00 - Christaraju (private) to Valavoor | Note: 15-20 mins to Valavoor
-17:10 - KSRTC (ksrtc) to Ernakulam | Note: via Nechipuzhoor (arr. ~17:25)
+17:10 - KSRTC (ksrtc) to Ernakulam | Note: via Nechiphuzhoor (arr. ~17:25)
 17:20 - Christaraju (private) to Valavoor | Note: 15-20 mins to Valavoor
 17:45 - Christaraju (private) to Valavoor | Note: 15-20 mins to Valavoor
-17:50 - KSRTC (ksrtc) to Uzhavoor | Note: via Nechipuzhoor (arr. ~18:05)
+17:50 - KSRTC (ksrtc) to Uzhavoor | Note: via Nechiphuzhoor (arr. ~18:05)
 18:10 - Christaraju (private) to Valavoor | Note: 15-20 mins to Valavoor
-18:10 - KSRTC (ksrtc) to Ernakulam | Note: via Nechipuzhoor (arr. ~18:25)
+18:10 - KSRTC (ksrtc) to Ernakulam | Note: via Nechiphuzhoor (arr. ~18:25)
 18:40 - Christaraju (private) to Valavoor | Note: Last Christaraju to Valavoor
-19:10 - Devamatha (private) to Nechipuzhoor | Note: Direct private service
-19:30 - KSRTC (ksrtc) to Koothattukulam | Note: via Nechipuzhoor (arr. ~19:45)
-20:05 - KSRTC (ksrtc) to Nechipuzhoor | Note: Last KSRTC service today
+19:10 - Devamatha (private) to Nechiphuzhoor | Note: Direct private service
+19:30 - KSRTC (ksrtc) to Koothattukulam | Note: via Nechiphuzhoor (arr. ~19:45)
+20:05 - KSRTC (ksrtc) to Nechiphuzhoor | Note: Last KSRTC service today
 

@@ -1,5 +1,5 @@
 /* ================================================================
-   AutoCabSection.css — Premium styling for Autos & Cabs
+   AutoCabSection.css - Premium styling for Autos & Cabs
    ================================================================ */
 
 .autocab-wrap {
@@ -556,7 +556,7 @@
 }
 
 /* ================================================================
-   DARK MODE — AutoCabSection overrides
+   DARK MODE - AutoCabSection overrides
    ================================================================ */
 [data-theme="dark"] .stand-tag--pending {
   background: #1c1000;
@@ -595,3 +595,17 @@
   color: #fff;
   border-color: #3730a3;
 }
+
+
+/* Fare Directory Modal */
+.fare-directory-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 20px; }
+.fare-directory-modal { background: var(--bg-card, #fff); border-radius: 12px; width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); animation: modalFadeIn 0.3s ease-out; }
+@keyframes modalFadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color, #eee); padding-bottom: 15px; margin-bottom: 20px; }
+.modal-header h3 { margin: 0; color: var(--text-primary); }
+.close-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-secondary); }
+.fare-table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
+.fare-table th, .fare-table td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border-color, #eee); color: var(--text-primary); }
+.fare-table th { background: var(--bg-secondary, #f8f9fa); font-weight: 600; }
+.fare-note { font-size: 0.85rem; color: var(--text-secondary); font-style: italic; text-align: center; }
+

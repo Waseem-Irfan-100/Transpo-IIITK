@@ -37,21 +37,41 @@ class Route(Base):
     __tablename__ = "routes"
 
     id = Column(Integer, primary_key=True, index=True)
-    name = Column(String, index=True)          # e.g., "Downtown Express"
-    route_number = Column(String, index=True)  # e.g., "Route 101"
+    name = Column(String, index=True)                      # e.g. "Koothattukulam - Pala - Kumily"
+    route_number = Column(String, index=True)              # e.g. "R1"
+    route_id = Column(String, nullable=True)               # e.g. "route_1"
+    description = Column(String, nullable=True)
+    start_stop = Column(String, nullable=True)             # stop id
+    end_stop = Column(String, nullable=True)               # stop id
+    total_trips = Column(Integer, nullable=True)
+    directions = Column(String, nullable=True)             # JSON string of direction -> [stops]
 
-    schedules = relationship("Schedule", back_populates="route")
+
+class BusStop(Base):
+    __tablename__ = "bus_stops"
+
+    id = Column(String, primary_key=True, index=True) # e.g. "ernakulam"
+    name = Column(String, index=True)                 # e.g. "Ernakulam"
+    short_name = Column(String)                       # e.g. "Ernakulam"
+    lat = Column(Float, nullable=True)                # latitude
+    lon = Column(Float, nullable=True)                # longitude
+
+    departures = relationship("BusDeparture", back_populates="stop", cascade="all, delete-orphan")
 
 
-class Schedule(Base):
-    __tablename__ = "schedules"
+class BusDeparture(Base):
+    __tablename__ = "bus_departures"
 
     id = Column(Integer, primary_key=True, index=True)
-    stop_name = Column(String, index=True)
-    arrival_time = Column(String)
-    route_id = Column(Integer, ForeignKey("routes.id"))
+    stop_id = Column(String, ForeignKey("bus_stops.id"))
+    time = Column(String, index=True)                 # "04:53"
+    operator = Column(String, index=True)             # "St. Rocky's"
+    type = Column(String)                             # "private" or "ksrtc"
+    bus_class = Column(String, nullable=True)         # "LS", "FP"
+    destination = Column(String)                      # "Pala"
+    note = Column(String, nullable=True)              # "via Pala Kottaramattom"
 
-    route = relationship("Route", back_populates="schedules")
+    stop = relationship("BusStop", back_populates="departures")
 
 
 class Feedback(Base):
@@ -100,12 +120,12 @@ class BusStar(Base):
     Community reliability vote for a specific bus departure.
     Each user can vote once per bus_key per calendar day.
     bus_key format: "{stop}_{time}_{operator}"
-    Stars reset daily — queries are always filtered by star_date = today.
+    Stars reset daily - queries are always filtered by star_date = today.
     """
     __tablename__ = "bus_stars"
 
     id = Column(Integer, primary_key=True, index=True)
-    bus_key = Column(String, index=True)        # e.g. "nechipuzhoor_08:35_st. rocky's"
+    bus_key = Column(String, index=True)        # e.g. "nechiphuzhoor_08:35_st. rocky's"
     roll_number = Column(String, index=True)    # voter's roll number
     star_date = Column(Date, index=True)        # date of vote (daily reset)
     starred_at = Column(DateTime(timezone=True), server_default=func.now())
@@ -138,6 +158,7 @@ class PoolRequest(Base):
     departure_date = Column(String)
     departure_time = Column(String)
     distance_km = Column(Float, default=0.0)
+    total_price = Column(Float, default=0.0)
     driver_phone = Column(String(20), nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     is_active = Column(Boolean, default=True)

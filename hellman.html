@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Diffie-Hellman Key Exchange</title>
+
+    <style>
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background-color: #e9eef3;
+            margin: 0;
+            padding: 40px 20px;
+            color: #333;
+        }
+
+        .container {
+            width: 720px;
+            margin: auto;
+            background-color: #ffffff;
+            padding: 30px 35px;
+            border: 1px solid #c5cdd5;
+            border-radius: 6px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            text-align: center;
+            color: #1f4e79;
+            margin: 0 0 30px 0;
+            font-size: 28px;
+        }
+
+        h2 {
+            font-size: 18px;
+            color: #1f4e79;
+            margin-top: 0;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #d7e1ea;
+        }
+
+        .section {
+            border: 1px solid #d2d9df;
+            padding: 20px;
+            margin-bottom: 20px;
+            background-color: #f8fafc;
+            border-radius: 5px;
+        }
+
+        label {
+            display: block;
+            margin-top: 12px;
+            margin-bottom: 6px;
+            font-size: 14px;
+            color: #444;
+        }
+
+        input {
+            width: 100%;
+            padding: 9px 10px;
+            box-sizing: border-box;
+            border: 1px solid #b8c2cc;
+            border-radius: 4px;
+            background-color: #ffffff;
+            font-size: 14px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #5b8db8;
+        }
+
+        .users {
+            display: flex;
+            gap: 20px;
+        }
+
+        .user {
+            flex: 1;
+            padding: 18px;
+            border: 1px solid #d0d7de;
+            background-color: #ffffff;
+            border-radius: 5px;
+        }
+
+        .user h3 {
+            text-align: center;
+            margin: 0 0 15px 0;
+            color: #444;
+            font-size: 17px;
+        }
+
+        button {
+            display: block;
+            margin: 25px auto;
+            padding: 10px 30px;
+            background-color: #1f4e79;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background-color: #163a5c;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .result {
+            padding: 12px;
+            border: 1px solid #d2d9df;
+            background-color: #ffffff;
+            border-radius: 4px;
+        }
+
+        .result b {
+            display: block;
+            margin-bottom: 6px;
+            color: #444;
+        }
+
+        .result span {
+            color: #1f4e79;
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        .success {
+            text-align: center;
+            margin-top: 18px;
+            padding: 11px;
+            border: 1px solid #b7c9d9;
+            background-color: #edf4f9;
+            color: #1f4e79;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .calculation {
+            padding: 18px;
+            background-color: #ffffff;
+            border: 1px solid #d2d9df;
+            border-radius: 4px;
+            line-height: 1.9;
+        }
+
+        @media (max-width: 800px) {
+
+            .container {
+                width: auto;
+                padding: 25px;
+            }
+
+            .users {
+                flex-direction: column;
+            }
+
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Diffie-Hellman Key Exchange</h1>
+
+    <!-- Public Parameters -->
+    <div class="section">
+
+        <h2>1. Public Parameters</h2>
+
+        <label>Prime Number (q)</label>
+        <input type="number" id="q" value="23">
+
+        <label>Primitive Root (α)</label>
+        <input type="number" id="alpha" value="5">
+
+    </div>
+
+
+    <!-- Private Keys -->
+    <div class="section">
+
+        <h2>2. Private Keys</h2>
+
+        <div class="users">
+
+            <div class="user">
+
+                <h3>Alice</h3>
+
+                <label>Private Key (Xa)</label>
+                <input type="number" id="xa" value="6">
+
+            </div>
+
+            <div class="user">
+
+                <h3>Bob</h3>
+
+                <label>Private Key (Xb)</label>
+                <input type="number" id="xb" value="15">
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <button onclick="calculate()">
+        Calculate
+    </button>
+
+
+    <!-- Results -->
+    <div class="section">
+
+        <h2>3. Results</h2>
+
+        <div class="results-grid">
+
+            <div class="result">
+                <b>Alice's Public Key (Ya)</b>
+                <span id="ya">-</span>
+            </div>
+
+            <div class="result">
+                <b>Bob's Public Key (Yb)</b>
+                <span id="yb">-</span>
+            </div>
+
+            <div class="result">
+                <b>Alice's Shared Key (Ka)</b>
+                <span id="ka">-</span>
+            </div>
+
+            <div class="result">
+                <b>Bob's Shared Key (Kb)</b>
+                <span id="kb">-</span>
+            </div>
+
+        </div>
+
+        <div class="success" id="status">
+            Enter the values and click Calculate.
+        </div>
+
+    </div>
+
+
+    <!-- Calculations -->
+    <div class="section">
+
+        <h2>4. Calculations</h2>
+
+        <div class="calculation" id="calculation">
+
+            Calculations will be displayed here.
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    // Modular Exponentiation
+    function powerMod(base, exponent, modulus) {
+
+        let result = 1;
+
+        for (let i = 0; i < exponent; i++) {
+
+            result = (result * base) % modulus;
+
+        }
+
+        return result;
+    }
+
+
+    function calculate() {
+
+        // Read input values
+        let q = parseInt(document.getElementById("q").value);
+        let alpha = parseInt(document.getElementById("alpha").value);
+
+        let xa = parseInt(document.getElementById("xa").value);
+        let xb = parseInt(document.getElementById("xb").value);
+
+
+        // Calculate public keys
+        let ya = powerMod(alpha, xa, q);
+        let yb = powerMod(alpha, xb, q);
+
+
+        // Calculate shared keys
+        let ka = powerMod(yb, xa, q);
+        let kb = powerMod(ya, xb, q);
+
+
+        // Display results
+        document.getElementById("ya").innerText = ya;
+        document.getElementById("yb").innerText = yb;
+
+        document.getElementById("ka").innerText = ka;
+        document.getElementById("kb").innerText = kb;
+
+
+        // Check whether both keys are equal
+        if (ka === kb) {
+
+            document.getElementById("status").innerText =
+                "Key Exchange Successful - Both keys are equal.";
+
+        } else {
+
+            document.getElementById("status").innerText =
+                "Key Exchange Failed - Keys are not equal.";
+
+        }
+
+
+        // Display calculations
+        document.getElementById("calculation").innerHTML =
+
+            "<b>Alice's Public Key:</b><br>" +
+
+            "Ya = α<sup>Xa</sup> mod q<br>" +
+
+            "Ya = " + alpha +
+            "<sup>" + xa + "</sup> mod " +
+            q + " = " + ya +
+
+            "<br><br>" +
+
+            "<b>Bob's Public Key:</b><br>" +
+
+            "Yb = α<sup>Xb</sup> mod q<br>" +
+
+            "Yb = " + alpha +
+            "<sup>" + xb + "</sup> mod " +
+            q + " = " + yb +
+
+            "<br><br>" +
+
+            "<b>Alice's Shared Key:</b><br>" +
+
+            "Ka = Yb<sup>Xa</sup> mod q<br>" +
+
+            "Ka = " + yb +
+            "<sup>" + xa + "</sup> mod " +
+            q + " = " + ka +
+
+            "<br><br>" +
+
+            "<b>Bob's Shared Key:</b><br>" +
+
+            "Kb = Ya<sup>Xb</sup> mod q<br>" +
+
+            "Kb = " + ya +
+            "<sup>" + xb + "</sup> mod " +
+            q + " = " + kb;
+
+    }
+
+</script>
+
+</body>
+</html>

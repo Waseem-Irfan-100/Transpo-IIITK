@@ -1,0 +1,40 @@
+﻿[
+  {
+    "id": "koothattukulam",
+    "name": "Koothattukulam",
+    "short_name": "Koothattukulam",
+    "departures": [
+      {
+        "time": "06:30",
+        "operator": "KSRTC",
+        "type": "ksrtc",
+        "bus_class": "LS",
+        "destination": "Pala",
+        "note": "via Nechiphuzhoor (arr. ~07:15)"
+      }
+    ]
+  },
+  {
+    "id": "nechiphuzhoor",
+    "name": "Nechiphuzhoor",
+    "short_name": "Nechiphuzhoor",
+    "departures": [
+      {
+        "time": "06:30",
+        "operator": "St. Rocky's",
+        "type": "private",
+        "bus_class": null,
+        "destination": "Pala",
+        "note": "via KSRTC private stand"
+      },
+      {
+        "time": "07:10",
+        "operator": "KSRTC",
+        "type": "ksrtc",
+        "bus_class": "FP",
+        "destination": "Ernakulam",
+        "note": "From Pala (07:00)"
+      }
+    ]
+  }
+]

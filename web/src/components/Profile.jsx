@@ -59,7 +59,7 @@ export function ProfileSection({ user, onOpenAuth }) {
         setSubmissions(await res.json());
       }
     } catch {
-      // Keep empty — no fallback needed for submissions
+      // Keep empty - no fallback needed for submissions
     } finally {
       setLoadingSubs(false);
     }
@@ -254,7 +254,7 @@ export function ProfileSection({ user, onOpenAuth }) {
                 <strong>Submit a correction</strong>
                 <p>Report a wrong bus timing or schedule</p>
               </div>
-              <span className="profile__points-val">—</span>
+              <span className="profile__points-val">-</span>
             </div>
             <div className="profile__points-item">
               <span className="profile__points-icon" style={{ color: "#10b981" }}>
@@ -291,9 +291,9 @@ export function ProfileSection({ user, onOpenAuth }) {
           <h3 className="profile__panel-title" style={{ marginTop: 20 }}>Levels</h3>
           <div className="profile__levels">
             {[
-              { label: "New Member", range: "0–19 pts", color: "#a78bfa" },
-              { label: "Active Member", range: "20–49 pts", color: "#60a5fa" },
-              { label: "Silver Contributor", range: "50–99 pts", color: "#94a3b8" },
+              { label: "New Member", range: "0-19 pts", color: "#a78bfa" },
+              { label: "Active Member", range: "20-49 pts", color: "#60a5fa" },
+              { label: "Silver Contributor", range: "50-99 pts", color: "#94a3b8" },
               { label: "Gold Contributor", range: "100+ pts", color: "#f59e0b" },
             ].map((lv) => (
               <div key={lv.label} className="profile__level-item">
@@ -434,10 +434,21 @@ export function ProfileSection({ user, onOpenAuth }) {
       {/* ── Admin Hub tab ── */}
       {activeTab === "adminhub" && user?.type === "admin" && (
         <div className="profile__panel">
-          <h3 className="profile__panel-title">🛡️ Centralized Admin Hub</h3>
-          <p style={{ color: "var(--text-secondary)", marginBottom: "1.5rem" }}>
-            Review and approve bus timing corrections submitted by contributors.
-          </p>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
+            <div>
+              <h3 className="profile__panel-title" style={{ marginBottom: "0.25rem" }}>🛡️ Centralized Admin Hub</h3>
+              <p style={{ color: "var(--text-secondary)", margin: 0 }}>
+                Review and approve bus timing corrections submitted by contributors.
+              </p>
+            </div>
+            <button 
+              onClick={() => window.open(`${API_BASE}/admin/export-feedback?roll=${user.roll_number}`, "_blank")}
+              style={{ background: "#3b82f6", color: "white", padding: "8px 16px", borderRadius: "8px", border: "none", cursor: "pointer", fontWeight: "600", fontSize: "14px", display: "flex", alignItems: "center", gap: "8px" }}
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+              Export CSV
+            </button>
+          </div>
 
           {loadingAdmin ? (
             <div className="profile__empty" style={{ margin: "20px 0" }}>Loading queue...</div>

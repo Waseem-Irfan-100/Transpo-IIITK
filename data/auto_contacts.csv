@@ -1,0 +1,7 @@
+id,name,phone,stand_location,is_verified,submitted_at,submitted_by,has_whatsapp
+1,Suresh Kumar (Valavoor Stand),+91 94471 23456,Valavoor,1,2026-07-27 11:39:16,,1
+2,Manojkumar P. (IIIT Gate),+91 98460 34567,IIITK Gate,1,2026-07-27 11:39:16,,1
+3,Biju Varghese (Nechiphuzhoor),+91 95392 45678,Nechiphuzhoor,1,2026-07-27 11:39:16,,1
+4,Thomas Chako (Pala Stand),+91 94475 56789,Pala,1,2026-07-27 11:39:16,,1
+5,Raju Auto (Night Drops),+91 97451 67890,IIITK Gate,0,2026-07-27 11:39:16,,1
+6,Ramesh,98460 34567,IIITK Gate,0,2026-08-04 13:42:56,2023bcs0100,1

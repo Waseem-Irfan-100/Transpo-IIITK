@@ -1,0 +1,13 @@
+                                                                             Now time : 9:30am                 Unnamed: 1                  Unnamed: 2                 Unnamed: 3     Unnamed: 4 Unnamed: 5
+0   my base timings are Nechiphuzhoor and valavoor timings (based on it derive other timings)                         NaN                         NaN                        NaN            NaN        NaN
+1                                                                                          NaN                        NaN                         NaN                        NaN            NaN        NaN
+2                                                                               Koothatukulam                   Ramapuram               Nechiphuzhoor                       Pala            NaN        NaN
+3                                                                                     09:30:00  9:15(private) 9:20(KSRTC)                    09:30:00  9:45(private) 9:40(KSRTC)            NaN        NaN
+4                                                                                          NaN                        NaN                         NaN                        NaN            NaN        NaN
+5                                                                                          NaN                        NaN                         NaN                        NaN            NaN        NaN
+6                                                                                         Pala              Nechiphuzhoor                   Ramapuram             Koothatukulam             NaN        NaN
+7                                                                       9:20KSRTC 9:15 private                   09:30:00  9:40 (KSRTC) 9:45(Private)                   10:30:00            NaN        NaN
+8                                                                                          NaN                        NaN                         NaN                        NaN            NaN        NaN
+9                                                                                          NaN                        NaN                         NaN                        NaN            NaN        NaN
+10                                                                                  Ernakulam                     Piravom               Koothatukulam                  Ramapuram  Nechiphuzhoor       Pala
+11                                                                                         NaN                        NaN                         NaN                        NaN       09:30:00        NaN

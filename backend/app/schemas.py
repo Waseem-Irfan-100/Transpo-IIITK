@@ -21,6 +21,9 @@ class UserLogin(BaseModel):
     roll_number: str = Field(..., max_length=150)
     password:    str = Field(..., max_length=128)
 
+class GoogleLoginRequest(BaseModel):
+    credential: str
+
 class SendOTPRequest(BaseModel):
     college_mail_id: str           = Field(..., max_length=150)
     name:            Optional[str] = Field(None, max_length=100)
@@ -47,32 +50,47 @@ class UserResponse(BaseModel):
     class Config:
         from_attributes = True
 
-# --- Schedule Schemas ---
-class ScheduleBase(BaseModel):
-    stop_name:    str = Field(..., max_length=100)
-    arrival_time: str = Field(..., max_length=10)
+# --- Bus Departure Schemas ---
+class BusDepartureBase(BaseModel):
+    time: str
+    operator: str
+    type: str
+    bus_class: Optional[str] = None
+    destination: str
+    note: Optional[str] = None
 
-class ScheduleCreate(ScheduleBase):
-    pass
-
-class Schedule(ScheduleBase):
+class BusDepartureResponse(BusDepartureBase):
     id: int
-    route_id: int
+    stop_id: str
+
+    class Config:
+        from_attributes = True
+
+# --- Bus Stop Schemas ---
+class BusStopBase(BaseModel):
+    id: str
+    name: str
+    short_name: str
+    lat: Optional[float] = None
+    lon: Optional[float] = None
+
+class BusStopResponse(BusStopBase):
+    departures: List[BusDepartureResponse] = []
 
     class Config:
         from_attributes = True
 
 # --- Route Schemas ---
-class RouteBase(BaseModel):
-    name:         str = Field(..., max_length=100)
-    route_number: str = Field(..., max_length=20)
-
-class RouteCreate(RouteBase):
-    pass
-
-class Route(RouteBase):
+class RouteResponse(BaseModel):
     id: int
-    schedules: List[Schedule] = []
+    route_id: Optional[str] = None
+    route_number: Optional[str] = None
+    name: Optional[str] = None
+    description: Optional[str] = None
+    start_stop: Optional[str] = None
+    end_stop: Optional[str] = None
+    total_trips: Optional[int] = None
+    directions: Optional[str] = None  # JSON string
 
     class Config:
         from_attributes = True
@@ -198,6 +216,7 @@ class PoolRequestCreate(BaseModel):
     departure_date: str = Field(..., max_length=20)
     departure_time: str = Field(..., max_length=50)
     distance_km: Optional[float] = 0.0
+    total_price: Optional[float] = 0.0
     driver_phone: Optional[str] = Field(None, max_length=20)
 
 class PoolInterestResponse(BaseModel):
