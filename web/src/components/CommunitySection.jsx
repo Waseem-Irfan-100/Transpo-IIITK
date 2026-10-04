@@ -74,7 +74,7 @@ function LocationInput({ label, value, onChange, placeholder, required = false }
   }, [value]);
 
   return (
-    <div className="community__form-group" style={{ position: "relative", flex: "1 1 150px" }}>
+    <div className="community__form-group" style={{ position: "relative", flex: "1 1 150px", zIndex: showDropdown ? 100 : 1 }}>
       <label style={{ display: "block", fontSize: "11px", fontWeight: "700", color: "var(--text-secondary)", marginBottom: "6px", textTransform: "uppercase", letterSpacing: "0.5px" }}>{label}</label>
       <input
         type="text"

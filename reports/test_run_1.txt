@@ -1,0 +1,60 @@
+﻿E       AssertionError: assert ['components\\Dashboard.jsx'] == []
+E         
+E         Left contains one more item: 'components\\Dashboard.jsx'
+E         Use -v to get more diff
+
+tests\test_frontend_clean.py:23: AssertionError
+________________ test_old_logic_is_gone[isNorthBoundFromPala] _________________
+
+needle = 'isNorthBoundFromPala'
+
+    @pytest.mark.parametrize("needle", ["trips_full", "resolveDepartures", "getTripEta", "mapOriginToId",
+                                        "isNorthBoundFromPala", "TRIPS_FULL"])
+    def test_old_logic_is_gone(needle):
+        hits = [os.path.relpath(p, SRC) for p, s in sources() if needle in s]
+>       assert hits == []
+E       AssertionError: assert ['components\\Dashboard.jsx'] == []
+E         
+E         Left contains one more item: 'components\\Dashboard.jsx'
+E         Use -v to get more diff
+
+tests\test_frontend_clean.py:23: AssertionError
+___________________ test_no_static_bus_timings_in_frontend ____________________
+
+    def test_no_static_bus_timings_in_frontend():
+        """A static timetable looks like many 'time: "HH:MM"' / ['HH:MM', ...] literals."""
+        bad = {}
+        for p, s in sources():
+            n = len(re.findall(r"""["'](?:[01]?\d|2[0-3]):[0-5]\d["']""", s))
+            if n > 12:
+                bad[os.path.relpath(p, SRC)] = n
+>       assert bad == {}, f"static timings found: {bad}"
+E       AssertionError: static timings found: {'data\\stops.js': 900}
+E       assert {'data\\stops.js': 900} == {}
+E         
+E         Left contains 1 more item:
+E         {'data\\stops.js': 900}
+E         Use -v to get more diff
+
+tests\test_frontend_clean.py:33: AssertionError
+_____________________ test_search_uses_backend_endpoints ______________________
+
+    def test_search_uses_backend_endpoints():
+        s = "".join(src for _, src in sources())
+>       assert "/trips/search" in s and "/trips/destinations" in s
+E       assert ('/trips/search' in 'import { useState } from "react";\nimport SplashScreen from "./components/SplashScreen";\nimport Dashboard from "./co...", operator: "KSRTC", type: "ksrtc", busClass: "LS", destination: "Ponkunnam", note: "Ponkunnam" }\n    ],\n  },\n];\n')
+
+tests\test_frontend_clean.py:38: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_acceptance_integrity.py::test_nothing_quarantined_or_unresolved
+FAILED tests/test_acceptance_source_lists.py::test_source_list_matches[nechi->pala]
+FAILED tests/test_acceptance_source_lists.py::test_source_list_matches[valavoor->pala]
+FAILED tests/test_acceptance_source_lists.py::test_source_list_matches[valavoor away]
+FAILED tests/test_frontend_clean.py::test_old_logic_is_gone[trips_full] - Ass...
+FAILED tests/test_frontend_clean.py::test_old_logic_is_gone[resolveDepartures]
+FAILED tests/test_frontend_clean.py::test_old_logic_is_gone[getTripEta] - Ass...
+FAILED tests/test_frontend_clean.py::test_old_logic_is_gone[mapOriginToId] - ...
+FAILED tests/test_frontend_clean.py::test_old_logic_is_gone[isNorthBoundFromPala]
+FAILED tests/test_frontend_clean.py::test_no_static_bus_timings_in_frontend
+FAILED tests/test_frontend_clean.py::test_search_uses_backend_endpoints - ass...
+11 failed, 54 passed in 15.38s

@@ -1,0 +1,95 @@
+stop,sheet_lat,sheet_lon,osm_lat,osm_lon,km_apart,osm_match,status
+Koothattukulam,9.8648,76.5956,9.8615955,76.5956881,0.36,"Koothattukulam, Muvattupuzha, Ernakulam, Kerala, 686662, India",in_sheet
+Ramapuram,9.7964,76.66,12.0470935,75.2647542,292.98,"Ramapuram, Payyannur Taluk, Kannur, Kerala, 670303, India",in_sheet
+Nechiphuzhoor,9.76,76.674,,,,NOT FOUND,in_sheet
+Pala,9.713,76.683,9.7130742,76.6831302,0.02,"Pala, Meenachil, Kottayam, Kerala, 686575, India",in_sheet
+Paika,9.672,76.718,9.655434,76.7224513,1.91,"Paika, Meenachil, Kottayam, Kerala, 686577, India",in_sheet
+Ponkunnam,9.6223,76.7878,9.564952,76.755683,7.28,"Ponkunnam, Kanjirappally, Kottayam, Kerala, 686519, India",in_sheet
+Kanjirappally,9.558,76.787,9.5583077,76.791361,0.48,"Kanjirappally, Kottayam, Kerala, 686507, India",in_sheet
+Mundakkayam,9.514,76.875,9.5368168,76.8855086,2.79,"Mundakkayam, Kanjirappally, Kottayam, Kerala, 686513, India",in_sheet
+Erumely,9.471,76.765,9.4813743,76.8448927,8.84,"Erumely, Kanjirappally, Kottayam, Kerala, 686509, India",in_sheet
+Peruvanthanam,9.527,77.014,9.5528013,76.9268244,9.98,"Peruvanthanam, Peerumade, Idukki, Kerala, 686513, India",in_sheet
+Kuttikkanam,9.61,77.012,9.5823102,76.970999,5.45,"Kuttikkanam, Peerumade, Idukki, Kerala, 685531, India",in_sheet
+Peermedu,9.596,76.989,,,,NOT FOUND,in_sheet
+Vandiperiyar,9.616,77.039,9.5729206,77.0918879,7.52,"Vandiperiyar, Peerumade, Idukki, Kerala, 685533, India",in_sheet
+Kumily,9.6041,77.1628,9.6067952,77.1671018,0.56,"Kumily, Peerumade, Idukki, Kerala, 685509, India",in_sheet
+Thekkady,9.5998,77.1695,9.5804995,77.181142,2.5,"Thekkady, Peerumade, Idukki, Kerala, 685536, India",in_sheet
+Anchalpetty,9.549,76.98,9.9038628,76.5172184,64.26,"Anchalpetty, Anchelpetty-Pampakuda Road, Bul Bul, Anchelpetty, Muvattupuzha, Ernakulam, Ke",in_sheet
+Kottayam,9.5916,76.5222,9.6287383,76.6455326,14.14,"Kottayam, Kerala, India",in_sheet
+Ettumanoor,9.6643,76.5627,9.6751487,76.5460114,2.19,"Ettumanoor, Ettumanur-Neendoor Road, Kottamuri, Athirampuzha, Ettumanoor, Kottayam, Kerala",in_sheet
+Ranny,9.3853,76.7849,9.3852605,76.7848789,0.0,"Ranni, Pathanamthitta, Kerala, India",in_sheet
+Vagamon,9.6878,76.9069,9.6885988,76.9068551,0.09,"Vagamon, Peerumade, Idukki, Kerala, 685503, India",in_sheet
+Elappara,9.67,77.07,9.6306232,76.9784714,10.95,"Elappara, Peerumade, Idukki, Kerala, 685501, India",in_sheet
+Kattapana,9.7562,77.1141,9.752378,77.1199962,0.77,"Kattapana area Kulam, Pallikkavala, Kattappana, Idukki, Kerala, India",in_sheet
+Thulapalli,9.55,76.83,,,,NOT FOUND,in_sheet
+Vadasserikkara,9.33,76.875,9.3407808,76.8293265,5.15,"Vadasserikkara, Ranni, Pathanamthitta, Kerala, 629662, India",in_sheet
+Maniyar,9.35,76.94,9.3396451,76.899953,4.54,"Maniyar, Manakkayam, Chittar, Konni, Pathanamthitta, Kerala, 689663, India",in_sheet
+Chittar,9.32,76.96,9.3298551,76.9258484,3.9,"Chittar, Konni, Pathanamthitta, Kerala, 689663, India",in_sheet
+Seethathode,9.3252,76.9697,9.3222151,76.9675589,0.41,"K R P M H S S Seethathode, Higher Secondary Building, chittar - angamoozhy road, Moonnukal",in_sheet
+Valavoor,9.7453,76.6442,9.7492576,76.6440418,0.44,"Valavoor, Meenachil, Kottayam, Kerala, 686635, India",in_sheet
+Uzhavoor,9.7873,76.61,9.787968,76.6107307,0.11,"Uzhavoor, Meenachil, Kottayam, Kerala, 686634, India",in_sheet
+Monippally,9.8084,76.5755,9.8100452,76.5672617,0.92,"Monippally Town, Monipally, Meenachil, Kottayam, Kerala, India",in_sheet
+Elanji,9.8349,76.5381,9.8311491,76.5443798,0.8,"Elanji, Muvattupuzha, Ernakulam, Kerala, 686665, India",in_sheet
+Piravom,9.873,76.492,9.8733689,76.4922683,0.05,"Piravom, Muvattupuzha, Ernakulam, Kerala, 686664, India",in_sheet
+Thrippunithura,9.944,76.349,9.9440256,76.3489858,0.0,"Thrippunithura, Kanayannur, Ernakulam, Kerala, 682301, India",in_sheet
+Vyttila Hub,9.969,76.321,,,,NOT FOUND,in_sheet
+Ernakulam,9.9816,76.2999,9.9837257,76.2740001,2.85,"Ernakulam, Kanayannur, Ernakulam, Kerala, 682035, India",in_sheet
+Bharananganam,9.693,76.745,9.7003362,76.7271132,2.12,"Bharananganam, Meenachil, Kottayam, Kerala, 686578, India",in_sheet
+Erattupetta,9.6877,76.7793,9.6879884,76.7797651,0.06,"Erattupetta, Meenachil, Kottayam, Kerala, 686122, India",in_sheet
+IIIT Kottayam Gate,9.778,76.649,9.7554364,76.649535,2.51,"IIIT Kottayam, Road in Valavoor, Punnathanam Colony, Valavoor, Meenachil, Kottayam, Kerala",in_sheet
+Muvattupuzha,9.9885,76.5784,9.9831493,76.5781613,0.6,"Muvattupuzha, Ernakulam, Kerala, 686661, India",in_sheet
+Perumbavoor,10.108,76.478,10.1147548,76.4778152,0.75,"Perumbavoor, Kunnathunad, Ernakulam, Kerala, 683500, India",in_sheet
+Aluva,10.1073,76.3572,10.1077682,76.3568532,0.06,"Aluva, Ernakulam, Kerala, 683101, India",in_sheet
+Angamaly,10.1962,76.3877,10.1910284,76.3874109,0.58,"Angamaly, Aluva, Ernakulam, Kerala, 683572, India",in_sheet
+Chalakudy,10.3001,76.3335,10.3041869,76.3371037,0.6,"Chalakudy, Chalakkudy, Thrissur, Kerala, 680307, India",in_sheet
+Puthukkad,10.265,76.387,10.4211864,76.2703426,21.55,"Puthukkad, Mukundapuram, Thrissur, Kerala, 680301, India",in_sheet
+Thrissur,10.5276,76.2144,10.5270099,76.214621,0.07,"Thrissur, Kerala, 680001, India",in_sheet
+Kunnamkulam,10.6432,76.0774,10.6548692,76.0958782,2.4,"Kunnamkulam, Thrissur, Kerala, India",in_sheet
+Guruvayoor,10.5943,76.0409,10.5925345,76.0339271,0.79,"Guruvayoor, Manikandeswaram, Chavakkad, Thrissur, Kerala, India",in_sheet
+Kozhikode,11.2588,75.7804,11.2450558,75.7754716,1.62,"Kozhikode, Kerala, 673001, India",in_sheet
+Kozhikode University,11.175,75.85,11.1364101,75.8904494,6.16,"University of Calicut, Calicut University - Puthur Pallikkal Road, Puthur Pallikkal, Palli",in_sheet
+Koyilandy,11.4414,75.7189,11.4383564,75.696891,2.42,"Koyilandy, Koyilandi, Kozhikode, Kerala, 673300, India",in_sheet
+Vadakara,11.6048,75.5897,11.593818,75.5872715,1.25,"Vadakara, Railway Station Road, Vadakara, Kozhikode, Kerala, 670109, India",in_sheet
+Thalassery,11.7489,75.4918,11.7538929,75.4923063,0.56,"Thalassery, Railway station Road, Kuyyali, Thalassery, Kannur, Kerala, 670100, India",in_sheet
+Kuthuparamba,11.8155,75.5738,11.7669395,75.6151844,7.03,"Kuthuparamba, Kunnothuparamba, Thalassery, Kannur, Kerala, India",in_sheet
+Mattannur,11.9288,75.5707,11.9307557,75.5712639,0.23,"Mattannur, Thalassery, Kannur, Kerala, 670702, India",in_sheet
+Iritty,11.983,75.638,11.9773119,75.7231637,9.29,"Iritty, Kannur, Kerala, India",in_sheet
+Payyavoor,12.005,75.584,12.0627272,75.5807875,6.43,"Payyavoor, Taliparamba, Kannur, Kerala, 670633, India",in_sheet
+Chandanakampara,11.91,75.648,12.1078197,75.6238711,22.15,"Chandanakampara, Taliparamba, Kannur, Kerala, India",in_sheet
+Nadakkavu,11.27,75.81,9.8981453,76.3688981,164.32,"Nadakkavu, Kanayannur, Ernakulam, Kerala, 682307, India",in_sheet
+Arakkunnam,10.059,76.59,9.8865406,76.4293609,26.02,"Arakkunnam, Kanayannur, Ernakulam, Kerala, 682313, India",in_sheet
+Changaramkulam,10.464,76.212,10.7346661,76.0291242,36.13,"Changaramkulam, Ponnani, Malappuram, Kerala, 679574, India",in_sheet
+Edappal,10.776,76.018,10.7837932,76.0077904,1.41,"Edappal, Ponnani, Malappuram, Kerala, 679576, India",in_sheet
+Kuttipuram,10.9,75.933,9.0893828,76.5670632,212.97,"kuttipuram, Puthiyakavu - Chakuvally Road, Aramathumadom, Thazhava, Karunagappally, Kollam",in_sheet
+Valanchery,10.868,76.004,10.8878197,76.0732252,7.87,"Valanchery, Tirur, Malappuram, Kerala, 676552, India",in_sheet
+Kottakkal,11.002,76.023,11.0004806,76.004758,2.0,"Kottakkal, Ernad, Malappuram, Kerala, 676503, India",in_sheet
+Varapuzha,10.125,76.229,10.0788237,76.2746268,7.16,"Varapuzha, Varappuzha, Thirumuppam, Paravur, Ernakulam, Kerala, 683517, India",in_sheet
+Paravoor North,10.2153,76.2171,10.1367867,76.2322769,8.89,"Government Ayurveda  Hospital North Paravoor, New National Highway, Neeleeshwaram, Kaithar",in_sheet
+Kodungallur,10.231,76.202,10.2276837,76.1971531,0.65,"Kodungallur, Thrissur, Kerala, 680664, India",in_sheet
+Triprayar,10.4075,76.0938,10.4171005,76.1061174,1.72,"Triprayar Center, Thriprayar, Chavakkad, Thrissur, Kerala, India",in_sheet
+Ponnani,10.7748,75.9224,10.7800691,75.9189338,0.7,"Ponnani, Malappuram, Kerala, 679577, India",in_sheet
+Tirur,10.9116,75.9229,10.9166828,75.923986,0.58,"Tirur, Malappuram, Kerala, 676101, India",in_sheet
+Tanur,10.9869,75.8615,10.9783391,75.8763569,1.88,"Tanur, Tirur, Malappuram, Kerala, 676302, India",in_sheet
+Parappanangadi,11.0575,75.8498,11.0507863,75.8640002,1.72,"Parappanangadi, Tirurangadi, Malappuram, Kerala, India",in_sheet
+"High Court, Kochi",9.9785,76.2946,,,,NOT FOUND,in_sheet
+Amrutha Hospital,9.964,76.31,,,,NOT FOUND,in_sheet
+Vaikom,9.7532,76.3929,9.7497841,76.3926003,0.38,"Vaikom, Kottayam, Kerala, 686141, India",in_sheet
+Palakkad,10.7867,76.6548,10.7873692,76.4742172,19.73,"Palakkad, Kerala, India",in_sheet
+Kannur,11.8745,75.3704,11.8763836,75.3737973,0.42,"Kannur, Kerala, 670004, India",in_sheet
+Pathanamthitta,9.2648,76.787,9.2780841,76.9737443,20.55,"Pathanamthitta, Kerala, India",in_sheet
+Sultan Bathery,11.6633,76.2601,11.6631885,76.259553,0.06,"Sultan Bathery, Sulthanbathery, Wayanad, Kerala, 673592, India",in_sheet
+Mannarkkad,10.9922,76.4685,10.9928999,76.45686,1.27,"Mannarkkad, Mannarkad, Palakkad, Kerala, 678582, India",in_sheet
+Anaikatti,11.02,76.721,11.1414881,76.7189923,13.51,"Velliangadu to Anaikatti Road, Mannarkad, Palakkad, Kerala, 678741, India",in_sheet
+Thamarassery,11.4218,75.9093,11.4183747,76.0190597,11.97,"Thamarassery, Kozhikode, Kerala, India",in_sheet
+Adivaram,11.49,75.97,11.4849767,76.0126133,4.68,"Adivaram, Thamarassery, Kozhikode, Kerala, 673586, India",in_sheet
+Vythiri,11.547,76.044,11.5560885,76.038922,1.15,"Vythiri, Wayanad, Kerala, India",in_sheet
+Kalpetta,11.6088,76.0824,11.610278,76.08281,0.17,"Kalpetta, Vythiri, Wayanad, Kerala, 673121, India",in_sheet
+Uthimoodu,9.41,76.72,9.3320453,76.7949585,11.95,"Uthimoodu, Ranni, Pathanamthitta, Kerala, 689672, India",in_sheet
+Perikkalloor,11.62,76.19,11.8628255,76.1492135,27.36,"Perikkalloor, Sulthanbathery, Wayanad, Kerala, 673549, India",in_sheet
+Agali,,,11.1057095,76.6547629,,"Agali, Mannarkad, Palakkad, Kerala, 678581, India",missing_from_sheet
+Chottanikara,,,9.9325731,76.3897587,,"Chottanikkara, Ernakulam, Kanayannur, Ernakulam, Kerala, 682312, India",missing_from_sheet
+Teekoy,,,9.6993383,76.8166368,,"Teekoy, Meenachil, Kottayam, Kerala, 686580, India",missing_from_sheet
+Thavalam,,,11.0871239,76.5934147,,"Thavalam, Mannarkad, Palakkad, Kerala, 678589, India",missing_from_sheet
+Thiruvankulam,,,9.9434669,76.373653,,"Thiruvankulam, Kanayannur, Ernakulam, Kerala, 682305, India",missing_from_sheet
+Vadakkencherry,,,10.5905075,76.4840494,,"vadakkencherry, Vadakkenchery-Kizhakkencherry Road, Kizhakkencherry, Alathur, Palakkad, Ke",missing_from_sheet
+Vettikkal,,,9.9145949,76.4214193,,"Vettikkal, Vettikal- Piravom Road, Vettickal, Mulanthuruthy, Kanayannur, Ernakulam, Kerala",missing_from_sheet

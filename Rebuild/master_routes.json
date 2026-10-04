@@ -1,0 +1,1746 @@
+{
+ "corridors": {
+  "C01 Nechiphuzhoor corridor": [
+   "Koothattukulam",
+   "Ramapuram",
+   "Nechiphuzhoor",
+   "Pala"
+  ],
+  "C02 Valavoor corridor": [
+   "Pala",
+   "Valavoor",
+   "Uzhavoor",
+   "Koothattukulam"
+  ],
+  "C03 Ernakulam via Piravom (Route 3)": [
+   "Ernakulam",
+   "Vyttila",
+   "Thrippunithura",
+   "Piravom",
+   "Koothattukulam"
+  ],
+  "C04 Ernakulam via Uzhavoor (Route 2/4)": [
+   "Uzhavoor",
+   "Monippally",
+   "Elanji",
+   "Piravom"
+  ],
+  "C05 Thrissur extension (Route 1 north)": [
+   "Koothattukulam",
+   "Muvattupuzha",
+   "Perumbavoor",
+   "Angamaly",
+   "Chalakudy",
+   "Thrissur"
+  ],
+  "C06 Palakkad / Anaikatti extension": [
+   "Thrissur",
+   "Vadakkencherry",
+   "Palakkad",
+   "Mannarkkad",
+   "Thavalam",
+   "Agali",
+   "Anaikatti"
+  ],
+  "C07 Kozhikode / Wayanad extension": [
+   "Thrissur",
+   "Kozhikode",
+   "Thamarassery",
+   "Adivaram",
+   "Vythiri",
+   "Kalpetta",
+   "Sultan Bathery"
+  ],
+  "C08 Guruvayoor extension": [
+   "Vyttila",
+   "Ernakulam",
+   "Varapuzha",
+   "Paravoor North",
+   "Kodungallur",
+   "Triprayar",
+   "Guruvayoor"
+  ],
+  "C09 Coastal: Guruvayoor to Kannur": [
+   "Guruvayoor",
+   "Ponnani",
+   "Tirur",
+   "Tanur",
+   "Parappanangadi",
+   "Kozhikode University",
+   "Kozhikode",
+   "Kannur"
+  ],
+  "C10 Triprayar to Thrissur": [
+   "Triprayar",
+   "Thrissur"
+  ],
+  "C11 Kottayam branch": [
+   "Pala",
+   "Ettumanoor",
+   "Kottayam"
+  ],
+  "C12 Kumily / Thekkady branch": [
+   "Pala",
+   "Paika",
+   "Ponkunnam",
+   "Kanjirappally",
+   "Mundakkayam",
+   "Peruvanthanam",
+   "Kuttikkanam",
+   "Peermedu",
+   "Vandiperiyar",
+   "Kumily",
+   "Thekkady"
+  ],
+  "C13 Erumely / Ranny branch": [
+   "Ponkunnam",
+   "Kanjirappally",
+   "Erumely",
+   "Ranny",
+   "Pathanamthitta"
+  ],
+  "C14 Thulapalli spur": [
+   "Erumely",
+   "Thulapalli"
+  ],
+  "C15 Seethathode spur": [
+   "Ranny",
+   "Vadasserikkara",
+   "Maniyar",
+   "Chittar",
+   "Seethathode"
+  ],
+  "C16 Kattappana branch": [
+   "Pala",
+   "Bharananganam",
+   "Erattupetta",
+   "Vagamon",
+   "Elappara",
+   "Kattapana"
+  ],
+  "C17 Vaikom spur": [
+   "Uzhavoor",
+   "Vaikom"
+  ],
+  "C18 IIITK Gate link": [
+   "Pala",
+   "Valavoor",
+   "IIIT Kottayam Gate",
+   "Ramapuram"
+  ],
+  "C15b Pathanamthitta - Seethathode link": [
+   "Pathanamthitta",
+   "Seethathode"
+  ],
+  "C12b Pala - Ponkunnam direct (no Paika)": [
+   "Pala",
+   "Ponkunnam"
+  ],
+  "C13b Ponkunnam - Erumely direct (no Kanjirappally)": [
+   "Ponkunnam",
+   "Erumely"
+  ]
+ },
+ "gaps": [
+  {
+   "a": "Koothattukulam",
+   "b": "Ramapuram",
+   "minutes": 20,
+   "basis": "USER"
+  },
+  {
+   "a": "Nechiphuzhoor",
+   "b": "Ramapuram",
+   "minutes": 15,
+   "basis": "USER (conflict)"
+  },
+  {
+   "a": "Nechiphuzhoor",
+   "b": "Pala",
+   "minutes": 15,
+   "basis": "USER"
+  },
+  {
+   "a": "Pala",
+   "b": "Valavoor",
+   "minutes": 15,
+   "basis": "USER"
+  },
+  {
+   "a": "Uzhavoor",
+   "b": "Valavoor",
+   "minutes": 10,
+   "basis": "USER"
+  },
+  {
+   "a": "Koothattukulam",
+   "b": "Uzhavoor",
+   "minutes": 30,
+   "basis": "USER"
+  },
+  {
+   "a": "Ernakulam",
+   "b": "Vyttila",
+   "minutes": 5,
+   "basis": "USER"
+  },
+  {
+   "a": "Thrippunithura",
+   "b": "Vyttila",
+   "minutes": 20,
+   "basis": "USER"
+  },
+  {
+   "a": "Piravom",
+   "b": "Thrippunithura",
+   "minutes": 30,
+   "basis": "USER"
+  },
+  {
+   "a": "Koothattukulam",
+   "b": "Piravom",
+   "minutes": 20,
+   "basis": "USER"
+  },
+  {
+   "a": "Monippally",
+   "b": "Uzhavoor",
+   "minutes": 10,
+   "basis": "USER"
+  },
+  {
+   "a": "Elanji",
+   "b": "Monippally",
+   "minutes": 10,
+   "basis": "USER"
+  },
+  {
+   "a": "Elanji",
+   "b": "Piravom",
+   "minutes": 20,
+   "basis": "USER"
+  },
+  {
+   "a": "Koothattukulam",
+   "b": "Muvattupuzha",
+   "minutes": 20,
+   "basis": "USER"
+  },
+  {
+   "a": "Muvattupuzha",
+   "b": "Perumbavoor",
+   "minutes": 25,
+   "basis": "USER"
+  },
+  {
+   "a": "Angamaly",
+   "b": "Perumbavoor",
+   "minutes": 30,
+   "basis": "USER"
+  },
+  {
+   "a": "Angamaly",
+   "b": "Chalakudy",
+   "minutes": 20,
+   "basis": "USER"
+  },
+  {
+   "a": "Chalakudy",
+   "b": "Thrissur",
+   "minutes": 85,
+   "basis": "USER"
+  },
+  {
+   "a": "Thrissur",
+   "b": "Vadakkencherry",
+   "minutes": 50,
+   "basis": "USER"
+  },
+  {
+   "a": "Palakkad",
+   "b": "Vadakkencherry",
+   "minutes": 75,
+   "basis": "USER"
+  },
+  {
+   "a": "Mannarkkad",
+   "b": "Palakkad",
+   "minutes": 65,
+   "basis": "USER"
+  },
+  {
+   "a": "Mannarkkad",
+   "b": "Thavalam",
+   "minutes": 55,
+   "basis": "USER"
+  },
+  {
+   "a": "Agali",
+   "b": "Thavalam",
+   "minutes": 35,
+   "basis": "USER"
+  },
+  {
+   "a": "Agali",
+   "b": "Anaikatti",
+   "minutes": 40,
+   "basis": "USER"
+  },
+  {
+   "a": "Kozhikode",
+   "b": "Thrissur",
+   "minutes": 255,
+   "basis": "USER"
+  },
+  {
+   "a": "Kozhikode",
+   "b": "Thamarassery",
+   "minutes": 45,
+   "basis": "USER"
+  },
+  {
+   "a": "Adivaram",
+   "b": "Thamarassery",
+   "minutes": 20,
+   "basis": "USER"
+  },
+  {
+   "a": "Adivaram",
+   "b": "Vythiri",
+   "minutes": 35,
+   "basis": "USER"
+  },
+  {
+   "a": "Kalpetta",
+   "b": "Vythiri",
+   "minutes": 20,
+   "basis": "USER"
+  },
+  {
+   "a": "Kalpetta",
+   "b": "Sultan Bathery",
+   "minutes": 35,
+   "basis": "USER"
+  },
+  {
+   "a": "Ernakulam",
+   "b": "Varapuzha",
+   "minutes": 15,
+   "basis": "EXCEL modal (CONFLICT)"
+  },
+  {
+   "a": "Paravoor North",
+   "b": "Varapuzha",
+   "minutes": 25,
+   "basis": "USER"
+  },
+  {
+   "a": "Kodungallur",
+   "b": "Paravoor North",
+   "minutes": 20,
+   "basis": "USER"
+  },
+  {
+   "a": "Kodungallur",
+   "b": "Triprayar",
+   "minutes": 55,
+   "basis": "USER"
+  },
+  {
+   "a": "Guruvayoor",
+   "b": "Triprayar",
+   "minutes": 50,
+   "basis": "USER"
+  },
+  {
+   "a": "Guruvayoor",
+   "b": "Ponnani",
+   "minutes": 60,
+   "basis": "EXCEL (consistent)"
+  },
+  {
+   "a": "Ponnani",
+   "b": "Tirur",
+   "minutes": 30,
+   "basis": "EXCEL (consistent)"
+  },
+  {
+   "a": "Tanur",
+   "b": "Tirur",
+   "minutes": 20,
+   "basis": "EXCEL (consistent)"
+  },
+  {
+   "a": "Parappanangadi",
+   "b": "Tanur",
+   "minutes": 15,
+   "basis": "EXCEL (consistent)"
+  },
+  {
+   "a": "Kozhikode University",
+   "b": "Parappanangadi",
+   "minutes": 20,
+   "basis": "EXCEL (consistent)"
+  },
+  {
+   "a": "Kozhikode",
+   "b": "Kozhikode University",
+   "minutes": 45,
+   "basis": "EXCEL modal (CONFLICT)"
+  },
+  {
+   "a": "Kannur",
+   "b": "Kozhikode",
+   "minutes": 150,
+   "basis": "USER"
+  },
+  {
+   "a": "Thrissur",
+   "b": "Triprayar",
+   "minutes": 35,
+   "basis": "EXCEL (consistent)"
+  },
+  {
+   "a": "Ettumanoor",
+   "b": "Pala",
+   "minutes": 30,
+   "basis": "EXCEL (consistent)"
+  },
+  {
+   "a": "Ettumanoor",
+   "b": "Kottayam",
+   "minutes": 30,
+   "basis": "EXCEL (consistent)"
+  },
+  {
+   "a": "Paika",
+   "b": "Pala",
+   "minutes": 30,
+   "basis": "EXCEL modal (CONFLICT)"
+  },
+  {
+   "a": "Paika",
+   "b": "Ponkunnam",
+   "minutes": 30,
+   "basis": "EXCEL modal (CONFLICT)"
+  },
+  {
+   "a": "Kanjirappally",
+   "b": "Ponkunnam",
+   "minutes": 20,
+   "basis": "EXCEL modal (CONFLICT)"
+  },
+  {
+   "a": "Kanjirappally",
+   "b": "Mundakkayam",
+   "minutes": 30,
+   "basis": "EXCEL (consistent)"
+  },
+  {
+   "a": "Mundakkayam",
+   "b": "Peruvanthanam",
+   "minutes": 10,
+   "basis": "EXCEL (consistent)"
+  },
+  {
+   "a": "Kuttikkanam",
+   "b": "Peruvanthanam",
+   "minutes": 20,
+   "basis": "EXCEL (consistent)"
+  },
+  {
+   "a": "Kuttikkanam",
+   "b": "Peermedu",
+   "minutes": 15,
+   "basis": "EXCEL (consistent)"
+  },
+  {
+   "a": "Peermedu",
+   "b": "Vandiperiyar",
+   "minutes": 25,
+   "basis": "EXCEL (consistent)"
+  },
+  {
+   "a": "Kumily",
+   "b": "Vandiperiyar",
+   "minutes": 35,
+   "basis": "EXCEL (consistent)"
+  },
+  {
+   "a": "Kumily",
+   "b": "Thekkady",
+   "minutes": 0,
+   "basis": "EXCEL (consistent)"
+  },
+  {
+   "a": "Erumely",
+   "b": "Kanjirappally",
+   "minutes": 25,
+   "basis": "EXCEL modal (CONFLICT)"
+  },
+  {
+   "a": "Erumely",
+   "b": "Ranny",
+   "minutes": 30,
+   "basis": "EXCEL modal (CONFLICT)"
+  },
+  {
+   "a": "Pathanamthitta",
+   "b": "Ranny",
+   "minutes": 30,
+   "basis": "EXCEL (consistent)"
+  },
+  {
+   "a": "Erumely",
+   "b": "Thulapalli",
+   "minutes": 30,
+   "basis": "EXCEL (consistent)"
+  },
+  {
+   "a": "Ranny",
+   "b": "Vadasserikkara",
+   "minutes": 25,
+   "basis": "EXCEL (consistent)"
+  },
+  {
+   "a": "Maniyar",
+   "b": "Vadasserikkara",
+   "minutes": 30,
+   "basis": "EXCEL (consistent)"
+  },
+  {
+   "a": "Chittar",
+   "b": "Maniyar",
+   "minutes": 10,
+   "basis": "EXCEL (consistent)"
+  },
+  {
+   "a": "Chittar",
+   "b": "Seethathode",
+   "minutes": 10,
+   "basis": "EXCEL (consistent)"
+  },
+  {
+   "a": "Bharananganam",
+   "b": "Pala",
+   "minutes": 15,
+   "basis": "EXCEL (consistent)"
+  },
+  {
+   "a": "Bharananganam",
+   "b": "Erattupetta",
+   "minutes": 15,
+   "basis": "USER"
+  },
+  {
+   "a": "Erattupetta",
+   "b": "Vagamon",
+   "minutes": 25,
+   "basis": "USER"
+  },
+  {
+   "a": "Elappara",
+   "b": "Vagamon",
+   "minutes": 90,
+   "basis": "USER"
+  },
+  {
+   "a": "Elappara",
+   "b": "Kattapana",
+   "minutes": 115,
+   "basis": "USER"
+  },
+  {
+   "a": "Uzhavoor",
+   "b": "Vaikom",
+   "minutes": 50,
+   "basis": "USER"
+  },
+  {
+   "a": "IIIT Kottayam Gate",
+   "b": "Valavoor",
+   "minutes": 5,
+   "basis": "USER"
+  },
+  {
+   "a": "IIIT Kottayam Gate",
+   "b": "Ramapuram",
+   "minutes": 15,
+   "basis": "USER"
+  },
+  {
+   "a": "Pathanamthitta",
+   "b": "Seethathode",
+   "minutes": 45,
+   "basis": "EXCEL (consistent)"
+  },
+  {
+   "a": "Pala",
+   "b": "Ponkunnam",
+   "minutes": 20,
+   "basis": "EXCEL modal (CONFLICT)"
+  },
+  {
+   "a": "Erumely",
+   "b": "Ponkunnam",
+   "minutes": 30,
+   "basis": "EXCEL (consistent)"
+  }
+ ],
+ "route_maps": {
+  "T01 Ernakulam - Pala via Piravom, Koothattukulam, Nechiphuzhoor (Route 3)": [
+   {
+    "stop": "Ernakulam",
+    "offset_min": 0
+   },
+   {
+    "stop": "Vyttila",
+    "offset_min": 5
+   },
+   {
+    "stop": "Thrippunithura",
+    "offset_min": 25
+   },
+   {
+    "stop": "Piravom",
+    "offset_min": 55
+   },
+   {
+    "stop": "Koothattukulam",
+    "offset_min": 75
+   },
+   {
+    "stop": "Ramapuram",
+    "offset_min": 95
+   },
+   {
+    "stop": "Nechiphuzhoor",
+    "offset_min": 110
+   },
+   {
+    "stop": "Pala",
+    "offset_min": 125
+   }
+  ],
+  "T02 Ernakulam - Pala via Piravom, Elanji, Uzhavoor, Valavoor (Route 2/4)": [
+   {
+    "stop": "Ernakulam",
+    "offset_min": 0
+   },
+   {
+    "stop": "Vyttila",
+    "offset_min": 5
+   },
+   {
+    "stop": "Thrippunithura",
+    "offset_min": 25
+   },
+   {
+    "stop": "Piravom",
+    "offset_min": 55
+   },
+   {
+    "stop": "Elanji",
+    "offset_min": 75
+   },
+   {
+    "stop": "Monippally",
+    "offset_min": 85
+   },
+   {
+    "stop": "Uzhavoor",
+    "offset_min": 95
+   },
+   {
+    "stop": "Valavoor",
+    "offset_min": 105
+   },
+   {
+    "stop": "Pala",
+    "offset_min": 120
+   }
+  ],
+  "T03 Koothattukulam - Pala via Ramapuram, Nechiphuzhoor": [
+   {
+    "stop": "Koothattukulam",
+    "offset_min": 0
+   },
+   {
+    "stop": "Ramapuram",
+    "offset_min": 20
+   },
+   {
+    "stop": "Nechiphuzhoor",
+    "offset_min": 35
+   },
+   {
+    "stop": "Pala",
+    "offset_min": 50
+   }
+  ],
+  "T04 Koothattukulam - Pala via Uzhavoor, Valavoor": [
+   {
+    "stop": "Koothattukulam",
+    "offset_min": 0
+   },
+   {
+    "stop": "Uzhavoor",
+    "offset_min": 30
+   },
+   {
+    "stop": "Valavoor",
+    "offset_min": 40
+   },
+   {
+    "stop": "Pala",
+    "offset_min": 55
+   }
+  ],
+  "T05 Thrissur - Pala via Chalakudy ... Koothattukulam, Nechiphuzhoor": [
+   {
+    "stop": "Thrissur",
+    "offset_min": 0
+   },
+   {
+    "stop": "Chalakudy",
+    "offset_min": 85
+   },
+   {
+    "stop": "Angamaly",
+    "offset_min": 105
+   },
+   {
+    "stop": "Perumbavoor",
+    "offset_min": 135
+   },
+   {
+    "stop": "Muvattupuzha",
+    "offset_min": 160
+   },
+   {
+    "stop": "Koothattukulam",
+    "offset_min": 180
+   },
+   {
+    "stop": "Ramapuram",
+    "offset_min": 200
+   },
+   {
+    "stop": "Nechiphuzhoor",
+    "offset_min": 215
+   },
+   {
+    "stop": "Pala",
+    "offset_min": 230
+   }
+  ],
+  "T06 Anaikatti - Palakkad - Thrissur - Pala": [
+   {
+    "stop": "Anaikatti",
+    "offset_min": 0
+   },
+   {
+    "stop": "Agali",
+    "offset_min": 40
+   },
+   {
+    "stop": "Thavalam",
+    "offset_min": 75
+   },
+   {
+    "stop": "Mannarkkad",
+    "offset_min": 130
+   },
+   {
+    "stop": "Palakkad",
+    "offset_min": 195
+   },
+   {
+    "stop": "Vadakkencherry",
+    "offset_min": 270
+   },
+   {
+    "stop": "Thrissur",
+    "offset_min": 320
+   },
+   {
+    "stop": "Chalakudy",
+    "offset_min": 405
+   },
+   {
+    "stop": "Angamaly",
+    "offset_min": 425
+   },
+   {
+    "stop": "Perumbavoor",
+    "offset_min": 455
+   },
+   {
+    "stop": "Muvattupuzha",
+    "offset_min": 480
+   },
+   {
+    "stop": "Koothattukulam",
+    "offset_min": 500
+   },
+   {
+    "stop": "Ramapuram",
+    "offset_min": 520
+   },
+   {
+    "stop": "Nechiphuzhoor",
+    "offset_min": 535
+   },
+   {
+    "stop": "Pala",
+    "offset_min": 550
+   }
+  ],
+  "T07 Sultan Bathery - Kozhikode - Thrissur - Pala": [
+   {
+    "stop": "Sultan Bathery",
+    "offset_min": 0
+   },
+   {
+    "stop": "Kalpetta",
+    "offset_min": 35
+   },
+   {
+    "stop": "Vythiri",
+    "offset_min": 55
+   },
+   {
+    "stop": "Adivaram",
+    "offset_min": 90
+   },
+   {
+    "stop": "Thamarassery",
+    "offset_min": 110
+   },
+   {
+    "stop": "Kozhikode",
+    "offset_min": 155
+   },
+   {
+    "stop": "Thrissur",
+    "offset_min": 410
+   },
+   {
+    "stop": "Chalakudy",
+    "offset_min": 495
+   },
+   {
+    "stop": "Angamaly",
+    "offset_min": 515
+   },
+   {
+    "stop": "Perumbavoor",
+    "offset_min": 545
+   },
+   {
+    "stop": "Muvattupuzha",
+    "offset_min": 570
+   },
+   {
+    "stop": "Koothattukulam",
+    "offset_min": 590
+   },
+   {
+    "stop": "Ramapuram",
+    "offset_min": 610
+   },
+   {
+    "stop": "Nechiphuzhoor",
+    "offset_min": 625
+   },
+   {
+    "stop": "Pala",
+    "offset_min": 640
+   }
+  ],
+  "T08 Koothattukulam - Pala - Kottayam via Nechiphuzhoor": [
+   {
+    "stop": "Koothattukulam",
+    "offset_min": 0
+   },
+   {
+    "stop": "Ramapuram",
+    "offset_min": 20
+   },
+   {
+    "stop": "Nechiphuzhoor",
+    "offset_min": 35
+   },
+   {
+    "stop": "Pala",
+    "offset_min": 50
+   },
+   {
+    "stop": "Ettumanoor",
+    "offset_min": 80
+   },
+   {
+    "stop": "Kottayam",
+    "offset_min": 110
+   }
+  ],
+  "T09 Koothattukulam - Pala - Kumily/Thekkady via Nechiphuzhoor": [
+   {
+    "stop": "Koothattukulam",
+    "offset_min": 0
+   },
+   {
+    "stop": "Ramapuram",
+    "offset_min": 20
+   },
+   {
+    "stop": "Nechiphuzhoor",
+    "offset_min": 35
+   },
+   {
+    "stop": "Pala",
+    "offset_min": 50
+   },
+   {
+    "stop": "Paika",
+    "offset_min": 80
+   },
+   {
+    "stop": "Ponkunnam",
+    "offset_min": 110
+   },
+   {
+    "stop": "Kanjirappally",
+    "offset_min": 130
+   },
+   {
+    "stop": "Mundakkayam",
+    "offset_min": 160
+   },
+   {
+    "stop": "Peruvanthanam",
+    "offset_min": 170
+   },
+   {
+    "stop": "Kuttikkanam",
+    "offset_min": 190
+   },
+   {
+    "stop": "Peermedu",
+    "offset_min": 205
+   },
+   {
+    "stop": "Vandiperiyar",
+    "offset_min": 230
+   },
+   {
+    "stop": "Kumily",
+    "offset_min": 265
+   },
+   {
+    "stop": "Thekkady",
+    "offset_min": 265
+   }
+  ],
+  "T10 Koothattukulam - Pala - Kumily/Thekkady via Valavoor": [
+   {
+    "stop": "Koothattukulam",
+    "offset_min": 0
+   },
+   {
+    "stop": "Uzhavoor",
+    "offset_min": 30
+   },
+   {
+    "stop": "Valavoor",
+    "offset_min": 40
+   },
+   {
+    "stop": "Pala",
+    "offset_min": 55
+   },
+   {
+    "stop": "Paika",
+    "offset_min": 85
+   },
+   {
+    "stop": "Ponkunnam",
+    "offset_min": 115
+   },
+   {
+    "stop": "Kanjirappally",
+    "offset_min": 135
+   },
+   {
+    "stop": "Mundakkayam",
+    "offset_min": 165
+   },
+   {
+    "stop": "Peruvanthanam",
+    "offset_min": 175
+   },
+   {
+    "stop": "Kuttikkanam",
+    "offset_min": 195
+   },
+   {
+    "stop": "Peermedu",
+    "offset_min": 210
+   },
+   {
+    "stop": "Vandiperiyar",
+    "offset_min": 235
+   },
+   {
+    "stop": "Kumily",
+    "offset_min": 270
+   },
+   {
+    "stop": "Thekkady",
+    "offset_min": 270
+   }
+  ],
+  "T11 Koothattukulam - Pala - Pathanamthitta/Seethathode via Nechiphuzhoor": [
+   {
+    "stop": "Koothattukulam",
+    "offset_min": 0
+   },
+   {
+    "stop": "Ramapuram",
+    "offset_min": 20
+   },
+   {
+    "stop": "Nechiphuzhoor",
+    "offset_min": 35
+   },
+   {
+    "stop": "Pala",
+    "offset_min": 50
+   },
+   {
+    "stop": "Ponkunnam",
+    "offset_min": 70
+   },
+   {
+    "stop": "Kanjirappally",
+    "offset_min": 90
+   },
+   {
+    "stop": "Erumely",
+    "offset_min": 115
+   },
+   {
+    "stop": "Ranny",
+    "offset_min": 145
+   },
+   {
+    "stop": "Pathanamthitta",
+    "offset_min": 175
+   },
+   {
+    "stop": "Seethathode",
+    "offset_min": 220
+   }
+  ],
+  "T12 Koothattukulam - Pala - Ranny - Seethathode (Chittar) via Nechiphuzhoor": [
+   {
+    "stop": "Koothattukulam",
+    "offset_min": 0
+   },
+   {
+    "stop": "Ramapuram",
+    "offset_min": 20
+   },
+   {
+    "stop": "Nechiphuzhoor",
+    "offset_min": 35
+   },
+   {
+    "stop": "Pala",
+    "offset_min": 50
+   },
+   {
+    "stop": "Ponkunnam",
+    "offset_min": 70
+   },
+   {
+    "stop": "Kanjirappally",
+    "offset_min": 90
+   },
+   {
+    "stop": "Erumely",
+    "offset_min": 115
+   },
+   {
+    "stop": "Ranny",
+    "offset_min": 145
+   },
+   {
+    "stop": "Vadasserikkara",
+    "offset_min": 170
+   },
+   {
+    "stop": "Maniyar",
+    "offset_min": 200
+   },
+   {
+    "stop": "Chittar",
+    "offset_min": 210
+   },
+   {
+    "stop": "Seethathode",
+    "offset_min": 220
+   }
+  ],
+  "T13 Koothattukulam - Pala - Thulapalli via Nechiphuzhoor": [
+   {
+    "stop": "Koothattukulam",
+    "offset_min": 0
+   },
+   {
+    "stop": "Ramapuram",
+    "offset_min": 20
+   },
+   {
+    "stop": "Nechiphuzhoor",
+    "offset_min": 35
+   },
+   {
+    "stop": "Pala",
+    "offset_min": 50
+   },
+   {
+    "stop": "Ponkunnam",
+    "offset_min": 70
+   },
+   {
+    "stop": "Kanjirappally",
+    "offset_min": 90
+   },
+   {
+    "stop": "Erumely",
+    "offset_min": 115
+   },
+   {
+    "stop": "Thulapalli",
+    "offset_min": 145
+   }
+  ],
+  "T14 Koothattukulam - Pala - Kattapana via Nechiphuzhoor": [
+   {
+    "stop": "Koothattukulam",
+    "offset_min": 0
+   },
+   {
+    "stop": "Ramapuram",
+    "offset_min": 20
+   },
+   {
+    "stop": "Nechiphuzhoor",
+    "offset_min": 35
+   },
+   {
+    "stop": "Pala",
+    "offset_min": 50
+   },
+   {
+    "stop": "Bharananganam",
+    "offset_min": 65
+   },
+   {
+    "stop": "Erattupetta",
+    "offset_min": 80
+   },
+   {
+    "stop": "Vagamon",
+    "offset_min": 105
+   },
+   {
+    "stop": "Elappara",
+    "offset_min": 195
+   },
+   {
+    "stop": "Kattapana",
+    "offset_min": 310
+   }
+  ],
+  "T15 Koothattukulam - Pala - Kattapana via Valavoor": [
+   {
+    "stop": "Koothattukulam",
+    "offset_min": 0
+   },
+   {
+    "stop": "Uzhavoor",
+    "offset_min": 30
+   },
+   {
+    "stop": "Valavoor",
+    "offset_min": 40
+   },
+   {
+    "stop": "Pala",
+    "offset_min": 55
+   },
+   {
+    "stop": "Bharananganam",
+    "offset_min": 70
+   },
+   {
+    "stop": "Erattupetta",
+    "offset_min": 85
+   },
+   {
+    "stop": "Vagamon",
+    "offset_min": 110
+   },
+   {
+    "stop": "Elappara",
+    "offset_min": 200
+   },
+   {
+    "stop": "Kattapana",
+    "offset_min": 315
+   }
+  ],
+  "T16 Koothattukulam - Pala - Ranny via Valavoor": [
+   {
+    "stop": "Koothattukulam",
+    "offset_min": 0
+   },
+   {
+    "stop": "Uzhavoor",
+    "offset_min": 30
+   },
+   {
+    "stop": "Valavoor",
+    "offset_min": 40
+   },
+   {
+    "stop": "Pala",
+    "offset_min": 55
+   },
+   {
+    "stop": "Ponkunnam",
+    "offset_min": 75
+   },
+   {
+    "stop": "Kanjirappally",
+    "offset_min": 95
+   },
+   {
+    "stop": "Erumely",
+    "offset_min": 120
+   },
+   {
+    "stop": "Ranny",
+    "offset_min": 150
+   }
+  ],
+  "T17 Guruvayoor - Ernakulam - Pala via Valavoor": [
+   {
+    "stop": "Guruvayoor",
+    "offset_min": 0
+   },
+   {
+    "stop": "Triprayar",
+    "offset_min": 50
+   },
+   {
+    "stop": "Kodungallur",
+    "offset_min": 105
+   },
+   {
+    "stop": "Paravoor North",
+    "offset_min": 125
+   },
+   {
+    "stop": "Varapuzha",
+    "offset_min": 150
+   },
+   {
+    "stop": "Ernakulam",
+    "offset_min": 165
+   },
+   {
+    "stop": "Vyttila",
+    "offset_min": 170
+   },
+   {
+    "stop": "Thrippunithura",
+    "offset_min": 190
+   },
+   {
+    "stop": "Piravom",
+    "offset_min": 220
+   },
+   {
+    "stop": "Elanji",
+    "offset_min": 240
+   },
+   {
+    "stop": "Monippally",
+    "offset_min": 250
+   },
+   {
+    "stop": "Uzhavoor",
+    "offset_min": 260
+   },
+   {
+    "stop": "Valavoor",
+    "offset_min": 270
+   },
+   {
+    "stop": "Pala",
+    "offset_min": 285
+   }
+  ],
+  "T18 Kannur - Kozhikode - Guruvayoor - Ernakulam - Pala via Valavoor": [
+   {
+    "stop": "Kannur",
+    "offset_min": 0
+   },
+   {
+    "stop": "Kozhikode",
+    "offset_min": 150
+   },
+   {
+    "stop": "Kozhikode University",
+    "offset_min": 195
+   },
+   {
+    "stop": "Parappanangadi",
+    "offset_min": 215
+   },
+   {
+    "stop": "Tanur",
+    "offset_min": 230
+   },
+   {
+    "stop": "Tirur",
+    "offset_min": 250
+   },
+   {
+    "stop": "Ponnani",
+    "offset_min": 280
+   },
+   {
+    "stop": "Guruvayoor",
+    "offset_min": 340
+   },
+   {
+    "stop": "Triprayar",
+    "offset_min": 390
+   },
+   {
+    "stop": "Kodungallur",
+    "offset_min": 445
+   },
+   {
+    "stop": "Paravoor North",
+    "offset_min": 465
+   },
+   {
+    "stop": "Varapuzha",
+    "offset_min": 490
+   },
+   {
+    "stop": "Ernakulam",
+    "offset_min": 505
+   },
+   {
+    "stop": "Vyttila",
+    "offset_min": 510
+   },
+   {
+    "stop": "Thrippunithura",
+    "offset_min": 530
+   },
+   {
+    "stop": "Piravom",
+    "offset_min": 560
+   },
+   {
+    "stop": "Elanji",
+    "offset_min": 580
+   },
+   {
+    "stop": "Monippally",
+    "offset_min": 590
+   },
+   {
+    "stop": "Uzhavoor",
+    "offset_min": 600
+   },
+   {
+    "stop": "Valavoor",
+    "offset_min": 610
+   },
+   {
+    "stop": "Pala",
+    "offset_min": 625
+   }
+  ],
+  "T19 Palakkad - Thrissur - Triprayar - Ernakulam - Pala via Valavoor": [
+   {
+    "stop": "Palakkad",
+    "offset_min": 0
+   },
+   {
+    "stop": "Thrissur",
+    "offset_min": 125
+   },
+   {
+    "stop": "Triprayar",
+    "offset_min": 160
+   },
+   {
+    "stop": "Kodungallur",
+    "offset_min": 215
+   },
+   {
+    "stop": "Paravoor North",
+    "offset_min": 235
+   },
+   {
+    "stop": "Varapuzha",
+    "offset_min": 260
+   },
+   {
+    "stop": "Ernakulam",
+    "offset_min": 275
+   },
+   {
+    "stop": "Vyttila",
+    "offset_min": 280
+   },
+   {
+    "stop": "Thrippunithura",
+    "offset_min": 300
+   },
+   {
+    "stop": "Piravom",
+    "offset_min": 330
+   },
+   {
+    "stop": "Elanji",
+    "offset_min": 350
+   },
+   {
+    "stop": "Monippally",
+    "offset_min": 360
+   },
+   {
+    "stop": "Uzhavoor",
+    "offset_min": 370
+   },
+   {
+    "stop": "Valavoor",
+    "offset_min": 380
+   },
+   {
+    "stop": "Pala",
+    "offset_min": 395
+   }
+  ],
+  "T20 Vaikom - Uzhavoor - Valavoor - Pala": [
+   {
+    "stop": "Vaikom",
+    "offset_min": 0
+   },
+   {
+    "stop": "Uzhavoor",
+    "offset_min": 50
+   },
+   {
+    "stop": "Valavoor",
+    "offset_min": 60
+   },
+   {
+    "stop": "Pala",
+    "offset_min": 75
+   }
+  ],
+  "T21 Ramapuram - IIITK Gate - Valavoor - Pala": [
+   {
+    "stop": "Ramapuram",
+    "offset_min": 0
+   },
+   {
+    "stop": "IIIT Kottayam Gate",
+    "offset_min": 15
+   },
+   {
+    "stop": "Valavoor",
+    "offset_min": 20
+   },
+   {
+    "stop": "Pala",
+    "offset_min": 35
+   }
+  ],
+  "T22 Ernakulam - Pala - Kumily via Koothattukulam, Nechiphuzhoor (long)": [
+   {
+    "stop": "Ernakulam",
+    "offset_min": 0
+   },
+   {
+    "stop": "Vyttila",
+    "offset_min": 5
+   },
+   {
+    "stop": "Thrippunithura",
+    "offset_min": 25
+   },
+   {
+    "stop": "Piravom",
+    "offset_min": 55
+   },
+   {
+    "stop": "Koothattukulam",
+    "offset_min": 75
+   },
+   {
+    "stop": "Ramapuram",
+    "offset_min": 95
+   },
+   {
+    "stop": "Nechiphuzhoor",
+    "offset_min": 110
+   },
+   {
+    "stop": "Pala",
+    "offset_min": 125
+   },
+   {
+    "stop": "Paika",
+    "offset_min": 155
+   },
+   {
+    "stop": "Ponkunnam",
+    "offset_min": 185
+   },
+   {
+    "stop": "Kanjirappally",
+    "offset_min": 205
+   },
+   {
+    "stop": "Mundakkayam",
+    "offset_min": 235
+   },
+   {
+    "stop": "Peruvanthanam",
+    "offset_min": 245
+   },
+   {
+    "stop": "Kuttikkanam",
+    "offset_min": 265
+   },
+   {
+    "stop": "Peermedu",
+    "offset_min": 280
+   },
+   {
+    "stop": "Vandiperiyar",
+    "offset_min": 305
+   },
+   {
+    "stop": "Kumily",
+    "offset_min": 340
+   },
+   {
+    "stop": "Thekkady",
+    "offset_min": 340
+   }
+  ],
+  "T23 Ernakulam - Pala - Pathanamthitta/Seethathode via Koothattukulam (long)": [
+   {
+    "stop": "Ernakulam",
+    "offset_min": 0
+   },
+   {
+    "stop": "Vyttila",
+    "offset_min": 5
+   },
+   {
+    "stop": "Thrippunithura",
+    "offset_min": 25
+   },
+   {
+    "stop": "Piravom",
+    "offset_min": 55
+   },
+   {
+    "stop": "Koothattukulam",
+    "offset_min": 75
+   },
+   {
+    "stop": "Ramapuram",
+    "offset_min": 95
+   },
+   {
+    "stop": "Nechiphuzhoor",
+    "offset_min": 110
+   },
+   {
+    "stop": "Pala",
+    "offset_min": 125
+   },
+   {
+    "stop": "Ponkunnam",
+    "offset_min": 145
+   },
+   {
+    "stop": "Kanjirappally",
+    "offset_min": 165
+   },
+   {
+    "stop": "Erumely",
+    "offset_min": 190
+   },
+   {
+    "stop": "Ranny",
+    "offset_min": 220
+   },
+   {
+    "stop": "Pathanamthitta",
+    "offset_min": 250
+   },
+   {
+    "stop": "Seethathode",
+    "offset_min": 295
+   }
+  ],
+  "T24 Vyttila - Pala - Erumely via Valavoor": [
+   {
+    "stop": "Vyttila",
+    "offset_min": 0
+   },
+   {
+    "stop": "Thrippunithura",
+    "offset_min": 20
+   },
+   {
+    "stop": "Piravom",
+    "offset_min": 50
+   },
+   {
+    "stop": "Elanji",
+    "offset_min": 70
+   },
+   {
+    "stop": "Monippally",
+    "offset_min": 80
+   },
+   {
+    "stop": "Uzhavoor",
+    "offset_min": 90
+   },
+   {
+    "stop": "Valavoor",
+    "offset_min": 100
+   },
+   {
+    "stop": "Pala",
+    "offset_min": 115
+   },
+   {
+    "stop": "Ponkunnam",
+    "offset_min": 135
+   },
+   {
+    "stop": "Kanjirappally",
+    "offset_min": 155
+   },
+   {
+    "stop": "Erumely",
+    "offset_min": 180
+   }
+  ],
+  "T25 Ponkunnam - Pala - Ernakulam - Kozhikode via Valavoor": [
+   {
+    "stop": "Kozhikode",
+    "offset_min": 0
+   },
+   {
+    "stop": "Kozhikode University",
+    "offset_min": 45
+   },
+   {
+    "stop": "Parappanangadi",
+    "offset_min": 65
+   },
+   {
+    "stop": "Tanur",
+    "offset_min": 80
+   },
+   {
+    "stop": "Tirur",
+    "offset_min": 100
+   },
+   {
+    "stop": "Ponnani",
+    "offset_min": 130
+   },
+   {
+    "stop": "Guruvayoor",
+    "offset_min": 190
+   },
+   {
+    "stop": "Triprayar",
+    "offset_min": 240
+   },
+   {
+    "stop": "Kodungallur",
+    "offset_min": 295
+   },
+   {
+    "stop": "Paravoor North",
+    "offset_min": 315
+   },
+   {
+    "stop": "Varapuzha",
+    "offset_min": 340
+   },
+   {
+    "stop": "Ernakulam",
+    "offset_min": 355
+   },
+   {
+    "stop": "Vyttila",
+    "offset_min": 360
+   },
+   {
+    "stop": "Thrippunithura",
+    "offset_min": 380
+   },
+   {
+    "stop": "Piravom",
+    "offset_min": 410
+   },
+   {
+    "stop": "Elanji",
+    "offset_min": 430
+   },
+   {
+    "stop": "Monippally",
+    "offset_min": 440
+   },
+   {
+    "stop": "Uzhavoor",
+    "offset_min": 450
+   },
+   {
+    "stop": "Valavoor",
+    "offset_min": 460
+   },
+   {
+    "stop": "Pala",
+    "offset_min": 475
+   },
+   {
+    "stop": "Ponkunnam",
+    "offset_min": 495
+   }
+  ]
+ }
+}

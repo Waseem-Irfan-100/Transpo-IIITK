@@ -1,0 +1,1 @@
+group,operator,observed_stop,observed_time,trip_id,source_sheet,first -> last,n_stops,class,stops,"your decision here, then add 'drop,<trip_id>' to data/decisions.csv"

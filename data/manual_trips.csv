@@ -1,0 +1,5 @@
+trip_id,operator,class,runs_weekends,stop,time,confidence,note
+trip_m001,KSRTC,LS,true,Pala,08:40,observed,Owner-defined bus: KSRTC depot Pala -> Valavoor -> IIITK Gate -> Ramapuram; daily (overrides the no-weekend Gate<->Pala rule - please confirm)
+trip_m001,KSRTC,LS,true,Valavoor,09:00,observed,
+trip_m001,KSRTC,LS,true,IIIT Kottayam Gate,09:05,estimated,
+trip_m001,KSRTC,LS,true,Ramapuram,09:20,estimated,

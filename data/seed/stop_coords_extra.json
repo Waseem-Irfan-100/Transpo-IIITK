@@ -1,0 +1,14 @@
+{
+  "_comment": "Stops used in trips but missing from the Stops sheet. Coordinates from OpenStreetMap Nominatim (tools/verify_coords.py, cached in tools/.osm_cache.json). Verify against Google Maps before relying on the map pins.",
+  "stops": [
+    {"name": "Agali", "lat": 11.1057095, "lon": 76.6547629, "source": "OpenStreetMap Nominatim: Agali, Mannarkad, Palakkad"},
+    {"name": "Chottanikara", "lat": 9.9325731, "lon": 76.3897587, "source": "OpenStreetMap Nominatim: Chottanikkara, Ernakulam"},
+    {"name": "Teekoy", "lat": 9.6993383, "lon": 76.8166368, "source": "OpenStreetMap Nominatim: Teekoy, Meenachil, Kottayam"},
+    {"name": "Thavalam", "lat": 11.0871239, "lon": 76.5934147, "source": "OpenStreetMap Nominatim: Thavalam, Mannarkad, Palakkad"},
+    {"name": "Thiruvankulam", "lat": 9.9434669, "lon": 76.373653, "source": "OpenStreetMap Nominatim: Thiruvankulam, Kanayannur, Ernakulam"},
+    {"name": "Vadakkencherry", "lat": 10.5905075, "lon": 76.4840494, "source": "OpenStreetMap Nominatim: Vadakkencherry, Alathur, Palakkad"},
+    {"name": "Vettikkal", "lat": 9.9145949, "lon": 76.4214193, "source": "OpenStreetMap Nominatim: Vettikkal, Mulanthuruthy, Ernakulam"},
+    {"name": "Kottaramattom", "lat": 9.708938, "lon": 76.6734873, "source": "OpenStreetMap Nominatim: Kottaramattom, Pala, Meenachil, Kottayam"},
+    {"name": "Pala Stand", "lat": 9.7149439, "lon": 76.6884147, "source": "OpenStreetMap Nominatim: KSRTC Bus Stand, Main Road Pala (owner to confirm 'Pala Stand' = this stand; may be an alias of Pala)"}
+  ]
+}

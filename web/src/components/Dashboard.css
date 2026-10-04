@@ -255,21 +255,24 @@
 .weather-banner {
   position: relative;
   z-index: 1;
-  border-radius: 10px;
-  margin-bottom: 12px;
+  border-radius: 12px;
+  margin-bottom: 16px;
   overflow: hidden;
+  backdrop-filter: blur(8px);
 }
 
 .weather-banner--red {
-  background: rgba(239, 68, 68, 0.08);
-  border: 1px solid rgba(239, 68, 68, 0.25);
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.15) 0%, rgba(220, 38, 38, 0.05) 100%);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.1);
   color: #b91c1c;
 }
 
 [data-theme="dark"] .weather-banner--red {
-  background: rgba(239, 68, 68, 0.12);
-  border-color: rgba(239, 68, 68, 0.3);
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.2) 0%, rgba(220, 38, 38, 0.05) 100%);
+  border-color: rgba(239, 68, 68, 0.4);
   color: #fca5a5;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.15);
 }
 
 .weather-banner--orange {
@@ -2921,5 +2924,37 @@
   font-size: inherit;
   font-family: inherit;
   font-weight: 600 !important;
+}
+
+
+.flipper-cube {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transition: 0.6s;
+  transform-style: preserve-3d;
+  animation: flip-cube-loop 24s infinite;
+  transform: translateZ(-40px);
+}
+.flipper-cube:hover {
+  animation-play-state: paused;
+}
+.cube-face {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  backface-visibility: hidden;
+}
+.cube-face-front  { transform: rotateX(0deg) translateZ(40px); }
+.cube-face-bottom { transform: rotateX(90deg) translateZ(40px); }
+.cube-face-back   { transform: rotateX(180deg) translateZ(40px); }
+.cube-face-top    { transform: rotateX(270deg) translateZ(40px); }
+
+@keyframes flip-cube-loop {
+  0%, 20% { transform: translateZ(-40px) rotateX(0deg); }
+  25%, 45% { transform: translateZ(-40px) rotateX(-90deg); }
+  50%, 70% { transform: translateZ(-40px) rotateX(-180deg); }
+  75%, 95% { transform: translateZ(-40px) rotateX(-270deg); }
+  100% { transform: translateZ(-40px) rotateX(-360deg); }
 }
 

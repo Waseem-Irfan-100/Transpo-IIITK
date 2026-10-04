@@ -23,13 +23,6 @@ import json
 from pywebpush import webpush, WebPushException
 from dotenv import load_dotenv
 
-TRIPS_JSON_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "trips_full.json")
-try:
-    with open(TRIPS_JSON_PATH, "r") as f:
-        TRIPS_FULL_DATA = json.load(f)
-except Exception:
-    TRIPS_FULL_DATA = []
-
 # ── Load .env file (must come before reading env vars) ────────────────────────
 load_dotenv(dotenv_path=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '.env'))
 
@@ -126,6 +119,8 @@ from . import models, schemas, database
 from .database import engine
 
 # This creates the SQLite database tables if they don't exist yet
+from .db_migrate import ensure_schema
+ensure_schema(engine)   # renames legacy `routes`, creates stops/trips/stop_times/... 
 models.Base.metadata.create_all(bind=engine)
 
 # Automatically migrate schema columns and seed initial Data & Users
@@ -324,6 +319,14 @@ def seed_initial_data():
 seed_initial_data()
 
 app = FastAPI(title="Transpo API")
+
+# ── Transpo API Routers ───────────────────────────────────────────────────────
+from .api import ALL_ROUTERS
+for r in ALL_ROUTERS:
+    app.include_router(r)
+
+from . import support
+app.include_router(support.router)
 
 # ── Rate limiting setup ───────────────────────────────────────────────────────
 app.state.limiter = limiter
@@ -1205,6 +1208,32 @@ def get_star_for_key(
 # ISSUE REPORTS - General User Feedback & Bug Reports
 # =============================================================================
 
+def send_issue_notification_email(db_issue, db: Session):
+    try:
+        from .support import SupportContact
+        contacts = db.query(SupportContact).filter(SupportContact.is_active == True).all()
+        recipients = [c.email for c in contacts if c.email]
+        if not recipients:
+            return
+            
+        subject = f"[Transpo Alert] New Issue Reported: {db_issue.category}"
+        body = f"Hello Support Team,\n\nA new issue has been reported on the Transpo platform.\n\nCategory: {db_issue.category}\nSubmitted By: {db_issue.submitted_by or 'Anonymous'}\n\nMessage:\n{db_issue.message}\n\n--\nTrendles Automated System"
+        
+        msg = MIMEText(body)
+        msg['Subject'] = subject
+        msg['From'] = f'"TRANSPO Alerts" <{SMTP_SENDER_EMAIL}>'
+        msg['To'] = ", ".join(recipients)
+        
+        if not SMTP_SENDER_PASSWORD:
+            return
+            
+        with smtplib.SMTP(SMTP_SERVER, SMTP_PORT, timeout=15) as server:
+            server.starttls()
+            server.login(SMTP_SENDER_EMAIL, SMTP_SENDER_PASSWORD)
+            server.send_message(msg)
+    except Exception as e:
+        print(f"Failed to send issue notification email: {e}")
+
 @app.post("/issues/", response_model=schemas.IssueResponse, status_code=201)
 @limiter.limit("3/minute")
 def submit_issue(request: Request, issue: schemas.IssueCreate, db: Session = Depends(database.get_db)):
@@ -1221,6 +1250,10 @@ def submit_issue(request: Request, issue: schemas.IssueCreate, db: Session = Dep
     db.add(db_issue)
     db.commit()
     db.refresh(db_issue)
+    
+    # Send email notification in the background (or synchronously here)
+    send_issue_notification_email(db_issue, db)
+    
     return db_issue
 
 
@@ -1640,71 +1673,7 @@ def get_user_pool_history(
 
     return history_pools
 
-@app.get("/trips_full")
-def get_all_trips_full():
-    return TRIPS_FULL_DATA
-
-@app.get("/trips_full/match")
-@limiter.limit("60/minute")
-def get_trip_full(operator: str, stop: str, time: str, request: Request, dest: str = None):
-    """Return all stops for a trip matching the given operator, stop, and time."""
-    match_trip_id = None
-    stop_lower = stop.lower().strip()
-    dest_lower = dest.lower().strip() if dest else None
-    
-    def normalize_op(op_str: str):
-        if not op_str:
-            return ""
-        return re.sub(r'[^a-z0-9]', '', op_str.lower())
-
-    op_norm = normalize_op(operator)
-    
-    def time_diff_mins(t1: str, t2: str):
-        try:
-            h1, m1 = map(int, t1.split(':'))
-            h2, m2 = map(int, t2.split(':'))
-            return abs((h1 * 60 + m1) - (h2 * 60 + m2))
-        except:
-            return 999
-
-    best_match_id = None
-    best_match_diff = 999
-    
-    for row in TRIPS_FULL_DATA:
-        if row['stop'] and row['stop'].lower().strip() == stop_lower:
-            row_op = normalize_op(row['operator'])
-            if row_op == op_norm:
-                diff = time_diff_mins(row['arrival_time'], time)
-                if diff <= 15:
-                    if dest_lower:
-                        # Ensure the trip contains the destination stop
-                        has_dest = any(dest_lower in r['stop'].lower().strip() for r in TRIPS_FULL_DATA if r['trip_id'] == row['trip_id'])
-                        if not has_dest:
-                            continue
-                            
-                    if diff < best_match_diff:
-                        best_match_diff = diff
-                        best_match_id = row['trip_id']
-                        if diff == 0:
-                            break
-            
-    if not best_match_id:
-        return []
-        
-    trip_stops = [r for r in TRIPS_FULL_DATA if r['trip_id'] == best_match_id]
-    trip_stops.sort(key=lambda x: x['arrival_time'] if x['arrival_time'] else "23:59")
-    return trip_stops
-
-@app.get("/stops", response_model=List[schemas.BusStopResponse])
-@limiter.limit("60/minute")
-def get_stops(request: Request, db: Session = Depends(database.get_db)):
-    """Return all bus stops with lat/lon and their departures."""
-    stops = db.query(models.BusStop).order_by(models.BusStop.name).all()
-    return stops
-
-@app.get("/routes", response_model=List[schemas.RouteResponse])
-@limiter.limit("60/minute")
-def get_routes(request: Request, db: Session = Depends(database.get_db)):
-    """Return all routes with metadata and direction stop sequences."""
-    routes = db.query(models.Route).order_by(models.Route.id).all()
-    return routes
+# ── Bus-timing engine: /stops /trips/* /routes /fares (data comes from SQLite) ──
+from .api import ALL_ROUTERS
+for _router in ALL_ROUTERS:
+    app.include_router(_router)

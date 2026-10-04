@@ -1,0 +1,38 @@
+{
+  "_comment": "alias -> canonical stop name. Matching is case/space/punctuation-insensitive. Canonical names for the two the owner fixed: Vyttila, Nechiphuzhoor.",
+  "stops": {
+    "Nechipuzhoor": "Nechiphuzhoor",
+    "Nechiphuzhoor": "Nechiphuzhoor",
+    "Vyttila": "Vyttila",
+    "Vyttila Hub": "Vyttila",
+    "Vytilla": "Vyttila",
+    "Vytila": "Vyttila",
+    "Kanjirapally": "Kanjirappally",
+    "Mundakayam": "Mundakkayam",
+    "Kattappana": "Kattapana",
+    "Ranni": "Ranny",
+    "Seethathodu": "Seethathode",
+    "Thulapally": "Thulapalli",
+    "Peermade": "Peermedu",
+    "IIITK Gate": "IIIT Kottayam Gate",
+    "IIIT-K Gate": "IIIT Kottayam Gate",
+    "IIIT Kottayam": "IIIT Kottayam Gate",
+    "Tripunithura": "Thrippunithura",
+    "Ernakulam": "Ernakulam"
+  },
+  "operators": {
+    "KSRTC": "KSRTC",
+    "St Rocky": "St Rocky's",
+    "St Rocky's": "St Rocky's",
+    "St George": "St George",
+    "ST George": "St George",
+    "St Thomas": "St Thomas",
+    "St thomas": "St Thomas",
+    "St.Thomas": "St Thomas",
+    "Sivaparvathy": "Sivaparvathy",
+    "Sivaparvathi": "Sivaparvathy",
+    "Sree Lakshmi": "Sree Lakshmi",
+    "Sreelakshmi": "Sree Lakshmi"
+  },
+  "_operators_not_merged": "Kunnumell, Kunnumel/Edens and Edens are kept distinct until the owner confirms they are one operator."
+}

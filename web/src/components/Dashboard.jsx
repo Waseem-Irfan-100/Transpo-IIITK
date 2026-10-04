@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { DotLottieReact } from '@lottiefiles/dotlottie-react';
 import { DotLottie } from '@lottiefiles/dotlottie-web';
-import { User, Settings, Command, Building2, Users, UserPlus, Layers, MessageCircle, HelpCircle, LogOut, Moon, Sun, ChevronDown, Check, CornerUpLeft, Clock } from "lucide-react";
+import { User, HelpCircle, LogOut, Moon, Sun, Clock, AlertTriangle, ChevronDown, CornerUpLeft } from "lucide-react";
 import { AutoSection, CabSection } from "./AutoCabSection";
 import { CommunitySection } from "./CommunitySection";
 import AuthModal from "./AuthModal";
@@ -11,10 +11,10 @@ import TermsModal from "./TermsModal";
 import { ProfileSection } from "./Profile";
 import ReactAnimatedWeather from 'react-animated-weather';
 import "./Dashboard.css";
+import SupportModal from "./SupportModal";
 
 const AnimatedWeather = ReactAnimatedWeather.default ? ReactAnimatedWeather.default : ReactAnimatedWeather;
 
-// ── Fast Dark Mode Toggle ──────────────────────────────────────────
 function ThemeToggle({ isDark, onToggle }) {
   return (
     <button
@@ -24,8 +24,8 @@ function ThemeToggle({ isDark, onToggle }) {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        width: '42px',
-        height: '42px',
+        width: '32px',
+        height: '32px',
         marginRight: '12px',
         borderRadius: '50%',
         background: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.05)',
@@ -37,7 +37,7 @@ function ThemeToggle({ isDark, onToggle }) {
       }}
       aria-label="Toggle theme"
     >
-      {isDark ? <Moon size={22} strokeWidth={2.5} /> : <Sun size={22} strokeWidth={2.5} />}
+      {isDark ? <Moon size={16} strokeWidth={2.5} /> : <Sun size={16} strokeWidth={2.5} />}
     </button>
   );
 }
@@ -120,7 +120,84 @@ function formatUserName(user) {
   return "Contributor";
 }
 
-function ProfileDropdown({ user, isDark, toggleDark, onLogout, onClose, onProfileClick }) {
+function TypewriterText({ text, speed = 30, delay = 0 }) {
+  const [displayed, setDisplayed] = useState("");
+  useEffect(() => {
+    let i = 0;
+    setDisplayed("");
+    if (!text) return;
+
+    let timer;
+    const startTimeout = setTimeout(() => {
+      timer = setInterval(() => {
+        i++;
+        setDisplayed(text.slice(0, i));
+        if (i >= text.length) clearInterval(timer);
+      }, speed);
+    }, delay);
+
+    return () => {
+      clearTimeout(startTimeout);
+      if (timer) clearInterval(timer);
+    };
+  }, [text, speed, delay]);
+  return <>{displayed}</>;
+}
+
+function AnimatedWarningBanner({ icon, prefix, text, className, onClose, overrideStyle }) {
+  const [stage, setStage] = useState("typing");
+
+  useEffect(() => {
+    const t1 = setTimeout(() => setStage("vanishing"), 20000);
+    const t2 = setTimeout(() => setStage("gone"), 21000);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
+  }, []);
+
+  if (stage === "gone") return null;
+
+  const vanishStyle = stage === "vanishing" ? {
+    margin: 0,
+    marginTop: 0,
+    marginBottom: 0,
+    padding: 0,
+    paddingTop: 0,
+    paddingBottom: 0,
+    maxHeight: 0,
+    opacity: 0,
+    borderWidth: 0,
+    transform: "translateY(-10px) scale(0.98)",
+  } : {
+    maxHeight: "300px",
+    opacity: 1,
+    transform: "translateY(0) scale(1)",
+  };
+
+  return (
+    <div
+      className={className}
+      style={{
+        padding: "10px 14px",
+        ...overrideStyle,
+        ...vanishStyle,
+        transition: "all 0.8s cubic-bezier(0.4, 0, 0.2, 1)",
+        overflow: "hidden",
+        boxSizing: "border-box"
+      }}
+      role="alert"
+    >
+      <div style={{ display: "flex", alignItems: "center", gap: "10px", width: "100%" }}>
+        {icon}
+        <span style={{ flex: 1 }}>
+          {prefix && <strong>{prefix} </strong>}
+          <TypewriterText text={text} speed={30} />
+        </span>
+        {onClose && <button onClick={onClose} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", fontSize: "16px", marginLeft: "auto" }}>✕</button>}
+      </div>
+    </div>
+  );
+}
+
+function ProfileDropdown({ user, isDark, toggleDark, onLogout, onClose, onProfileClick, onSupportClick }) {
   const [activeTheme, setActiveTheme] = useState(isDark ? 'dark' : 'light');
 
   return (
@@ -137,7 +214,7 @@ function ProfileDropdown({ user, isDark, toggleDark, onLogout, onClose, onProfil
       </div>
 
       <div className="untitled-dropdown-section">
-        <button className="untitled-dropdown-item" onClick={(e) => e.stopPropagation()}>
+        <button className="untitled-dropdown-item" onClick={(e) => { e.stopPropagation(); onSupportClick && onSupportClick(e); }}>
           <HelpCircle size={16} className="untitled-dropdown-icon" /> Support
         </button>
       </div>
@@ -158,257 +235,45 @@ function ProfileDropdown({ user, isDark, toggleDark, onLogout, onClose, onProfil
   );
 }
 
-function getTicketPriceInfo(bus, activeStopName = "") {
-  const dest = (bus.destination || "").toLowerCase();
-  const note = (bus.note || "").toLowerCase();
-  const activeStop = activeStopName.toLowerCase();
-
-  const isPala = activeStop.includes("pala");
-  const goesToTarget = dest.includes("valavoor") || dest.includes("nechi") || note.includes("valavoor") || note.includes("nechi");
-
-  const goesToGate = dest.includes("gate") || note.includes("gate");
-  const isGate = activeStop.includes("gate");
-
-  const isTargetStop = activeStop.includes("valavoor") || activeStop.includes("nechi");
-  const goesToPala = dest.includes("pala") || note.includes("pala");
-
-  const isEligibleRoute = (isPala && goesToTarget) || (isTargetStop && goesToPala);
-  const isGateRoute = (isPala && goesToGate) || (isGate && goesToPala);
-
-  const womenNote = (bus.type === "ksrtc" && (bus.busClass === "LS" || !bus.busClass)) ? "Free for Women" : null;
-
-  if (bus.fare) {
-    return { price: `₹${bus.fare}`, note: womenNote };
-  }
-
-  if (isGateRoute) {
-    return { price: "₹18", note: womenNote };
-  }
-
-  if (!isEligibleRoute) {
-    return { price: "Check fare", note: womenNote };
-  }
-
-  if (bus.type === "private") return { price: "₹15", note: null };
-  if (bus.busClass === "LS" || !bus.busClass) return { price: "₹15", note: womenNote };
-  if (bus.busClass === "FP") return { price: "₹18", note: null };
-  if (bus.busClass === "SF" || bus.busClass === "SP") return { price: "₹19", note: null };
-  return { price: "₹15", note: null };
+function getTicketPriceInfo(bus) {
+  // Fares come from the backend (/fares table). Nothing is calculated here.
+  return {
+    price: bus.fare !== null && bus.fare !== undefined ? `₹${bus.fare}` : "Check fare",
+    note: bus.freeForWomen ? "Free for Women" : null,
+  };
 }
 
-const normOp = op => (op || "").toLowerCase().replace(/[^a-z0-9]/g, '');
-
-const getTripEta = (operator, stopName, time, targetDest, trips) => {
-  if (!trips || !trips.length) return null;
-  const sLower = stopName.toLowerCase();
-  const opLower = normOp(operator);
-
-  const matches = trips.filter(r => r.stop && r.stop.toLowerCase().trim() === sLower && normOp(r.operator) === opLower);
-  let bestMatch = null;
-  let minDiff = 999;
-  for (const r of matches) {
-    if (!r.arrival_time) continue;
-    const [h1, m1] = r.arrival_time.split(':').map(Number);
-    const [h2, m2] = time.split(':').map(Number);
-    const diff = Math.abs((h1 * 60 + m1) - (h2 * 60 + m2));
-    if (diff < minDiff) {
-      minDiff = diff;
-      bestMatch = r;
-    }
-  }
-
-  if (bestMatch && minDiff <= 15) {
-    const tid = bestMatch.trip_id;
-    const destMatches = trips.filter(r => r.trip_id === tid && r.stop && r.stop.toLowerCase().includes(targetDest.toLowerCase()));
-    if (destMatches.length > 0) {
-      return destMatches[0].arrival_time;
-    }
-  }
-  return null;
-};
-
-function resolveDepartures(stop, now, destFilter, tripsFullData) {
-  return stop.departures
-    .filter((dep) => {
-      if (!destFilter || destFilter === "ALL") return true;
-      const dest = dep.destination.toLowerCase();
-      const note = (dep.note || "").toLowerCase();
-      const f = destFilter.toLowerCase().trim();
-
-      // Precise matching via full trip data (if available)
-      if (tripsFullData && tripsFullData.length > 0) {
-        const normOp = (op) => (op || "").toLowerCase().replace(/['.]/g, '').trim();
-        const opLower = normOp(dep.operator);
-        const sLower = (stop.name || stop.id || "").toLowerCase().trim();
-        
-        // Twin cities target aliases
-        const aliases = [f];
-        if (f.includes("ernakulam")) aliases.push("vyt");
-        if (f.includes("vyt")) aliases.push("ernakulam");
-        if (f.includes("gate") || f.includes("iiit")) aliases.push("iiit");
-        if (f.includes("angamaly") || f.includes("airport")) { aliases.push("angamaly"); aliases.push("airport"); }
-        if (f.includes("pala")) { aliases.push("pala"); } // just for safety
-
-        // 1. Find the trip for this departure
-        const matchedTrip = tripsFullData.find(t => 
-          (t.stop || "").toLowerCase().trim().includes(sLower.split(' ')[0]) && 
-          t.arrival_time === dep.time && 
-          normOp(t.operator) === opLower
-        );
-
-        if (matchedTrip && matchedTrip.trip_id) {
-          const tripStops = tripsFullData.filter(t => t.trip_id === matchedTrip.trip_id);
-          const currentIndex = tripStops.findIndex(t => t === matchedTrip);
-          if (currentIndex !== -1) {
-            // 2. Check if the target destination appears AFTER the current stop
-            for (let i = currentIndex + 1; i < tripStops.length; i++) {
-              const tsName = (tripStops[i].stop || "").toLowerCase();
-              if (aliases.some(alias => tsName.includes(alias))) return true;
-            }
-          }
-        }
-      }
-
-      // Legacy Heuristics - Direct destination matching
-      if (dest === f) return true;
-      if (f.includes("valavoor") && dest.includes("valavoor")) return true;
-      if (f.includes("nechi") && dest.includes("nechi")) return true;
-      if (f.includes("rama") && dest.includes("rama")) return true;
-      if (f.includes("kooth") && dest.includes("kooth")) return true;
-      if (f.includes("pala") && dest.includes("pala")) return true;
-      if ((f.includes("gate") || f.includes("iiit")) && (dest.includes("gate") || dest.includes("iiit") || note.includes("iiit") || note.includes("gate"))) return true;
-      if (dest.includes(f)) return true;
-
-      // Twin cities check: Ernakulam & Vyttila
-      if (f.includes("ernakulam") && dest.includes("vyt")) return true;
-      if (f.includes("vyt") && dest.includes("ernakulam")) return true;
-
-      // Angamaly / Airport search check
-      if ((f.includes("angamaly") || f.includes("airport")) && (dest.includes("angamaly") || dest.includes("airport") || note.includes("angamaly") || note.includes("airport"))) {
-        return true;
-      }
-
-      // Strictly check onward routes in note ("via" or "to"), NEVER origins ("from")
-      if (note.includes("via " + f) || note.includes("to " + f)) return true;
-
-      // Implicit flow map: Koothattukulam <-> Ramapuram <-> Nechiphuzhoor <-> Pala
-      // Any bus via Nechiphuzhoor also passes through Ramapuram and Koothattukulam
-      const hasNechi = note.includes("via nechi") || note.includes("to nechi") || dest.includes("nechi");
-      const hasRama = note.includes("via rama") || note.includes("to rama") || dest.includes("rama");
-      const hasKooth = note.includes("via kooth") || note.includes("to kooth") || dest.includes("kooth");
-      
-      const isNorthBoundFromPala = stop.id === "pala" && ['ernakulam', 'vyttila', 'koothattukulam', 'piravom', 'uzhavoor', 'vyt', 'guruvayoor', 'high court', 'kozhikode', 'thrissur', 'palakkad', 'kannur', 'vaikom', 'airport', 'angamaly', 'sultan batheri', 'thamarassery'].some(d => dest.includes(d) || note.includes(d));
-
-      if (f.includes("nechi") && (hasNechi || hasRama || hasKooth || isNorthBoundFromPala)) return true;
-      if (f.includes("rama") && (hasNechi || hasRama || hasKooth || isNorthBoundFromPala)) return true;
-      if (f.includes("kooth") && (hasNechi || hasRama || hasKooth || isNorthBoundFromPala)) return true;
-
-      if (f.includes("valavoor") && (
-        note.includes("via valavoor") || note.includes("to valavoor") || dest.includes("valavoor") || isNorthBoundFromPala
-      )) return true;
-      if (f.includes("pala") && (note.includes("via pala") || note.includes("to pala"))) return true;
-
-      // Twin cities in onward route notes
-      if (f.includes("ernakulam") && (note.includes("via vyt") || note.includes("to vyt"))) return true;
-      if (f.includes("vyt") && (note.includes("via ernakulam") || note.includes("to ernakulam"))) return true;
-
-      return false;
-    })
-    .map((dep, idx) => {
-      const [h, m] = dep.time.split(":").map(Number);
-      const depAt = new Date(now);
-      depAt.setHours(h, m, 0, 0);
-
-      const isNextDay = depAt.getTime() < now.getTime() - (5 * 60000); // 5 min retention after scheduled departure
-      if (isNextDay) depAt.setDate(depAt.getDate() + 1);
-
-      const msLeft = depAt.getTime() - now.getTime();
-      const ksrtcAt = stop.journeyMinsToKSRTC
-        ? addMinutes(depAt, stop.journeyMinsToKSRTC)
-        : null;
-      // KSRTC buses do not go to Kottaramattam private stand
-      const kottaraAt =
-        ksrtcAt && stop.journeyMinsToKottaramattam && dep.type !== "ksrtc"
-          ? addMinutes(ksrtcAt, stop.journeyMinsToKottaramattam)
-          : null;
-
-      // Calculate twin city notice if applicable
-      let twinCityNotice = null;
-      if (destFilter && destFilter !== "ALL") {
-        const f = destFilter.toLowerCase().trim();
-        const dest = dep.destination.toLowerCase();
-        const note = (dep.note || "").toLowerCase();
-        const isErnSearch = f.includes("ernakulam");
-        const isVytSearch = f.includes("vyt");
-        const isErnBus = dest.includes("ernakulam") || note.includes("to ernakulam") || note.includes("via ernakulam");
-        const isVytBus = dest.includes("vyt") || note.includes("to vyt") || note.includes("via vyt");
-
-        if (isErnSearch && isVytBus && !isErnBus) {
-          twinCityNotice = "Near by: Vyttila (Twin City to Ernakulam)";
-        } else if (isVytSearch && isErnBus && !isVytBus) {
-          twinCityNotice = "Near by: Ernakulam (Twin City to Vyttila)";
-        }
-      }
-
-      const isWeekend = now.getDay() === 0 || now.getDay() === 6;
-      const isWeekendNoService = Boolean(dep.noWeekends && isWeekend);
-
-      let searchDest = null;
-      let searchETA = null;
-      if (destFilter && destFilter !== "ALL") {
-        const f = destFilter.toLowerCase().trim();
-
-        // Use tripsFullData primarily
-        const t = dep.time;
-        const op = dep.operator;
-        const sn = stop.name;
-
-        if (f.includes("rama")) searchDest = "Ramapuram";
-        else if (f.includes("nechi")) searchDest = "Nechiphuzhoor";
-        else if (f.includes("kooth")) searchDest = "Koothattukulam";
-        else if (f.includes("valavoor")) searchDest = "Valavoor";
-        else if (f.includes("vyt")) searchDest = "Vyttila Hub";
-        else if (f.includes("ernakulam")) searchDest = "Ernakulam";
-        else if (f.includes("thrissur")) searchDest = "Thrissur";
-        else if (f.includes("kozhikode")) searchDest = "Kozhikode";
-        else if (f.includes("pala")) searchDest = "Pala";
-
-        if (searchDest) {
-          const eta = getTripEta(op, sn, t, searchDest, tripsFullData);
-          if (eta) {
-            searchETA = eta;
-          } else {
-            // Fallbacks if tripsFullData doesn't match
-            if (searchDest === "Ramapuram") {
-              if (stop.id === "nechiphuzhoor") { const rAt = new Date(depAt); rAt.setMinutes(rAt.getMinutes() + 15); searchETA = formatTime(rAt); }
-              else if (stop.id === "pala") { const rAt = new Date(depAt); rAt.setMinutes(rAt.getMinutes() + 25); searchETA = formatTime(rAt); }
-            } else if (searchDest === "Nechiphuzhoor") {
-              if (stop.id === "pala") { const nAt = new Date(depAt); nAt.setMinutes(nAt.getMinutes() + 10); searchETA = formatTime(nAt); }
-            } else if (searchDest === "Valavoor") {
-              if (stop.id === "pala") { const vAt = new Date(depAt); vAt.setMinutes(vAt.getMinutes() + 15); searchETA = formatTime(vAt); }
-            }
-          }
-        }
-      }
-
-      return {
-        ...dep,
-        _key: `${dep.time}-${dep.operator}-${idx}`,
-        depAt,
-        msLeft,
-        isNextDay,
-        ksrtcETA: ksrtcAt ? formatTime(ksrtcAt) : null,
-        kottaraETA: kottaraAt ? formatTime(kottaraAt) : (dep.kottaraETA || null),
-        nechiETA: dep.nechiETA || null,
-        ramapuramETA: dep.ramapuramETA || null,
-        koothattukulamETA: dep.koothETA || null,
-        twinCityNotice,
-        isWeekendNoService,
-        searchDest: (searchDest && searchDest.toLowerCase() !== dep.destination.toLowerCase()) ? searchDest : null,
-        searchETA
-      };
-    })
-    .sort((a, b) => a.msLeft - b.msLeft);
+// Maps one /trips/search result onto the card model. The server already decided WHICH buses run
+// from -> to and WHEN; this only converts "HH:MM" into a countdown (wrapping past midnight to tomorrow).
+function toCard(bus, now) {
+  const [h, m] = bus.departs.split(":").map(Number);
+  const depAt = new Date(now);
+  depAt.setHours(h, m, 0, 0);
+  const isNextDay = depAt.getTime() < now.getTime() - (5 * 60000); // 5 min retention after scheduled departure
+  if (isNextDay) depAt.setDate(depAt.getDate() + 1);
+  const isSecondSaturday = depAt.getDay() === 6 && depAt.getDate() >= 8 && depAt.getDate() <= 14;
+  const isNoServiceDay = depAt.getDay() === 0 || isSecondSaturday;
+  const isPrivate = bus.bus_class === "Private";
+  return {
+    _key: bus.trip_id,
+    tripId: bus.trip_id,
+    time: bus.departs,
+    operator: bus.operator,
+    type: isPrivate ? "private" : "ksrtc",
+    busClass: isPrivate ? null : bus.bus_class,
+    destination: bus.to_stop,
+    note: `towards ${bus.towards}`,
+    fare: bus.fare,
+    freeForWomen: bus.free_for_women,
+    depAt,
+    msLeft: depAt.getTime() - now.getTime(),
+    isNextDay,
+    twinCityNotice: bus.nearby ? `Near by: ${bus.to_stop}` : null,
+    isWeekendNoService: Boolean(!bus.runs_weekends && isNoServiceDay),
+    searchDest: bus.to_stop,
+    searchETA: bus.arrives,
+    originConfirmed: bus.origin_confirmed,
+  };
 }
 
 function statusFor(msLeft) {
@@ -615,10 +480,14 @@ function BusCard({ dep, stopName, now, user, onOpenAuth, onUserRefresh, index, s
     if (routeMapData) return;
     setRouteMapLoading(true);
     try {
-      const url = `${API_BASE}/trips_full/match?operator=${encodeURIComponent(dep.operator)}&stop=${encodeURIComponent(stopName)}&time=${encodeURIComponent(dep.time)}&dest=${encodeURIComponent(dep.destination)}`;
-      const res = await fetch(url);
+      const res = await fetch(`${API_BASE}/trips/${encodeURIComponent(dep.tripId)}`);
+      if (!res.ok) throw new Error("Trip not found");
       const data = await res.json();
-      setRouteMapData(data);
+      setRouteMapData((data.stops || []).map((st) => ({
+        stop: st.stop,
+        arrival_time: st.time,
+        note: st.confidence === "estimated" ? "estimated" : null,
+      })));
     } catch (e) {
       console.error("Error fetching route map", e);
       setRouteMapData([]);
@@ -722,45 +591,7 @@ function BusCard({ dep, stopName, now, user, onOpenAuth, onUserRefresh, index, s
             </div>
           )}
 
-          {(dep.ksrtcETA || dep.kottaraETA || dep.ramapuramETA || dep.nechiETA || dep.koothattukulamETA) && (
-            <div className="bus-card__bottom-row">
-              <div className="bus-card__milestones">
-                {dep.koothattukulamETA && (
-                  <span className="milestone-pill">
-                    <span className="milestone-label">Koothattukulam:</span>
-                    <span className="milestone-time">{dep.koothattukulamETA}</span>
-                  </span>
-                )}
-                {dep.ramapuramETA && (
-                  <span className="milestone-pill">
-                    <span className="milestone-label">Ramapuram:</span>
-                    <span className="milestone-time">{dep.ramapuramETA}</span>
-                  </span>
-                )}
-                {dep.nechiETA && (
-                  <span className="milestone-pill">
-                    <span className="milestone-label">Nechiphuzhoor:</span>
-                    <span className="milestone-time">{dep.nechiETA}</span>
-                  </span>
-                )}
-                {dep.ksrtcETA && (
-                  <span className="milestone-pill">
-                    <span className="milestone-label">{isPrivate ? "Pala Town Stand" : "Pala KSRTC Stand"}</span>
-                    <span className="milestone-time">{dep.ksrtcETA}</span>
-                  </span>
-                )}
-                {dep.kottaraETA && (
-                  <>
-                    <span className="milestone-arrow" style={{ fontSize: "11px", fontWeight: "bold", color: "#94a3b8", margin: "0 4px" }}>TO</span>
-                    <span className="milestone-pill milestone-pill--dest">
-                      <span className="milestone-label">Kottaramattam</span>
-                      <span className="milestone-time">{dep.kottaraETA}</span>
-                    </span>
-                  </>
-                )}
-              </div>
-            </div>
-          )}
+
           {/* ── Expandable Info Panel ── */}
           {isExpanded && (() => {
             const info = getTicketPriceInfo(dep, stopName);
@@ -810,8 +641,9 @@ function BusCard({ dep, stopName, now, user, onOpenAuth, onUserRefresh, index, s
 
         <div className="bus-card__right">
           {dep.isWeekendNoService ? (
-            <span className="bus-card__status bus-card__no-service">
-              🚫 No Service on Weekends
+            <span className="bus-card__status bus-card__no-service" style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="icon icon-tabler icons-tabler-outline icon-tabler-bus-off" style={{ flexShrink: 0 }}><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M4 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M16.18 16.172a2 2 0 0 0 2.652 2.648" /><path d="M4 17h-2v-11a1 1 0 0 1 1 -1h2m4 0h8c2.761 0 5 3.134 5 7v5h-1m-5 0h-8" /><path d="M16 5l1.5 7h4.5" /><path d="M2 10h8m4 0h3" /><path d="M7 7v3" /><path d="M12 5v3" /><path d="M3 3l18 18" /></svg>
+              No Service (Sun / 2nd Sat)
             </span>
           ) : (
             <>
@@ -829,7 +661,7 @@ function BusCard({ dep, stopName, now, user, onOpenAuth, onUserRefresh, index, s
                     </div>
                     <div className="card-flip-back">
                       <span className="bus-card__countdown" style={{ color: 'var(--brand)', fontSize: '12.5px', fontWeight: '700' }}>
-                        {dep.searchDest} (~{dep.searchETA})
+                        {dep.searchDest} ({dep.searchETA})
                       </span>
                     </div>
                   </div>
@@ -1061,15 +893,15 @@ function CustomDropdown({ value, onChange, options, placeholder, disabled }) {
             setSearch(e.target.value);
             setIsOpen(true);
           }}
-          style={{ 
-            background: 'transparent', 
-            border: 'none', 
-            outline: 'none', 
-            color: 'inherit', 
-            width: '100%', 
-            fontSize: 'inherit', 
-            fontFamily: 'inherit', 
-            cursor: disabled ? 'not-allowed' : 'text' 
+          style={{
+            background: 'transparent',
+            border: 'none',
+            outline: 'none',
+            color: 'inherit',
+            width: '100%',
+            fontSize: 'inherit',
+            fontFamily: 'inherit',
+            cursor: disabled ? 'not-allowed' : 'text'
           }}
         />
         <svg className={`custom-dropdown__icon ${isOpen ? 'is-open' : ''}`} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -1126,12 +958,7 @@ export default function Dashboard() {
   const [stopsLoading, setStopsLoading] = useState(true);
 
   useEffect(() => {
-    fetch(`${API_BASE}/trips_full`)
-      .then(res => res.json())
-      .then(data => setTripsFullData(data))
-      .catch(() => { });
-
-    fetch(`${API_BASE}/stops`)
+    fetch(`${API_BASE}/stops?searchable=true`)
       .then(res => res.json())
       .then(data => {
         setSTOPS(data || []);
@@ -1143,12 +970,25 @@ export default function Dashboard() {
   const { isDark, toggle: toggleDark } = useDarkMode();
   const [now, setNow] = useState(new Date());
 
+  const [nextBusFace, setNextBusFace] = useState(0);
+  const [isFlipping, setIsFlipping] = useState(false);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setIsFlipping(true);
+      setTimeout(() => {
+        setIsFlipping(false);
+        setNextBusFace(prev => prev + 1);
+      }, 600); // Wait for CSS transition to finish before snapping back
+    }, 6000); // 6 seconds per face
+    return () => clearInterval(interval);
+  }, []);
+
   const [activeSection, setActiveSection] = useState("buses");
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authModalMsg, setAuthModalMsg] = useState("");
   const [showLogoutMenu, setShowLogoutMenu] = useState(false);
-  const [ksrtcData, setKsrtcData] = useState([]);
-  const [tripsFullData, setTripsFullData] = useState([]);
+  const [showSupport, setShowSupport] = useState(false);
   const [user, setUser] = useState(() => {
     try {
       const saved = localStorage.getItem("transpo_user");
@@ -1190,8 +1030,11 @@ export default function Dashboard() {
 
   // Bus routing & view state
   const [busView, setBusView] = useState("base");
-  const [activeStopId, setActiveStopId] = useState("nechiphuzhoor");
-  const [destFilter, setDestFilter] = useState("Pala");
+  const [fromStop, setFromStop] = useState("Nechiphuzhoor");
+  const [toStop, setToStop] = useState("Pala");
+  const [buses, setBuses] = useState([]);
+  const [busesLoading, setBusesLoading] = useState(false);
+  const [busesError, setBusesError] = useState("");
   const [boardingFilter, setBoardingFilter] = useState("All");
   const [routeLabel, setRouteLabel] = useState("Nechiphuzhoor to Pala");
 
@@ -1305,81 +1148,50 @@ export default function Dashboard() {
 
   useEffect(() => {
     if (listRef.current) listRef.current.scrollTop = 0;
-  }, [activeStopId, busView]);
+  }, [fromStop, toStop, busView]);
 
+  // The ONE search: every bus where a single trip visits fromStop and later toStop.
   useEffect(() => {
-    if (activeStopId === "ernakulam") {
-      fetch(`${API_BASE}/ksrtc/schedule?source=Ernakulam&destination=Pala`, { signal: AbortSignal.timeout(6000) })
-        .then((r) => r.json())
-        .then((data) => {
-          if (data && data.buses) setKsrtcData(data.buses);
-        })
-        .catch(console.error);
+    if (busView !== "list" || !fromStop || !toStop) return;
+    const ctl = new AbortController();
+    setBusesLoading(true);
+    setBusesError("");
+    fetch(`${API_BASE}/trips/search?from_stop=${encodeURIComponent(fromStop)}&to_stop=${encodeURIComponent(toStop)}`, { signal: ctl.signal })
+      .then(async (r) => {
+        if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || "Search failed");
+        return r.json();
+      })
+      .then(setBuses)
+      .catch((e) => { if (e.name !== "AbortError") { setBuses([]); setBusesError(e.message); } })
+      .finally(() => setBusesLoading(false));
+    return () => ctl.abort();
+  }, [busView, fromStop, toStop]);
+
+  const departures = useMemo(() => {
+    let deps = buses.map((b) => toCard(b, now)).sort((a, b) => a.msLeft - b.msLeft);
+    if (fromStop === "Pala" && boardingFilter !== "All") {
+      // Only Private vs KSRTC can be told apart from the data.
+      deps = deps.filter((d) => (boardingFilter === "KSRTC Depot" ? d.type === "ksrtc" : d.type === "private"));
     }
-  }, [activeStopId]);
-
-  const activeStop = (STOPS && STOPS.length > 0) ? (STOPS.find((s) => s.id === activeStopId) || STOPS[0]) : null;
-
-  const departures = useMemo(
-    () => {
-      if (!activeStop) return [];
-      // Inject dynamically fetched KSRTC data if Ernakulam is selected
-      const stopData = activeStop.id === "ernakulam" ? { ...activeStop, departures: ksrtcData } : activeStop;
-
-      let deps = resolveDepartures(stopData, now, destFilter, tripsFullData);
-      if (activeStop.id === "pala" && boardingFilter !== "All") {
-        deps = deps.filter(dep => {
-          const note = (dep.note || "").toLowerCase();
-          if (boardingFilter === "Kottaramattom") {
-            return note.includes("kottaramattam") || dep.type === "private";
-          }
-          if (boardingFilter === "KSRTC Depot") {
-            return note.includes("depot") || (dep.type === "ksrtc" && !note.includes("kottaramattam"));
-          }
-          if (boardingFilter === "Pala Town (KSRTC Private Stand)") {
-            return note.includes("private stand") || dep.type === "private";
-          }
-          return true;
-        });
-      }
-      return deps;
-    },
-    [activeStop, ksrtcData, now, destFilter, boardingFilter]
-  );
+    return deps;
+  }, [buses, now, boardingFilter, fromStop]);
 
   const nextBus = departures.find((d) => d.msLeft >= -60000 && !d.isWeekendNoService);
   const nextMsLeft = nextBus ? Math.max(0, nextBus.msLeft) : null;
 
-  const selectQuickRoute = (stopId, filter, label) => {
-    setActiveStopId(stopId);
-    setDestFilter(filter);
+  const selectQuickRoute = (from, to, label) => {
+    setFromStop(from);
+    setToStop(to);
     setBoardingFilter("All");
     setRouteLabel(label);
     setBusView("list");
   };
 
-  const mapOriginToId = (origStr) => {
-    const o = origStr.toLowerCase().trim();
-    if (o.includes("nechi")) return "nechiphuzhoor";
-    if (o.includes("rama")) return "ramapuram";
-    if (o.includes("kooth")) return "koothattukulam";
-    if (o.includes("valavoor")) return "valavoor";
-    if (o.includes("gate") || o.includes("iiit")) return "iiit_kottayam_gate";
-    if (o.includes("pala") || o.includes("palai")) return "pala";
-    if (o.includes("ernakulam")) return "ernakulam";
-    if (o.includes("vyttila") || o.includes("vytilla")) return "vyttila";
-    // Fallback search
-    const found = STOPS.find(s => s.name.toLowerCase() === o || s.short.toLowerCase() === o || s.id === o);
-    if (found) return found.id;
-    return "pala"; // default
-  };
-
   const handleCustomSearch = (e) => {
     e.preventDefault();
-    const targetStopId = mapOriginToId(customOrigin);
-
-    setActiveStopId(targetStopId);
-    setDestFilter(customDest.trim());
+    if (!customOrigin || !customDest) return;   // never guess a stop
+    setFromStop(customOrigin);
+    setToStop(customDest);
     setBoardingFilter("All");
     setRouteLabel(`${customOrigin} → ${customDest}`);
     setBusView("list");
@@ -1395,54 +1207,26 @@ export default function Dashboard() {
     setCustomDest(temp);
   };
 
-  const availableDestinations = useMemo(() => {
-    if (!customOrigin) return STOPS.map(s => s.name).sort();
-    
-    const allNames = STOPS.map(s => s.name).filter(name => name.toLowerCase() !== customOrigin.toLowerCase().trim()).sort();
-    if (!tripsFullData || tripsFullData.length === 0) return allNames;
-
-    const sLower = customOrigin.toLowerCase().trim().split(' ')[0];
-    const reachableStops = new Set();
-    
-    // Group by trip_id (tripsFullData is already sorted chronologically by script)
-    const tripsById = {};
-    for (const t of tripsFullData) {
-      if (!tripsById[t.trip_id]) tripsById[t.trip_id] = [];
-      tripsById[t.trip_id].push(t);
-    }
-
-    for (const tid in tripsById) {
-      const stops = tripsById[tid];
-      const idx = stops.findIndex(t => (t.stop || "").toLowerCase().trim().includes(sLower));
-      if (idx !== -1) {
-        // Collect all stops that come AFTER the selected origin in this trip
-        for (let i = idx + 1; i < stops.length; i++) {
-           reachableStops.add((stops[i].stop || "").trim());
-        }
-      }
-    }
-    
-    if (reachableStops.size === 0) return allNames;
-
-    // Filter to only those that exist in our STOPS array to ensure clean names
-    const validNames = STOPS.map(s => s.name);
-    return Array.from(reachableStops)
-      .map(stopName => validNames.find(n => n.toLowerCase() === stopName.toLowerCase()) || stopName)
-      .filter(name => name.toLowerCase() !== customOrigin.toLowerCase().trim())
-      .sort();
-  }, [customOrigin, STOPS, tripsFullData]);
+  // To-dropdown: only stops reachable AFTER the chosen From (server decides).
+  const [availableDestinations, setAvailableDestinations] = useState([]);
+  useEffect(() => {
+    if (!customOrigin) { setAvailableDestinations([]); return; }
+    const ctl = new AbortController();
+    fetch(`${API_BASE}/trips/destinations?from_stop=${encodeURIComponent(customOrigin)}`, { signal: ctl.signal })
+      .then((r) => (r.ok ? r.json() : []))
+      .then((d) => setAvailableDestinations(d.map((s) => s.name)))
+      .catch(() => { });
+    return () => ctl.abort();
+  }, [customOrigin]);
 
   const quickRoutes = [
-    { id: "nechiphuzhoor", filter: "Pala", label: "Nechiphuzhoor to Pala", title: "Nechiphuzhoor → Pala", sub: "Private & KSRTC", img: "/nechiphuzhoor.jpg", alt: "Nechiphuzhoor Stop" },
-    { id: "valavoor", filter: "Pala", label: "Valavoor to Pala", title: "Valavoor → Pala", sub: "Via Kottaramattam", img: "/valavoor.jpg", alt: "Valavoor Stop" },
-    { id: "pala", filter: "Valavoor", label: "Pala to Valavoor", title: "Pala → Valavoor", sub: "Campus Return Buses", img: "/pala.png", alt: "Pala Town" },
-    { id: "pala", filter: "Nechiphuzhoor", label: "Pala to Nechiphuzhoor", title: "Pala → Nechiphuzhoor", sub: "Hostel Junction", img: "/kottaramattom.png", alt: "Pala Town" },
-    { id: "pala", filter: "IIITK Gate", label: "Pala to IIITK Gate", title: "Pala → IIITK Gate", sub: "Direct KSRTC Service", img: "/ksrtc.jpeg", alt: "Pala KSRTC Depot", highlight: true },
-    { id: "iiit_kottayam_gate", filter: "Pala", label: "IIITK Gate to Pala", title: "IIITK Gate → Pala", sub: "Direct KSRTC Service", img: "/gate.jpg", alt: "IIITK Campus Gate", highlight: true },
-  ].filter((qr) => {
-    const s = STOPS.find((st) => st.id === qr.id);
-    return s && resolveDepartures(s, now, qr.filter, tripsFullData).length > 0;
-  });
+    { from: "Nechiphuzhoor", to: "Pala", label: "Nechiphuzhoor to Pala", title: "Nechiphuzhoor → Pala", sub: "Private & KSRTC", img: "/nechiphuzhoor.jpg", alt: "Nechiphuzhoor Stop" },
+    { from: "Valavoor", to: "Pala", label: "Valavoor to Pala", title: "Valavoor → Pala", sub: "Via Kottaramattam", img: "/valavoor.jpg", alt: "Valavoor Stop" },
+    { from: "Pala", to: "Valavoor", label: "Pala to Valavoor", title: "Pala → Valavoor", sub: "Campus Return Buses", img: "/pala.png", alt: "Pala Town" },
+    { from: "Pala", to: "Nechiphuzhoor", label: "Pala to Nechiphuzhoor", title: "Pala → Nechiphuzhoor", sub: "Hostel Junction", img: "/kottaramattom.png", alt: "Pala Town" },
+    { from: "Pala", to: "IIIT Kottayam Gate", label: "Pala to IIITK Gate", title: "Pala → IIITK Gate", sub: "Direct KSRTC Service", img: "/ksrtc.jpeg", alt: "Pala KSRTC Depot", highlight: true },
+    { from: "IIIT Kottayam Gate", to: "Pala", label: "IIITK Gate to Pala", title: "IIITK Gate → Pala", sub: "Direct KSRTC Service", img: "/gate.jpg", alt: "IIITK Campus Gate", highlight: true },
+  ];
 
   useEffect(() => {
     if (customDest !== "" && availableDestinations.length > 0 && !availableDestinations.includes(customDest)) {
@@ -1478,12 +1262,14 @@ export default function Dashboard() {
 
             {/* Bottom Row: Clock & Controls */}
             <div className="dash__header-bottom">
-              <div className="dash__header-clock" aria-live="polite">
-                <span className="dash__clock-dot"></span>
-                {formatClock(now)}
+              <div style={{ display: 'flex', alignItems: 'center' }}>
+                <ThemeToggle isDark={isDark} onToggle={toggleDark} />
+                <div className="dash__header-clock" aria-live="polite">
+                  <span className="dash__clock-dot"></span>
+                  {formatClock(now)}
+                </div>
               </div>
               <div className="dash__header-controls">
-                <ThemeToggle isDark={isDark} onToggle={toggleDark} />
                 {user ? (
                   <div
                     className={`untitled-trigger-btn ${showLogoutMenu ? 'is-active' : ''}`}
@@ -1499,6 +1285,7 @@ export default function Dashboard() {
                     </div>
                     {showLogoutMenu && (
                       <ProfileDropdown
+                        onSupportClick={(e) => { e.stopPropagation(); setShowLogoutMenu(false); setShowSupport(true); }}
                         user={user}
                         isDark={isDark}
                         toggleDark={toggleDark}
@@ -1527,44 +1314,19 @@ export default function Dashboard() {
             </div>
           </header>
 
-          {/* ── Sunday Irregular Schedule Disclaimer Banner ── */}
-          {now.getDay() === 0 && (
-            <div className="sunday-disclaimer-banner" role="alert">
-              <div className="sunday-banner__inner">
-                <span className="sunday-banner__icon">⚠️</span>
-                <span className="sunday-banner__text">
-                  <strong>Sunday Schedule Notice:</strong> Sunday bus timings are uncertain and bus frequency will be less. Please verify with local enquiry.
-                </span>
-              </div>
-            </div>
-          )}
-
           {/* ── Weather / Flood Alert Banner ── */}
           {weatherBanner && !weatherDismissed && (
-            <div className={`weather-banner weather-banner--${weatherBanner.level}`} role="alert">
-              <div className="weather-banner__inner">
-                <AnimatedWeather
-                  icon={weatherBanner.icon || 'RAIN'}
-                  color={
-                    weatherBanner.level === 'red'
-                      ? (isDark ? '#fca5a5' : '#b91c1c')
-                      : weatherBanner.level === 'orange'
-                        ? (isDark ? '#fdba74' : '#c2410c')
-                        : (isDark ? '#93c5fd' : '#1d4ed8')
-                  }
-                  size={32}
-                  animate={true}
-                />
-                <span className="weather-banner__text">
-                  <strong>{weatherBanner.label}</strong> · Buses may be delayed. Plan ahead.
-                </span>
-                <button className="weather-banner__close" onClick={() => setWeatherDismissed(true)} title="Dismiss">✕</button>
-              </div>
-            </div>
+            <AnimatedWarningBanner
+              className={`weather-banner weather-banner--${weatherBanner.level}`}
+              icon={<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="icon icon-tabler icons-tabler-outline icon-tabler-cloud-rain" style={{ flexShrink: 0, marginTop: '2px' }}><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M7 18a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7" /><path d="M11 13v2m0 3v2m4 -5v2m0 3v2" /></svg>}
+              prefix={weatherBanner.label + " ·"}
+              text="Buses may be delayed. Plan ahead."
+              onClose={() => setWeatherDismissed(true)}
+            />
           )}
 
           {/* ── Top-level Service Sections Navigation ── */}
-          <nav className="dash__section-nav" aria-label="Main service section">
+          <nav className="dash__section-nav" aria-label="Main service section" style={{ marginBottom: "2 px" }}>
             <button
               className={`section-tab ${activeSection === "buses" ? "is-active" : ""}`}
               onClick={() => setActiveSection("buses")}
@@ -1637,6 +1399,25 @@ export default function Dashboard() {
               {/* VIEW 1: ROUTE SEARCH BASE PAGE */}
               {busView === "base" && (
                 <div className="bus-base-page">
+                  {now.getDay() === 0 && (
+                    <AnimatedWarningBanner
+                      overrideStyle={{
+                        background: isDark
+                          ? "linear-gradient(135deg, rgba(217, 119, 6, 0.15) 0%, rgba(146, 64, 14, 0.05) 100%)"
+                          : "linear-gradient(135deg, rgba(254, 243, 199, 0.9) 0%, rgba(253, 230, 138, 0.5) 100%)",
+                        border: isDark ? "1px solid rgba(217, 119, 6, 0.3)" : "1px solid rgba(245, 158, 11, 0.4)",
+                        color: isDark ? "#fbbf24" : "#92400e",
+                        marginBottom: "16px",
+                        borderRadius: "12px",
+
+                        boxShadow: isDark ? "0 4px 16px rgba(0, 0, 0, 0.2)" : "0 4px 16px rgba(245, 158, 11, 0.12)",
+                        backdropFilter: "blur(8px)"
+                      }}
+                      icon={<AlertTriangle size={24} color={isDark ? "#fbbf24" : "#d97706"} style={{ flexShrink: 0 }} />}
+                      prefix="Sunday Schedule Notice:"
+                      text="Sunday bus timings are uncertain and bus frequency will be less. Please verify with local enquiry."
+                    />
+                  )}
                   <div className="bus-hero-card">
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
                       <div style={{ flex: '1 1 50%', minWidth: 0 }}>
@@ -1673,7 +1454,7 @@ export default function Dashboard() {
                             <button
                               key={qr.label}
                               className={`quick-route-btn ${qr.highlight ? "quick-route-btn--highlight" : ""}`}
-                              onClick={() => selectQuickRoute(qr.id, qr.filter, qr.label)}
+                              onClick={() => selectQuickRoute(qr.from, qr.to, qr.label)}
                             >
                               <QuickRouteBg img={qr.img} bgPos={qr.bgPos} />
                               <div className="route-text">
@@ -1743,100 +1524,113 @@ export default function Dashboard() {
                     <button className="back-to-search-btn" onClick={() => setBusView("base")} style={{ whiteSpace: 'nowrap', padding: '6px 10px', fontSize: '13px', flexShrink: 0, display: 'flex', alignItems: 'center', gap: '4px' }}>
                       <CornerUpLeft size={16} /> Search
                     </button>
-                    <div className="current-route-badge" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontSize: '13px', flexShrink: 1, minWidth: 0 }}>
-                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', display: 'block' }}>Now Showing: <strong>{routeLabel}</strong></span>
+                    <div className="current-route-badge dash__board-count" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontSize: '13px', flexShrink: 1, minWidth: 0, padding: '4px 10px', background: 'var(--surface-2)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}>
+                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', display: 'block', fontWeight: 'bold' }}>
+                        {departures.filter(d => d.msLeft > -(5 * 60000)).length} buses today
+                      </span>
                     </div>
                   </div>
 
                   {/* Next bus summary bar */}
                   {nextBus && (() => {
-                    const ticketInfo = getTicketPriceInfo(nextBus, activeStop.name);
+                    const ticketInfo = getTicketPriceInfo(nextBus);
                     // Activate slider only 30 mins before the bus, otherwise it stays parked (0)
                     const progress = Math.max(0, Math.min(100, 100 - (nextMsLeft / (30 * 60000)) * 100));
                     const isNight = now.getHours() < 6 || now.getHours() >= 18;
                     return (
                       <div className="dash__next-bar flip-container" style={{ position: "relative", minHeight: "80px", background: "transparent", padding: 0, color: "white", borderRadius: "var(--radius-md)" }}>
-                        <div className="flipper">
-                          {/* --- FRONT SIDE --- */}
-                          <div className="front" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%)", borderBottom: "4px solid rgba(0,0,0,0.15)", padding: "16px", borderRadius: "var(--radius-md)", width: "100%", height: "100%", backfaceVisibility: "hidden", position: "absolute", top: 0, left: 0, zIndex: 2, boxSizing: "border-box" }}>
-                            {/* Left Section (Text + Slider) */}
-                            <div style={{ display: "flex", flexDirection: "column", gap: "12px", flex: 1, minWidth: 0, paddingRight: "100px", height: "100%", justifyContent: "center" }}>
-                              {/* Top: 1-line Text */}
-                              <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "nowrap", overflowX: "auto", scrollbarWidth: "none", msOverflowStyle: "none" }}>
-                                <span className="dash__next-label" style={{ whiteSpace: "nowrap", opacity: 0.9, textTransform: "uppercase", fontSize: "11px", letterSpacing: "1px" }}>NEXT BUS</span>
-                                <span className="dash__next-op" style={{ fontSize: "16px", fontWeight: 700, whiteSpace: "nowrap", flexShrink: 0 }}>{nextBus.operator}</span>
-                              </div>
-
-                              {/* Bottom: Moving Slider */}
-                              {(!nextBus.isNextDay || nextMsLeft <= 30 * 60000) ? (
-                                <div className="dash__next-slider" style={{ position: "relative", width: "100%", height: "24px" }}>
-                                  {/* Background track (grey/disabled) */}
-                                  <div style={{ position: "absolute", bottom: "4px", left: 0, right: 0, height: "0px", borderBottom: "3px dashed rgba(255,255,255,0.3)" }} />
-                                  {/* Filled track (white/passed) */}
-                                  <div style={{ position: "absolute", bottom: "4px", left: 0, width: `${progress}%`, height: "0px", borderBottom: "3px dashed #ffffff", transition: "width 1s linear" }} />
-
-                                  <span style={{ position: "absolute", left: "15%", bottom: "8px", fontSize: "20px", opacity: progress >= 15 ? 1 : 0.7, transition: "opacity 0.3s", zIndex: 5, transform: "translateX(-50%)" }}>🌲</span>
-                                  <span style={{ position: "absolute", left: "45%", bottom: "8px", fontSize: "20px", opacity: progress >= 45 ? 1 : 0.7, transition: "opacity 0.3s", zIndex: 5, transform: "translateX(-50%)" }}>🌲</span>
-                                  <span style={{ position: "absolute", left: "80%", bottom: "8px", fontSize: "20px", opacity: progress >= 80 ? 1 : 0.7, transition: "opacity 0.3s", zIndex: 5, transform: "translateX(-50%)" }}>🌲</span>
-
-                                  {currentWeather.isRain && (
-                                    <>
-                                      <span style={{ position: "absolute", left: "25%", top: "-10px", width: "14px", height: "14px", animation: "fall 1s linear infinite", opacity: 0.5, zIndex: 6, color: "#93c5fd" }}>
-                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21a7 7 0 0 1-7-7c0-2.05 1.25-4.46 3.53-7.23A46.2 46.2 0 0 1 12 3a46.2 46.2 0 0 1 3.47 3.77C17.75 9.54 19 11.95 19 14a7 7 0 0 1-7 7Z" /></svg>
-                                      </span>
-                                      <span style={{ position: "absolute", left: "55%", top: "-10px", width: "14px", height: "14px", animation: "fall 1.2s linear infinite 0.2s", opacity: 0.5, zIndex: 6, color: "#93c5fd" }}>
-                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21a7 7 0 0 1-7-7c0-2.05 1.25-4.46 3.53-7.23A46.2 46.2 0 0 1 12 3a46.2 46.2 0 0 1 3.47 3.77C17.75 9.54 19 11.95 19 14a7 7 0 0 1-7 7Z" /></svg>
-                                      </span>
-                                      <span style={{ position: "absolute", left: "75%", top: "-10px", width: "14px", height: "14px", animation: "fall 1.1s linear infinite 0.5s", opacity: 0.5, zIndex: 6, color: "#93c5fd" }}>
-                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21a7 7 0 0 1-7-7c0-2.05 1.25-4.46 3.53-7.23A46.2 46.2 0 0 1 12 3a46.2 46.2 0 0 1 3.47 3.77C17.75 9.54 19 11.95 19 14a7 7 0 0 1-7 7Z" /></svg>
-                                      </span>
-                                      <style>{`@keyframes fall { 0% { transform: translateY(0); opacity: 0.8; } 100% { transform: translateY(24px); opacity: 0; } }`}</style>
-                                    </>
+                        <div className="flipper" style={{ transform: isFlipping ? "rotateX(180deg)" : "rotateX(0deg)", transition: isFlipping ? "transform 0.6s cubic-bezier(0.4, 0, 0.2, 1)" : "none", animation: "none" }}>
+                          {(() => {
+                            const SliderFace = (
+                              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px", background: "linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%)", borderBottom: "4px solid rgba(0,0,0,0.15)", borderRadius: "var(--radius-md)", width: "100%", height: "100%", boxSizing: "border-box" }}>
+                                <div style={{ display: "flex", flexDirection: "column", gap: "12px", flex: 1, minWidth: 0, paddingRight: "100px", height: "100%", justifyContent: "center" }}>
+                                  <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "nowrap", overflowX: "auto", scrollbarWidth: "none", msOverflowStyle: "none" }}>
+                                    <span className="dash__next-label" style={{ whiteSpace: "nowrap", opacity: 0.9, textTransform: "uppercase", fontSize: "11px", letterSpacing: "1px" }}>NEXT BUS</span>
+                                    <span className="dash__next-op" style={{ fontSize: "16px", fontWeight: 700, whiteSpace: "nowrap", flexShrink: 0 }}>{nextBus.operator}</span>
+                                  </div>
+                                  {(!nextBus.isNextDay || nextMsLeft <= 30 * 60000) ? (
+                                    <div className="dash__next-slider" style={{ position: "relative", width: "100%", height: "24px" }}>
+                                      <div style={{ position: "absolute", bottom: "4px", left: 0, right: 0, height: "0px", borderBottom: "3px dashed rgba(255,255,255,0.3)" }} />
+                                      <div style={{ position: "absolute", bottom: "4px", left: 0, width: `${progress}%`, height: "0px", borderBottom: "3px dashed #ffffff", transition: "width 1s linear" }} />
+                                      <span style={{ position: "absolute", left: "15%", bottom: "8px", fontSize: "20px", opacity: progress >= 15 ? 1 : 0.7, transition: "opacity 0.3s", zIndex: 5, transform: "translateX(-50%)" }}>🌲</span>
+                                      <span style={{ position: "absolute", left: "45%", bottom: "8px", fontSize: "20px", opacity: progress >= 45 ? 1 : 0.7, transition: "opacity 0.3s", zIndex: 5, transform: "translateX(-50%)" }}>🌲</span>
+                                      <span style={{ position: "absolute", left: "80%", bottom: "8px", fontSize: "20px", opacity: progress >= 80 ? 1 : 0.7, transition: "opacity 0.3s", zIndex: 5, transform: "translateX(-50%)" }}>🌲</span>
+                                      {currentWeather.isRain && (
+                                        <>
+                                          <span style={{ position: "absolute", left: "25%", top: "-10px", width: "14px", height: "14px", animation: "fall 1s linear infinite", opacity: 0.5, zIndex: 6, color: "#93c5fd" }}><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21a7 7 0 0 1-7-7c0-2.05 1.25-4.46 3.53-7.23A46.2 46.2 0 0 1 12 3a46.2 46.2 0 0 1 3.47 3.77C17.75 9.54 19 11.95 19 14a7 7 0 0 1-7 7Z" /></svg></span>
+                                          <span style={{ position: "absolute", left: "55%", top: "-10px", width: "14px", height: "14px", animation: "fall 1.2s linear infinite 0.2s", opacity: 0.5, zIndex: 6, color: "#93c5fd" }}><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21a7 7 0 0 1-7-7c0-2.05 1.25-4.46 3.53-7.23A46.2 46.2 0 0 1 12 3a46.2 46.2 0 0 1 3.47 3.77C17.75 9.54 19 11.95 19 14a7 7 0 0 1-7 7Z" /></svg></span>
+                                          <span style={{ position: "absolute", left: "75%", top: "-10px", width: "14px", height: "14px", animation: "fall 1.1s linear infinite 0.5s", opacity: 0.5, zIndex: 6, color: "#93c5fd" }}><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21a7 7 0 0 1-7-7c0-2.05 1.25-4.46 3.53-7.23A46.2 46.2 0 0 1 12 3a46.2 46.2 0 0 1 3.47 3.77C17.75 9.54 19 11.95 19 14a7 7 0 0 1-7 7Z" /></svg></span>
+                                        </>
+                                      )}
+                                      <span style={{ position: "absolute", bottom: "0px", left: `calc(${progress}% - 12px)`, fontSize: "26px", filter: "drop-shadow(0 2px 2px rgba(0,0,0,0.3))", transition: "left 1s linear", zIndex: 10 }}>🚌</span>
+                                    </div>
+                                  ) : (
+                                    <div style={{ position: "relative", width: "100%", height: "24px", display: "flex", alignItems: "center", justifyContent: "flex-start" }}>
+                                      <span style={{ fontSize: "13px", color: "rgba(255,255,255,0.8)", fontStyle: "italic", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>Schedules completed for today.</span>
+                                    </div>
                                   )}
-
-                                  <span style={{ position: "absolute", bottom: "0px", left: `calc(${progress}% - 12px)`, fontSize: "26px", filter: "drop-shadow(0 2px 2px rgba(0,0,0,0.3))", transition: "left 1s linear", zIndex: 10 }}>
-                                    🚌
+                                </div>
+                                <div className="dash__next-bar-right" style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", justifyContent: "center", position: "absolute", right: "16px", top: "50%", transform: "translateY(-50%)", zIndex: 2 }}>
+                                  <AnimatedWeather icon={weatherBanner?.icon || "PARTLY_CLOUDY_DAY"} color="rgba(255,255,255,0.9)" size={24} animate={true} />
+                                  <span className="dash__next-time" style={{ fontSize: "28px", fontWeight: 800, lineHeight: "1", marginTop: "4px" }}>{nextBus.time}</span>
+                                  <span className="dash__next-countdown" style={{ fontSize: "12px", opacity: 0.9, marginTop: "4px", display: "flex", alignItems: "center", gap: "4px", whiteSpace: "nowrap", color: "#fff" }}>
+                                    <Clock size={14} color="#fff" /> {formatCountdown(nextMsLeft)}
                                   </span>
                                 </div>
-                              ) : (
-                                <div style={{ position: "relative", width: "100%", height: "24px", display: "flex", alignItems: "center", justifyContent: "flex-start" }}>
-                                  <span style={{ fontSize: "13px", color: "rgba(255,255,255,0.8)", fontStyle: "italic", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>Schedules completed for today.</span>
-                                </div>
-                              )}
-                            </div>
-
-                            {/* Right Section (Weather & Time) Pinned to Right */}
-                            <div className="dash__next-bar-right" style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", justifyContent: "center", position: "absolute", right: "16px", top: "50%", transform: "translateY(-50%)", zIndex: 2 }}>
-                              <AnimatedWeather icon={weatherBanner?.icon || "PARTLY_CLOUDY_DAY"} color="rgba(255,255,255,0.9)" size={24} animate={true} />
-                              <span className="dash__next-time" style={{ fontSize: "28px", fontWeight: 800, lineHeight: "1", marginTop: "4px" }}>{nextBus.time}</span>
-                              <span className="dash__next-countdown" style={{ fontSize: "12px", opacity: 0.9, marginTop: "4px", display: "flex", alignItems: "center", gap: "4px", whiteSpace: "nowrap", color: "#fff" }}>
-                                <Clock size={14} color="#fff" /> {formatCountdown(nextMsLeft)}
-                              </span>
-                            </div>
-                          </div>
-
-                          {/* --- BACK SIDE (Fare details) --- */}
-                          <div className="back" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "16px", background: "linear-gradient(135deg, #ef4444 0%, #7f1d1d 100%)", borderBottom: "4px solid rgba(0,0,0,0.15)", padding: "16px", borderRadius: "var(--radius-md)", width: "100%", height: "100%", backfaceVisibility: "hidden", position: "absolute", top: 0, left: 0, transform: "rotateX(180deg)", zIndex: 1, boxSizing: "border-box" }}>
-                            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px", flex: 1, minWidth: 0 }}>
-                              <span style={{ fontSize: "16px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "1px" }}>{nextBus.type === "ksrtc" ? "KSRTC" : "Private"} Bus</span>
-                              <div style={{ display: "flex", gap: "12px", flexWrap: "wrap", justifyContent: "center" }}>
-                                <span style={{ background: "rgba(255,255,255,0.2)", padding: "4px 10px", borderRadius: "20px", fontSize: "14px", fontWeight: 600 }}>Fare: {ticketInfo.price}</span>
-                                {ticketInfo.note && <span style={{ background: "rgba(255,255,255,0.2)", padding: "4px 10px", borderRadius: "20px", fontSize: "14px", fontWeight: 600 }}>{ticketInfo.note}</span>}
                               </div>
-                            </div>
-                          </div>
+                            );
+
+                            const FareFace = (
+                              <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "16px", padding: "16px", background: "linear-gradient(135deg, #ef4444 0%, #7f1d1d 100%)", borderBottom: "4px solid rgba(0,0,0,0.15)", borderRadius: "var(--radius-md)", width: "100%", height: "100%", boxSizing: "border-box" }}>
+                                <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px", flex: 1, minWidth: 0 }}>
+                                  <span style={{ fontSize: "16px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "1px", color: "#fff" }}>{nextBus.type === "ksrtc" ? "KSRTC" : "Private"} Bus</span>
+                                  <div style={{ display: "flex", gap: "12px", flexWrap: "wrap", justifyContent: "center" }}>
+                                    <span style={{ background: "rgba(255,255,255,0.2)", padding: "4px 10px", borderRadius: "20px", fontSize: "14px", fontWeight: 600, color: "#fff" }}>Fare: {ticketInfo.price}</span>
+                                    {ticketInfo.note && <span style={{ background: "rgba(255,255,255,0.2)", padding: "4px 10px", borderRadius: "20px", fontSize: "14px", fontWeight: 600, color: "#fff" }}>{ticketInfo.note}</span>}
+                                  </div>
+                                </div>
+                              </div>
+                            );
+
+                            const SundayFace = (
+                              <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "12px", padding: "16px", background: "linear-gradient(135deg, #ef4444 0%, #7f1d1d 100%)", borderBottom: "4px solid rgba(0,0,0,0.15)", borderRadius: "var(--radius-md)", width: "100%", height: "100%", boxSizing: "border-box" }}>
+                                <AlertTriangle size={28} color="#fca5a5" style={{ flexShrink: 0 }} />
+                                <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+                                  <span style={{ fontSize: "14px", fontWeight: 700, color: "#fff" }}>Sunday Schedule Notice</span>
+                                  <span style={{ fontSize: "12px", opacity: 0.9, color: "#fee2e2" }}>Sunday bus timings are uncertain. Verify with local enquiry.</span>
+                                </div>
+                              </div>
+                            );
+
+                            const faces = now.getDay() === 0
+                              ? [SliderFace, FareFace, SundayFace]
+                              : [SliderFace, FareFace];
+                            const frontContent = faces[nextBusFace % faces.length];
+                            const backContent = faces[(nextBusFace + 1) % faces.length];
+
+                            return (
+                              <>
+                                <div style={{ position: "absolute", width: "100%", height: "100%", backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden", transform: "rotateX(0deg)" }}>
+                                  {frontContent}
+                                </div>
+                                <div style={{ position: "absolute", width: "100%", height: "100%", backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden", transform: "rotateX(180deg)" }}>
+                                  {backContent}
+                                </div>
+                              </>
+                            );
+                          })()}
                         </div>
                       </div>
+
                     );
                   })()}
 
                   {/* Bus card list */}
                   <div className="dash__board-wrap">
                     <div className="dash__board-head">
-                      <span>Departures from <strong>{activeStop.name}</strong></span>
-                      <span className="dash__board-count">{departures.filter(d => d.msLeft > -(5 * 60000)).length} buses today</span>
+                      <span>Buses from <strong>{fromStop}</strong> to <strong>{toStop}</strong></span>
                     </div>
-                    {activeStop.id === "pala" && (
+                    {fromStop === "Pala" && (
                       <div className="dash__boarding-filter">
                         <span className="dash__filter-label">Boarding from:</span>
                         {["All", "Kottaramattom", "KSRTC Depot", "Pala Town (KSRTC Private Stand)"].map(bf => (
@@ -1850,32 +1644,30 @@ export default function Dashboard() {
                         ))}
                       </div>
                     )}
-                    {(destFilter && destFilter.toLowerCase().includes("ernakulam")) && (
-                      <div className="dash__twincity-banner">
-                        <span className="banner-icon">ℹ️</span>
-                        <span><strong>Twin Cities Routing Active:</strong> Ernakulam & Vyttila are twin city transit hubs. Buses to <strong>Vyttila (near by)</strong> are included below.</span>
-                      </div>
+                    {departures.some((d) => d.twinCityNotice) && (
+                      <AnimatedWarningBanner
+                        className="dash__twincity-banner"
+                        icon={<span className="banner-icon">ℹ️</span>}
+                        prefix="Twin Cities Routing Active:"
+                        text="Ernakulam & Vyttila are twin city transit hubs. Buses marked Near by go to the neighbouring hub."
+                      />
                     )}
-                    {(destFilter && (destFilter.toLowerCase().includes("vyt") || destFilter.toLowerCase().includes("vyttila"))) && (
-                      <div className="dash__twincity-banner">
-                        <span className="banner-icon">ℹ️</span>
-                        <span><strong>Twin Cities Routing Active:</strong> Vyttila & Ernakulam are twin city transit hubs. Buses to <strong>Ernakulam (near by)</strong> are included below.</span>
-                      </div>
-                    )}
-                    {(now.getDay() === 0 || now.getDay() === 6) && (activeStop.id === "iiit_kottayam_gate" || (destFilter && destFilter.toLowerCase().includes("gate"))) && (
-                      <div className="sunday-disclaimer-banner" style={{ background: "#fef2f2", border: "1px solid #fecaca", color: "#991b1b", marginBottom: "12px", padding: "10px 16px", borderRadius: "8px", display: "flex", alignItems: "center", gap: "10px" }} role="alert">
-                        <span style={{ fontSize: "20px" }}>🚫</span>
-                        <span><strong>Weekend Notice:</strong> Direct KSRTC buses between IIITK Gate and Pala KSRTC Depot do not operate on weekends (Saturday & Sunday).</span>
-                      </div>
+                    {departures.some((d) => d.isWeekendNoService) && [fromStop, toStop].includes("IIIT Kottayam Gate") && [fromStop, toStop].includes("Pala") && (
+                      <AnimatedWarningBanner
+                        overrideStyle={{ background: "#fef2f2", border: "1px solid #fecaca", color: "#991b1b", marginBottom: "12px", borderRadius: "8px" }}
+                        icon={<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="icon icon-tabler icons-tabler-outline icon-tabler-bus-off" style={{ flexShrink: 0, marginTop: '2px' }}><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M4 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M16.18 16.172a2 2 0 0 0 2.652 2.648" /><path d="M4 17h-2v-11a1 1 0 0 1 1 -1h2m4 0h8c2.761 0 5 3.134 5 7v5h-1m-5 0h-8" /><path d="M16 5l1.5 7h4.5" /><path d="M2 10h8m4 0h3" /><path d="M7 7v3" /><path d="M12 5v3" /><path d="M3 3l18 18" /></svg>}
+                        prefix="Holiday Schedule:"
+                        text="Direct KSRTC buses between IIITK Gate and Pala KSRTC Depot do not operate on Sundays and Second Saturdays."
+                      />
                     )}
                     <ul className="dash__card-list" ref={listRef}>
                       {departures.map((dep, idx) => {
-                        const bKey = `${activeStop.name}_${dep.time}_${dep.operator}`.toLowerCase();
+                        const bKey = `${fromStop}_${dep.time}_${dep.operator}`.toLowerCase();
                         return (
                           <BusCard
                             key={dep._key}
                             dep={{ ...dep, busKey: bKey }}
-                            stopName={activeStop.name}
+                            stopName={fromStop}
                             now={now}
                             user={user}
                             onOpenAuth={() => setIsAuthModalOpen(true)}
@@ -1888,7 +1680,16 @@ export default function Dashboard() {
                           />
                         );
                       })}
-                      {departures.length === 0 ? (
+                      {busesLoading ? (
+                        <li className="dash__empty"><span>Loading buses…</span></li>
+                      ) : busesError ? (
+                        <li className="dash__empty" style={{ flexDirection: 'column', padding: '30px', textAlign: 'center' }}>
+                          <div style={{ width: '120px', height: '120px', marginBottom: '10px' }}>
+                            <DotLottieReact src="https://lottie.host/c785e1e6-f390-44c9-a682-e3d3cb4ee243/CV6eO6TlIs.lottie" autoplay loop />
+                          </div>
+                          <span style={{ fontSize: '16px', fontWeight: '500', color: 'var(--text-secondary)' }}>Please Retry later</span>
+                        </li>
+                      ) : departures.length === 0 ? (
                         <li className="dash__empty">
                           <span className="dash__empty-icon">—</span>
                           <span>No direct buses defined between this starting point and destination.</span>
@@ -1914,6 +1715,8 @@ export default function Dashboard() {
               onOpenAuth={() => setIsAuthModalOpen(true)}
             />
           )}
+
+          {showSupport && <SupportModal user={user} onClose={() => setShowSupport(false)} />}
 
           {/* ── Auth Modal ── */}
           {isAuthModalOpen && (

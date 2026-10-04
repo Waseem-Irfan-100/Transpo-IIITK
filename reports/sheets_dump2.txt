@@ -1,0 +1,58 @@
+﻿                                               Route Description                                                                                                                                                                                                                                                                    Stop Sequence & Time Gaps (Minutes)
+0             Route 1: Pala to Koothattukulam (via Nechipuzhoor)                                                                                                                                                                                                                            Pala Γ₧ö (+15m) Γ₧ö Nechipuzhoor Γ₧ö (+10m) Γ₧ö Ramapuram Γ₧ö (+20m) Γ₧ö Koothattukulam
+1       Route 1: Pala to Thrissur & Anaikatti (via Nechipuzhoor)  Nechipuzhoor Γ₧ö (+10m) Γ₧ö Ramapuram Γ₧ö (+20m) Γ₧ö Koothattukulam Γ₧ö (+20m) Γ₧ö Muvattupuzha Γ₧ö (+25m) Γ₧ö Perumbavoor Γ₧ö (+30m) Γ₧ö Angamaly Γ₧ö (+20m) Γ₧ö Chalakudy Γ₧ö (+85m) Γ₧ö Thrissur Γ₧ö (+50m) Γ₧ö Vadakkencherry Γ₧ö (+75m) Γ₧ö Palakkad Γ₧ö (+65m) Γ₧ö Mannarkkad Γ₧ö (+55m) Γ₧ö Thavalam Γ₧ö (+35m) Γ₧ö Agali Γ₧ö (+40m) Γ₧ö Anaikatti
+2                            Route 1: Thrissur to Sultan Bathery                                                                                                                                                    Thrissur Γ₧ö (+255m / 4h15m) Γ₧ö Kozhikode Γ₧ö (+45m) Γ₧ö Thamarassery Γ₧ö (+20m) Γ₧ö Adivaram Γ₧ö (+35m) Γ₧ö Vythiri Γ₧ö (+20m) Γ₧ö Kalpetta Γ₧ö (+35m) Γ₧ö Sultan Bathery
+3       Route 2: Pala to Koothattukulam (via Valavoor, Uzhavoor)                                                                                                                                                                                                                                 Pala Γ₧ö (+15m) Γ₧ö Valavoor Γ₧ö (+10m) Γ₧ö Uzhavoor Γ₧ö (+30m) Γ₧ö Koothattukulam
+4                     Route 2/4: Pala to Ernakulam (via Piravom)                                                                                                                               Pala Γ₧ö (+15m) Γ₧ö Valavoor Γ₧ö (+10m) Γ₧ö Uzhavoor Γ₧ö (+10m) Γ₧ö Monippally Γ₧ö (+10m) Γ₧ö Elanji Γ₧ö (+20m) Γ₧ö Piravom Γ₧ö (+30m) Γ₧ö Thrippunithura Γ₧ö (+20m) Γ₧ö Vyttila Γ₧ö (+5m) Γ₧ö Ernakulam
+5  Route 3: Pala to Ernakulam (via Nechipuzhoor, Koothattukulam)                                                                                                                                        Pala Γ₧ö (+15m) Γ₧ö Nechipuzhoor Γ₧ö (+15m) Γ₧ö Ramapuram Γ₧ö (+20m) Γ₧ö Koothattukulam Γ₧ö (+20m) Γ₧ö Piravom Γ₧ö (+30m) Γ₧ö Thrippunithura Γ₧ö (+20m) Γ₧ö Vyttila Γ₧ö (+5m) Γ₧ö Ernakulam
+6                            Guruvayoor Extension (from Vyttila)                                                                                                                                                                               Vyttila Γ₧ö (+20m) Γ₧ö Varapuzha Γ₧ö (+25m) Γ₧ö Paravoor North Γ₧ö (+20m) Γ₧ö Kodungallur Γ₧ö (+55m) Γ₧ö Triprayar Γ₧ö (+50m) Γ₧ö Guruvayoor
+7                    Kozhikode & Kannur Extension (from Vyttila)                                                                                                                                                                                                                                          Vyttila Γ₧ö (+360m / 6h) Γ₧ö Kozhikode Γ₧ö (+150m / 2h30m) Γ₧ö Kannur
+8                                   Kattappana Route (from Pala)                                                                                                                                                                                              Pala Γ₧ö Bharananganam Γ₧ö (+15m) Γ₧ö Erattupetta Γ₧ö (+25m) Γ₧ö Vagamon Γ₧ö (+90m) Γ₧ö Elappara Γ₧ö (+115m) Γ₧ö Kattappana
+9                                   Vaikom Route (from Valavoor)                                                                                                                                                                                                                                                         Valavoor Γ₧ö (+10m) Γ₧ö Uzhavoor Γ₧ö (+50m) Γ₧ö Vaikom
+  Route ID Route Number                                        Name                                                                                                                                                                     Description      Start Stop        End Stop  Total Trips
+0  route_1           R1              Koothattukulam ΓÇô Pala ΓÇô Kumily  Main NH-183 corridor serving IIIT-K campus. Connects Koothattukulam, Ramapuram, Nechiphuzhoor, Pala and extends to Kottayam, Kumily and Thekkady. Core student commuter route.  koothattukulam          kumily          221
+1  route_2           R2            Pala ΓÇô Valavoor ΓÇô Koothattukulam                            Connects Pala to Koothattukulam via the ValavoorΓÇôUzhavoor corridor. Many buses continue to Ernakulam (Vyttila, High Court), Thrissur, and Kozhikode.            pala  koothattukulam          135
+2  route_3           R3  Ernakulam ΓÇô Pala ΓÇô Seethathode / Kozhikode                              Long-distance route from Ernakulam/Vyttila through the KoothattukulamΓÇôPala corridor to Seethathode, Ranny, or northward to Thrissur and Kozhikode.       ernakulam     seethathode           42
+3  route_4           R4              Ernakulam ΓÇô Valavoor ΓÇô Erumely                                                             Ernakulam (Vyttila) to Erumely via Piravom, Uzhavoor, Valavoor, and Pala. Some buses continue further to Kozhikode.     vyttila_hub         erumely           13
+    Trip ID Route ID Operator Bus Class                    Direction  Origin  Destination            Note Observed Stop Data Source
+0  trip_002  route_1    KSRTC        LS                          NaN     NaN          NaN             NaN           NaN         NaN
+1  trip_003  route_3    KSRTC        FP     ernakulam_to_seethathode     NaN          NaN     Seethathode           NaN         NaN
+2  trip_004  route_3    KSRTC        LS  ernakulam_to_pathanamthitta     NaN          NaN  Pathanamthitta           NaN         NaN
+             TRANSPO Database Export Unnamed: 1
+0   Generated: 27 Sep 2026, 11:04 AM        NaN
+1                                NaN        NaN
+2                           CATEGORY      COUNT
+3                        Total Stops        110
+4                       Total Routes         12
+5                        Total Trips        368
+6                   Total Stop-Times       2147
+7                                NaN        NaN
+8                           OPERATOR      TRIPS
+9                              KSRTC        159
+10                        St Rocky's         70
+11                        Christuraj         69
+12                         Devamatha         10
+13                      Sivaparvathy         10
+14                          Christin          8
+15                         St George          7
+16                           St Mary          5
+17                         St Thomas          4
+18                            Allons          4
+19                       Kuzhithottu          4
+20                         Thusharam          3
+21                               KMS          3
+22                      Sree Lakshmi          2
+23                         Kunnumell          2
+24                       Sreelakshmi          2
+25                    Kunnumel/Edens          1
+26                         St.Thomas          1
+27                      Sivaparvathi          1
+28                         St thomas          1
+29                             Edens          1
+30                         ST George          1
+31                               NaN        NaN
+32                             ROUTE      TRIPS
+33                           route_1        178
+34                           route_2        135
+35                           route_3         42
+36                           route_4         13

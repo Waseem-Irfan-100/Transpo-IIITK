@@ -1,0 +1,39 @@
+{
+  "_comment": "Owner decisions from Rebuild/Transpo_Master_Routes.xlsx > Gap_Decisions (column 'YOUR DECISION'). Data, not code. 'gap' = minutes for every trip; 'ksrtc' / 'private' = operator-specific rule: 'replace' maps an existing gap to a new one, 'min' is a floor, 'set' forces a value.",
+  "pairs": [
+    {"a": "Koothattukulam", "b": "Ramapuram", "ksrtc": {"replace": {"45": 30}}, "private": {"replace": {"45": 30}, "min": 30},
+     "owner_text": "convert 45 to 30; 25 and 20 stay; private takes min 30; 20 only if operator = KSRTC"},
+    {"a": "Nechiphuzhoor", "b": "Ramapuram", "ksrtc": {"replace": {"15": 10}}, "private": {"set": 15},
+     "owner_text": "KSRTC takes 10 or 12 min, private takes 15 min"},
+    {"a": "Koothattukulam", "b": "Piravom", "gap": 20},
+    {"a": "Kanjirappally", "b": "Ponkunnam", "gap": 10},
+    {"a": "Bharananganam", "b": "Erattupetta", "gap": 12},
+    {"a": "Pala", "b": "Ponkunnam", "gap": 45},
+    {"a": "Ernakulam", "b": "Varapuzha", "gap": 30},
+    {"a": "Erumely", "b": "Ranny", "gap": 30},
+    {"a": "Erattupetta", "b": "Vagamon", "gap": 65},
+    {"a": "Elanji", "b": "Piravom", "gap": 20},
+    {"a": "Elappara", "b": "Vagamon", "gap": 35},
+    {"a": "Elappara", "b": "Kattapana", "gap": 120},
+    {"a": "Nechiphuzhoor", "b": "Pala", "gap": 15},
+    {"a": "Uzhavoor", "b": "Valavoor", "gap": 10},
+    {"a": "Thrippunithura", "b": "Vyttila", "gap": 20},
+    {"a": "Monippally", "b": "Uzhavoor", "gap": 10},
+    {"a": "Elanji", "b": "Monippally", "gap": 10},
+    {"a": "Angamaly", "b": "Chalakudy", "gap": 20},
+    {"a": "Kozhikode", "b": "Kozhikode University", "gap": 45},
+    {"a": "Paika", "b": "Pala", "gap": 30},
+    {"a": "Paika", "b": "Ponkunnam", "gap": 30},
+    {"a": "Erumely", "b": "Kanjirappally", "gap": 25},
+    {"a": "IIIT Kottayam Gate", "b": "Valavoor", "gap": 5}
+  ],
+  "held_for_owner": [
+    {"a": "Piravom", "b": "Thrippunithura", "owner_value": 40,
+     "why_held": "63 trips use 30 (your Route 2/4 and Route 3 pattern); only 2 use 40. Applying 40 would move every estimated stop on 63 trips by 10 minutes and contradicts the pattern you defined. Confirm before it is applied."}
+  ],
+  "extra_gaps": [
+    {"a": "Triprayar", "b": "Thrissur", "gap": 35, "source": "trip_382 in your Excel (Triprayar 22:00 -> Thrissur 22:35); no pattern defined"},
+    {"a": "Pala", "b": "Bharananganam", "gap": 15, "source": "your Excel trips 081/087/104 and Master_Gaps ('EXCEL consistent'); route_patterns.json has this gap undefined"},
+    {"a": "Kumily", "b": "Thekkady", "gap": 0, "source": "your Excel (same time) and Master_Routes"}
+  ]
+}

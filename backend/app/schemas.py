@@ -50,51 +50,6 @@ class UserResponse(BaseModel):
     class Config:
         from_attributes = True
 
-# --- Bus Departure Schemas ---
-class BusDepartureBase(BaseModel):
-    time: str
-    operator: str
-    type: str
-    bus_class: Optional[str] = None
-    destination: str
-    note: Optional[str] = None
-
-class BusDepartureResponse(BusDepartureBase):
-    id: int
-    stop_id: str
-
-    class Config:
-        from_attributes = True
-
-# --- Bus Stop Schemas ---
-class BusStopBase(BaseModel):
-    id: str
-    name: str
-    short_name: str
-    lat: Optional[float] = None
-    lon: Optional[float] = None
-
-class BusStopResponse(BusStopBase):
-    departures: List[BusDepartureResponse] = []
-
-    class Config:
-        from_attributes = True
-
-# --- Route Schemas ---
-class RouteResponse(BaseModel):
-    id: int
-    route_id: Optional[str] = None
-    route_number: Optional[str] = None
-    name: Optional[str] = None
-    description: Optional[str] = None
-    start_stop: Optional[str] = None
-    end_stop: Optional[str] = None
-    total_trips: Optional[int] = None
-    directions: Optional[str] = None  # JSON string
-
-    class Config:
-        from_attributes = True
-
 # --- Feedback Schemas ---
 class FeedbackCreate(BaseModel):
     stop_from:    str            = Field(..., max_length=100)

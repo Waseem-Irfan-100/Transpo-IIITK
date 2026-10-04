@@ -33,47 +33,6 @@ class PushSubscription(Base):
     user = relationship("User", back_populates="push_subscriptions")
 
 
-class Route(Base):
-    __tablename__ = "routes"
-
-    id = Column(Integer, primary_key=True, index=True)
-    name = Column(String, index=True)                      # e.g. "Koothattukulam - Pala - Kumily"
-    route_number = Column(String, index=True)              # e.g. "R1"
-    route_id = Column(String, nullable=True)               # e.g. "route_1"
-    description = Column(String, nullable=True)
-    start_stop = Column(String, nullable=True)             # stop id
-    end_stop = Column(String, nullable=True)               # stop id
-    total_trips = Column(Integer, nullable=True)
-    directions = Column(String, nullable=True)             # JSON string of direction -> [stops]
-
-
-class BusStop(Base):
-    __tablename__ = "bus_stops"
-
-    id = Column(String, primary_key=True, index=True) # e.g. "ernakulam"
-    name = Column(String, index=True)                 # e.g. "Ernakulam"
-    short_name = Column(String)                       # e.g. "Ernakulam"
-    lat = Column(Float, nullable=True)                # latitude
-    lon = Column(Float, nullable=True)                # longitude
-
-    departures = relationship("BusDeparture", back_populates="stop", cascade="all, delete-orphan")
-
-
-class BusDeparture(Base):
-    __tablename__ = "bus_departures"
-
-    id = Column(Integer, primary_key=True, index=True)
-    stop_id = Column(String, ForeignKey("bus_stops.id"))
-    time = Column(String, index=True)                 # "04:53"
-    operator = Column(String, index=True)             # "St. Rocky's"
-    type = Column(String)                             # "private" or "ksrtc"
-    bus_class = Column(String, nullable=True)         # "LS", "FP"
-    destination = Column(String)                      # "Pala"
-    note = Column(String, nullable=True)              # "via Pala Kottaramattom"
-
-    stop = relationship("BusStop", back_populates="departures")
-
-
 class Feedback(Base):
     """User-submitted timing correction for a specific bus departure."""
     __tablename__ = "feedback"

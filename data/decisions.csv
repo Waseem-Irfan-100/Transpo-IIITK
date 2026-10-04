@@ -1,0 +1,5 @@
+action,trip_id,note
+# action = drop | cut_at_repeat.  One row per decision; the importer applies them on every run.
+# Example: drop,trip_271,same bus as trip_138 (05:25 is right)
+# All earlier decisions (trip_002 drop, 24 repeated-stop cuts) and the owner's Rebuild/Transpo_Master_Routes.xlsx decisions
+# are now applied directly to the Excel source by tools/apply_owner_decisions.py (see reports/owner_decisions_applied.md).

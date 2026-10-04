@@ -1,0 +1,28 @@
+{
+  "_comment": "Time-gap patterns exactly as defined by the owner (brief section 4). gap_to_next = minutes to the NEXT stop; null = not defined by owner (needs input). Do not change a gap without asking.",
+  "routes": [
+    {"code": "R1", "name": "Route 1: Pala - Nechiphuzhoor - Koothattukulam - Thrissur - Palakkad - Anaikatti", "direction": "Pala->Anaikatti",
+     "stops": [["Pala", 15], ["Nechiphuzhoor", 10], ["Ramapuram", 20], ["Koothattukulam", 20], ["Muvattupuzha", 25], ["Perumbavoor", 30], ["Angamaly", 20], ["Chalakudy", 85], ["Thrissur", 50], ["Vadakkencherry", 75], ["Palakkad", 65], ["Mannarkkad", 55], ["Thavalam", 35], ["Agali", 40], ["Anaikatti", null]]},
+    {"code": "R2", "name": "Route 2: Pala - Valavoor - Uzhavoor - Koothattukulam", "direction": "Pala->Koothattukulam",
+     "stops": [["Pala", 15], ["Valavoor", 10], ["Uzhavoor", 30], ["Koothattukulam", null]]},
+    {"code": "R2/4", "name": "Route 2/4: Pala - Valavoor - Uzhavoor - Piravom - Vyttila - Ernakulam", "direction": "Pala->Ernakulam",
+     "stops": [["Pala", 15], ["Valavoor", 10], ["Uzhavoor", 10], ["Monippally", 10], ["Elanji", 20], ["Piravom", 30], ["Thrippunithura", 20], ["Vyttila", 5], ["Ernakulam", null]]},
+    {"code": "R3", "name": "Route 3: Ernakulam - Vyttila - Piravom - Koothattukulam - Nechiphuzhoor - Pala", "direction": "Ernakulam->Pala",
+     "stops": [["Ernakulam", 5], ["Vyttila", 20], ["Thrippunithura", 30], ["Piravom", 20], ["Koothattukulam", 20], ["Ramapuram", 15], ["Nechiphuzhoor", 15], ["Pala", null]]},
+    {"code": "VGUR", "name": "Vyttila - Guruvayoor", "direction": "Vyttila->Guruvayoor",
+     "stops": [["Vyttila", 20], ["Varapuzha", 25], ["Paravoor North", 20], ["Kodungallur", 55], ["Triprayar", 50], ["Guruvayoor", null]]},
+    {"code": "VKK", "name": "Vyttila - Kozhikode - Kannur", "direction": "Vyttila->Kannur",
+     "stops": [["Vyttila", 360], ["Kozhikode", 150], ["Kannur", null]]},
+    {"code": "TSB", "name": "Thrissur - Kozhikode - Sultan Bathery", "direction": "Thrissur->Sultan Bathery",
+     "stops": [["Thrissur", 255], ["Kozhikode", 45], ["Thamarassery", 20], ["Adivaram", 35], ["Vythiri", 20], ["Kalpetta", 35], ["Sultan Bathery", null]]},
+    {"code": "PKAT", "name": "Pala - Bharananganam - Erattupetta - Vagamon - Kattappana", "direction": "Pala->Kattappana",
+     "stops": [["Pala", null], ["Bharananganam", 15], ["Erattupetta", 25], ["Vagamon", 90], ["Elappara", 115], ["Kattappana", null]]},
+    {"code": "KTM", "name": "Kottaramattom list: Kottaramattom - Pala Stand - Nechiphuzhoor - Ramapuram", "direction": "Kottaramattom->Ramapuram",
+     "stops": [["Kottaramattom", 10], ["Pala Stand", 5], ["Nechiphuzhoor", 15], ["Ramapuram", null]]}
+  ],
+  "_open_questions": [
+    "PKAT: gap Pala -> Bharananganam is not given in the brief.",
+    "Old Excel 'Route Maps & Patterns' has Route 1 starting at Nechipuzhoor (no Pala->Nechipuzhoor 15 min) and Route 3 Nechipuzhoor->Ramapuram = 15 while Route 1 has Nechipuzhoor->Ramapuram = 10. Both kept as defined.",
+    "Old Excel also has a 'Vaikom Route (Valavoor->Uzhavoor 10 ->Vaikom 50)' that is not in the brief; not imported."
+  ]
+}

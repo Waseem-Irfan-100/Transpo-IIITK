@@ -55,8 +55,8 @@ const FALLBACK_AUTOS = [
   { id: 42, name: "Ananthan", phone: "9495234721", stand_location: "Veranal", is_verified: true },
 
   // ── Kottayam Stand ──
-  { id: 43, name: "Shahul (Kottayam Stand)", phone: "7907379578", stand_location: "Pala", is_verified: true },
-  { id: 44, name: "Ramesh Chandra (Kottayam Stand)", phone: "6282281821", stand_location: "Pala", is_verified: true }
+  { id: 143, name: "Shahul (Kottayam Stand)", phone: "7907379578", stand_location: "Kottayam", is_verified: true },
+  { id: 144, name: "Ramesh Chandra (Kottayam Stand)", phone: "6282281821", stand_location: "Kottayam", is_verified: true }
 ];
 
 const FALLBACK_CABS = [
@@ -274,7 +274,7 @@ export function AutoSection({ user, onOpenAuth, onUserRefresh }) {
   const pendingAutos = autos.filter((a) => !a.is_verified);
   const totalPendingCount = pendingAutos.length;
 
-  const stands = ["All", "IIITK Gate", "Valavoor", "Nechiphuzhoor", "Veranal", "Pala"];
+  const stands = ["All", "IIITK Gate", "Valavoor", "Nechiphuzhoor", "Veranal", "Pala", "Kottayam"];
   const displayedAutos = standFilter === "All"
     ? verifiedAutos
     : verifiedAutos.filter((a) => a.stand_location === standFilter);

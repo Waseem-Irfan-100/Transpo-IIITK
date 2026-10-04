@@ -1,0 +1,22 @@
+{
+  "_comment": "Business rules / reference data defined by the owner. Data, not code.",
+  "observed_stops": ["Nechiphuzhoor", "Valavoor", "Pala", "Kottaramattom"],
+  "twin_stops": [["Ernakulam", "Vyttila"]],
+  "strict_gaps": [{"a": "Uzhavoor", "b": "Koothattukulam", "minutes": 30, "both_directions": true}],
+  "ksrtc_classes": ["LS", "FP", "SF"],
+  "no_weekend": {"operator": "KSRTC", "stops": ["IIIT Kottayam Gate", "Pala"]},
+  "fares": [
+    {"from": "IIIT Kottayam Gate", "to": "Pala", "bus_class": "ANY", "amount": 18, "both_ways": true},
+    {"from": "Pala", "to": "Ernakulam", "bus_class": "LS", "amount": 74, "both_ways": true},
+    {"from": "Pala", "to": "Ernakulam", "bus_class": "SF", "amount": 81, "both_ways": true},
+    {"from": "Pala", "to": "Ernakulam", "bus_class": "FP", "amount": 81, "both_ways": true},
+    {"from": "Pala", "to": "Nechiphuzhoor", "bus_class": "Private", "amount": 15, "both_ways": true, "source": "previous Dashboard.jsx fare rules"},
+    {"from": "Pala", "to": "Nechiphuzhoor", "bus_class": "LS", "amount": 15, "both_ways": true, "source": "previous Dashboard.jsx fare rules"},
+    {"from": "Pala", "to": "Nechiphuzhoor", "bus_class": "FP", "amount": 18, "both_ways": true, "source": "previous Dashboard.jsx fare rules"},
+    {"from": "Pala", "to": "Nechiphuzhoor", "bus_class": "SF", "amount": 19, "both_ways": true, "source": "previous Dashboard.jsx fare rules"},
+    {"from": "Pala", "to": "Valavoor", "bus_class": "Private", "amount": 15, "both_ways": true, "source": "previous Dashboard.jsx fare rules"},
+    {"from": "Pala", "to": "Valavoor", "bus_class": "LS", "amount": 15, "both_ways": true, "source": "previous Dashboard.jsx fare rules"},
+    {"from": "Pala", "to": "Valavoor", "bus_class": "FP", "amount": 18, "both_ways": true, "source": "previous Dashboard.jsx fare rules"},
+    {"from": "Pala", "to": "Valavoor", "bus_class": "SF", "amount": 19, "both_ways": true, "source": "previous Dashboard.jsx fare rules"}
+  ]
+}
