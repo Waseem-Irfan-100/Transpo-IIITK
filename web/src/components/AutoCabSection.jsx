@@ -70,6 +70,17 @@ const FALLBACK_CABS = [
   { id: 108, name: "Jijo", phone: "9846979793", vehicle_type: "Taxi / Cab", base_location: "Pala", notes: "Jijo Cab Services - Available for local & outstation trips" },
   { id: 109, name: "Ajmal", phone: "7594837576", vehicle_type: "Taxi / Cab", base_location: "Pala", notes: "Ajmal Cab Services - Campus pickups & local travel" },
   { id: 110, name: "Nazar KH", phone: "7907819761", vehicle_type: "Taxi / Cab", base_location: "Pala", notes: "Taxi on the Spot Services - Available for all routes" },
+  // -- Travellers --
+  { id: 111, name: "Robin", phone: "9447374537", vehicle_type: "Traveller", base_location: "Pala", notes: "" },
+  { id: 112, name: "Sharon Jacob", phone: "9747647407", vehicle_type: "Traveller", base_location: "Pala", notes: "" },
+  { id: 113, name: "Roshan Ettan", phone: "7561831673", vehicle_type: "Traveller", base_location: "College", notes: "" },
+  { id: 114, name: "Renju Balakrishnan", phone: "9447024537", vehicle_type: "Traveller", base_location: "Pala", notes: "" },
+  { id: 115, name: "Vishnu", phone: "8157884590", vehicle_type: "Traveller", base_location: "Pala", notes: "" },
+  { id: 116, name: "Vijith Kumar", phone: "7907068106", vehicle_type: "Traveller", base_location: "Pala", notes: "No WhatsApp", has_whatsapp: false },
+  { id: 117, name: "Renju Balakrishnan (Daffodils)", phone: "9446996363", vehicle_type: "Traveller", base_location: "Pala", notes: "Alt: 94472 63075, 86069 01747" },
+  { id: 118, name: "Akhil M M", phone: "6238477399", vehicle_type: "Traveller", base_location: "Pala", notes: "" },
+  { id: 119, name: "Daniel Dani", phone: "8590727156", vehicle_type: "Traveller", base_location: "Pala", notes: "" },
+  { id: 120, name: "Spicehut Manakulam", phone: "9447024537", vehicle_type: "Traveller", base_location: "Manakulam", notes: "Company" },
 ];
 
 let cachedAutos = null;
