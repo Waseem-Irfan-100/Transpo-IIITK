@@ -197,3 +197,34 @@ class PoolRequestResponse(PoolRequestCreate):
 
     class Config:
         from_attributes = True
+
+# --- Rewards ---
+class RewardCalculationRequest(BaseModel):
+    pool_id: Optional[int] = None
+    mode: str # "shared_auto", "shared_cab", "bus"
+    baseline_mode: str
+    baseline_distance: float
+    actual_route_distance: float
+    vehicle_type: str
+    occupancy: int
+
+class TripRewardResponse(BaseModel):
+    id: int
+    pool_id: Optional[int]
+    user_roll: str
+    mode: str
+    baseline_mode: str
+    baseline_distance: float
+    actual_route_distance: float
+    vehicle_type: str
+    fuel_type: str
+    mileage: float
+    occupancy: int
+    baseline_co2_g: float
+    actual_co2_g: float
+    co2_saved_g: float
+    points_awarded: int
+    awarded_at: datetime
+
+    class Config:
+        from_attributes = True

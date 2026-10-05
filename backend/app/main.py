@@ -115,7 +115,7 @@ SMTP_SENDER_EMAIL = os.getenv("SMTP_SENDER_EMAIL", "trendles@iiitkottayam.ac.in"
 SMTP_SENDER_PASSWORD = os.getenv("SMTP_SENDER_PASSWORD", "")
 
 # Import from our other files
-from . import models, schemas, database
+from . import models, schemas, database, rewards
 from .database import engine
 
 # This creates the SQLite database tables if they don't exist yet
@@ -1702,6 +1702,74 @@ def get_user_pool_history(
         history_pools.append(pool_dict)
 
     return history_pools
+
+# --- Rewards ---
+@app.post("/rewards/calculate", response_model=schemas.TripRewardResponse)
+def calculate_trip_reward(
+    req: schemas.RewardCalculationRequest,
+    current_user: models.User = Depends(get_current_user),
+    db: Session = Depends(database.get_db)
+):
+    """Calculate and award points for a completed trip"""
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    # Get config for actual vehicle
+    vehicle_cfg = rewards.VEHICLE_CONFIG.get(req.vehicle_type)
+    if not vehicle_cfg:
+        raise HTTPException(status_code=400, detail=f"Unknown vehicle type: {req.vehicle_type}")
+        
+    # Get config for baseline
+    baseline_cfg = rewards.VEHICLE_CONFIG.get(req.baseline_mode)
+    if not baseline_cfg:
+        raise HTTPException(status_code=400, detail=f"Unknown baseline mode: {req.baseline_mode}")
+        
+    if req.mode == "bus":
+        res = rewards.calculate_bus_saving(
+            distance_km=req.actual_route_distance,
+            solo_mileage_kmpl=baseline_cfg["mileage_kmpl"],
+            solo_fuel_type=baseline_cfg["fuel"],
+            bus_mileage_kmpl=vehicle_cfg["mileage_kmpl"],
+            bus_occupancy=req.occupancy
+        )
+        fuel_l = 0.0 # calculate_bus_saving doesn't return fuel atm but we can store 0
+    else:
+        res = rewards.calculate_shared_saving(
+            baseline_distance_km=req.baseline_distance,
+            baseline_mileage_kmpl=baseline_cfg["mileage_kmpl"],
+            baseline_fuel_type=baseline_cfg["fuel"],
+            route_distance_km=req.actual_route_distance,
+            vehicle_mileage_kmpl=vehicle_cfg["mileage_kmpl"],
+            vehicle_fuel_type=vehicle_cfg["fuel"],
+            occupancy=req.occupancy
+        )
+        
+    # Award points to user
+    current_user.score = (current_user.score or 0) + res["points"]
+    
+    # Create audit record
+    reward_record = models.TripReward(
+        pool_id=req.pool_id,
+        user_roll=current_user.roll_number,
+        mode=req.mode,
+        baseline_mode=req.baseline_mode,
+        baseline_distance=req.baseline_distance,
+        actual_route_distance=req.actual_route_distance,
+        vehicle_type=req.vehicle_type,
+        fuel_type=vehicle_cfg["fuel"],
+        mileage=vehicle_cfg["mileage_kmpl"],
+        occupancy=req.occupancy,
+        baseline_co2_g=res["baseline_co2_g"],
+        actual_co2_g=res["actual_co2_g"],
+        co2_saved_g=res["co2_saved_g"],
+        points_awarded=res["points"]
+    )
+    
+    db.add(reward_record)
+    db.commit()
+    db.refresh(reward_record)
+    
+    return reward_record
 
 # ── Bus-timing engine: /stops /trips/* /routes /fares (data comes from SQLite) ──
 from .api import ALL_ROUTERS

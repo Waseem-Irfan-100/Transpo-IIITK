@@ -142,3 +142,23 @@ class PoolChat(Base):
     user_roll = Column(String)
     message = Column(String)
     timestamp = Column(DateTime(timezone=True), server_default=func.now())
+
+class TripReward(Base):
+    __tablename__ = "trip_rewards"
+
+    id = Column(Integer, primary_key=True, index=True)
+    pool_id = Column(Integer, ForeignKey("pool_requests.id"), nullable=True) # Optional link to a pool
+    user_roll = Column(String, index=True)
+    mode = Column(String) # "shared_auto", "shared_cab", "bus"
+    baseline_mode = Column(String) # e.g., "solo_auto"
+    baseline_distance = Column(Float)
+    actual_route_distance = Column(Float)
+    vehicle_type = Column(String)
+    fuel_type = Column(String)
+    mileage = Column(Float)
+    occupancy = Column(Integer)
+    baseline_co2_g = Column(Float)
+    actual_co2_g = Column(Float)
+    co2_saved_g = Column(Float)
+    points_awarded = Column(Integer)
+    awarded_at = Column(DateTime(timezone=True), server_default=func.now())
