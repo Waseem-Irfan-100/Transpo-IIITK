@@ -2958,3 +2958,30 @@
   100% { transform: translateZ(-40px) rotateX(-360deg); }
 }
 
+
+/* Support icon button (right of profile avatar) */
+.dash__header-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dash__support-icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--border-mid);
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background 0.18s, border-color 0.18s, color 0.18s, box-shadow 0.18s;
+  flex-shrink: 0;
+}
+.dash__support-icon-btn:hover {
+  background: var(--brand-alpha, rgba(185,38,38,0.08));
+  border-color: var(--brand);
+  color: var(--brand);
+  box-shadow: 0 0 0 2px var(--brand-alpha, rgba(185,38,38,0.15));
+}

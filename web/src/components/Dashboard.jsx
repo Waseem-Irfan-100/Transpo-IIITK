@@ -568,7 +568,8 @@ function BusCard({ dep, stopName, now, user, onOpenAuth, onUserRefresh, index, s
               {destName}
             </span>
             {dep.twinCityNotice && (
-              <span className="bus-card__twincity-pill" title="Ernakulam and Vyttila are twin cities">
+              <span className="bus-card__twincity-pill" title="Ernakulam and Vyttila are neighbouring transit hubs, not twin cities. Vyttila is a sub-hub near Ernakulam.">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{flexShrink:0,display:'inline',verticalAlign:'middle',marginRight:'3px'}}><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2"/><path d="M11 14h1v4h1"/><path d="M12 11h.01"/></svg>
                 📍 {dep.twinCityNotice}
               </span>
             )}
@@ -1310,6 +1311,15 @@ export default function Dashboard() {
                     Login / Sign Up
                   </button>
                 )}
+                {user && (
+                  <button
+                    className="dash__support-icon-btn"
+                    title="Support"
+                    onClick={(e) => { e.stopPropagation(); setShowLogoutMenu(false); setShowSupport(true); }}
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+                  </button>
+                )}
               </div>
             </div>
           </header>
@@ -1557,9 +1567,12 @@ export default function Dashboard() {
                                       <span style={{ position: "absolute", left: "80%", bottom: "8px", fontSize: "20px", opacity: progress >= 80 ? 1 : 0.7, transition: "opacity 0.3s", zIndex: 5, transform: "translateX(-50%)" }}>🌲</span>
                                       {currentWeather.isRain && (
                                         <>
-                                          <span style={{ position: "absolute", left: "25%", top: "-10px", width: "14px", height: "14px", animation: "fall 1s linear infinite", opacity: 0.5, zIndex: 6, color: "#93c5fd" }}><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21a7 7 0 0 1-7-7c0-2.05 1.25-4.46 3.53-7.23A46.2 46.2 0 0 1 12 3a46.2 46.2 0 0 1 3.47 3.77C17.75 9.54 19 11.95 19 14a7 7 0 0 1-7 7Z" /></svg></span>
-                                          <span style={{ position: "absolute", left: "55%", top: "-10px", width: "14px", height: "14px", animation: "fall 1.2s linear infinite 0.2s", opacity: 0.5, zIndex: 6, color: "#93c5fd" }}><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21a7 7 0 0 1-7-7c0-2.05 1.25-4.46 3.53-7.23A46.2 46.2 0 0 1 12 3a46.2 46.2 0 0 1 3.47 3.77C17.75 9.54 19 11.95 19 14a7 7 0 0 1-7 7Z" /></svg></span>
-                                          <span style={{ position: "absolute", left: "75%", top: "-10px", width: "14px", height: "14px", animation: "fall 1.1s linear infinite 0.5s", opacity: 0.5, zIndex: 6, color: "#93c5fd" }}><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21a7 7 0 0 1-7-7c0-2.05 1.25-4.46 3.53-7.23A46.2 46.2 0 0 1 12 3a46.2 46.2 0 0 1 3.47 3.77C17.75 9.54 19 11.95 19 14a7 7 0 0 1-7 7Z" /></svg></span>
+                                          <style>{`@keyframes dropFall{0%{transform:translateY(-20px);opacity:0.8}100%{transform:translateY(40px);opacity:0}}`}</style>
+                                          {[{l:'12%',d:'0s',dur:'0.9s'},{l:'28%',d:'0.3s',dur:'1.1s'},{l:'42%',d:'0.6s',dur:'0.8s'},{l:'60%',d:'0.1s',dur:'1.0s'},{l:'74%',d:'0.45s',dur:'0.95s'},{l:'88%',d:'0.7s',dur:'1.2s'}].map(({l,d,dur},i)=>(
+                                            <span key={i} style={{position:'absolute',left:l,top:'0px',width:'10px',height:'14px',animation:`dropFall ${dur} linear infinite ${d}`,zIndex:6,color:'#93c5fd',pointerEvents:'none'}}>
+                                              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21a7 7 0 0 1-7-7c0-2.05 1.25-4.46 3.53-7.23A46.2 46.2 0 0 1 12 3a46.2 46.2 0 0 1 3.47 3.77C17.75 9.54 19 11.95 19 14a7 7 0 0 1-7 7Z"/></svg>
+                                            </span>
+                                          ))}
                                         </>
                                       )}
                                       <span style={{ position: "absolute", bottom: "0px", left: `calc(${progress}% - 12px)`, fontSize: "26px", filter: "drop-shadow(0 2px 2px rgba(0,0,0,0.3))", transition: "left 1s linear", zIndex: 10 }}>🚌</span>
@@ -1647,9 +1660,9 @@ export default function Dashboard() {
                     {departures.some((d) => d.twinCityNotice) && (
                       <AnimatedWarningBanner
                         className="dash__twincity-banner"
-                        icon={<span className="banner-icon">ℹ️</span>}
-                        prefix="Twin Cities Routing Active:"
-                        text="Ernakulam & Vyttila are twin city transit hubs. Buses marked Near by go to the neighbouring hub."
+                        icon={<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{flexShrink:0}}><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2"/><path d="M11 14h1v4h1"/><path d="M12 11h.01"/></svg>}
+                        prefix="Neighbouring Hub Routing:"
+                        text="Ernakulam & Vyttila are neighbouring transit hubs — Vyttila is a major sub-hub near Ernakulam. Buses marked 'Near by' stop at the adjacent hub."
                       />
                     )}
                     {departures.some((d) => d.isWeekendNoService) && [fromStop, toStop].includes("IIIT Kottayam Gate") && [fromStop, toStop].includes("Pala") && (

@@ -688,17 +688,35 @@ def send_otp_email(request: Request, req: schemas.SendOTPRequest, db: Session = 
 
         if not SMTP_SENDER_PASSWORD or SMTP_SENDER_PASSWORD.strip() == "":
             print(f"[SMTP WARNING] SMTP_SENDER_PASSWORD not configured.")
+            print(f"*** FALLBACK OTP FOR {recipient}: {code} ***")
             return {
                 "status": "unconfigured",
                 "message": f"To receive physical emails from {SMTP_SENDER_EMAIL}, open backend/app/main.py and paste your 16-character Google App Password into SMTP_SENDER_PASSWORD."
             }
 
-        with smtplib.SMTP(SMTP_SERVER, SMTP_PORT, timeout=15) as server:
-            server.starttls()
-            server.login(SMTP_SENDER_EMAIL, SMTP_SENDER_PASSWORD)
-            server.send_message(msg_root)
-            print(f"[SMTP SUCCESS] OTP email sent to {recipient}.")
-            return {"status": "success", "message": f"OTP successfully sent from {SMTP_SENDER_EMAIL} to {recipient}!"}
+        # Try STARTTLS (port 587) first, fall back to SSL (port 465) if firewall blocks it
+        def _try_send():
+            try:
+                with smtplib.SMTP(SMTP_SERVER, 587, timeout=10) as server:
+                    server.starttls()
+                    server.login(SMTP_SENDER_EMAIL, SMTP_SENDER_PASSWORD)
+                    server.send_message(msg_root)
+                    print(f"[SMTP SUCCESS] OTP sent via STARTTLS to {recipient}.")
+                    return True
+            except Exception as e587:
+                print(f"[SMTP] Port 587 failed: {e587}. Trying SSL port 465...")
+            try:
+                with smtplib.SMTP_SSL(SMTP_SERVER, 465, timeout=10) as server:
+                    server.login(SMTP_SENDER_EMAIL, SMTP_SENDER_PASSWORD)
+                    server.send_message(msg_root)
+                    print(f"[SMTP SUCCESS] OTP sent via SSL/465 to {recipient}.")
+                    return True
+            except Exception as e465:
+                print(f"[SMTP] Port 465 also failed: {e465}")
+                raise e465
+
+        _try_send()
+        return {"status": "success", "message": f"OTP successfully sent from {SMTP_SENDER_EMAIL} to {recipient}!"}
 
     except Exception as e:
         err_str = str(e)
