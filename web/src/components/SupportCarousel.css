@@ -138,7 +138,7 @@
 .sc-sheet__head { display: flex; align-items: center; justify-content: space-between; padding: 0 20px 4px; }
 .sc-sheet__title { margin: 0; font-size: 18px; font-weight: 800; color: var(--text-primary, #111827); }
 .sc-sheet__sub { margin: 2px 20px 0; font-size: 13px; color: var(--text-secondary, #6b7280); }
-.sc-sheet__close { width: 34px; height: 34px; border-radius: 50%; border: none; cursor: pointer; font-size: 16px; color: var(--text-primary, #111827); background: var(--border-light, #f3f4f6); }
+.sc-sheet__close { width: 34px; height: 34px; border-radius: 50%; border: none; cursor: pointer; font-size: 16px; color: var(--text-primary, #111827); background: var(--surface-3, #f3f4f6); display: flex; align-items: center; justify-content: center; }
 @keyframes sc-fade { from { opacity: 0; } }
 @keyframes sc-up { from { transform: translateY(40px); opacity: 0; } }
 
