@@ -564,6 +564,10 @@ export function CommunitySection({ user, onOpenAuth }) {
             const acceptedCount = pool.interests.filter(i => i.status === "accepted").length;
             const maxDots = Math.min(pool.people_required, 10);
 
+            const totalJoined = 1 + acceptedCount;
+            const dynamicDivider = hasJoined ? totalJoined : totalJoined + 1;
+            const pricePerHead = pool.total_price ? Math.ceil(pool.total_price / dynamicDivider) : 0;
+
             const baseline = pool.vehicle_type.toLowerCase() === 'cab' ? 151 : 60;
             const actualPassengers = 1 + acceptedCount;
             const actualPoolSaving = Math.round(pool.distance_km * baseline * (actualPassengers - 1));
@@ -581,7 +585,7 @@ export function CommunitySection({ user, onOpenAuth }) {
                     <span className="pool-operator-name">{pool.creator_name || pool.creator.toUpperCase()}</span>
                   </div>
                   <div className="pool-price-badge">
-                    <span className="price-val">₹{pool.total_price ? Math.ceil(pool.total_price / (pool.people_required + 1)) : 0}</span>
+                    <span className="price-val">₹{pricePerHead}</span>
                     <span className="price-unit">/head</span>
                   </div>
                 </div>

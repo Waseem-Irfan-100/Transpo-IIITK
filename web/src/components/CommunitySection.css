@@ -586,7 +586,7 @@
   top: calc(100% + 4px);
   left: 0;
   right: 0;
-  background-color: var(--bg);
+  background-color: var(--bg-base);
   border: 1px solid var(--border-strong);
   z-index: 1000;
   list-style: none;
@@ -595,7 +595,7 @@
   max-height: 180px;
   overflow-y: auto;
   border-radius: 8px;
-  box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+  box-shadow: 0 8px 16px rgba(0,0,0,0.4);
 }
 
 .community__location-option {

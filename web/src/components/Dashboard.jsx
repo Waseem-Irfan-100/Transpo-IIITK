@@ -197,14 +197,14 @@ function AnimatedWarningBanner({ icon, prefix, text, className, onClose, overrid
   );
 }
 
-function ProfileDropdown({ user, isDark, toggleDark, onLogout, onClose, onProfileClick, onSupportClick }) {
+function ProfileDropdown({ user, isDark, toggleDark, onLogout, onClose, onProfileClick, onSupportClick, onTermsClick }) {
   const [activeTheme, setActiveTheme] = useState(isDark ? 'dark' : 'light');
 
   return (
     <div className="untitled-dropdown-menu">
       <div className="untitled-dropdown-header">
         <p className="untitled-dropdown-title">{user?.is_admin ? "Admin Account" : "Campus Account"}</p>
-        <p className="untitled-dropdown-subtitle">{user?.email || `${user?.roll_number}@iiitkottayam.ac.in`}</p>
+        <p className="untitled-dropdown-subtitle" style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", width: "100%" }}>{user?.email || `${user?.roll_number}@iiitkottayam.ac.in`}</p>
       </div>
 
       <div className="untitled-dropdown-section">
@@ -228,7 +228,7 @@ function ProfileDropdown({ user, isDark, toggleDark, onLogout, onClose, onProfil
       </div>
 
       <div className="untitled-dropdown-footer">
-        <span>© Transpo IIITK</span>
+        <span onClick={(e) => { e.stopPropagation(); onClose(); onTermsClick && onTermsClick(e); }} style={{cursor: "pointer", textDecoration: "underline"}}>Terms & Conditions</span>
         <span>v2.0.1</span>
       </div>
     </div>
@@ -957,6 +957,7 @@ function QuickRouteBg({ img, bgPos }) {
 export default function Dashboard() {
   const [STOPS, setSTOPS] = useState([]);
   const [stopsLoading, setStopsLoading] = useState(true);
+  const [showTerms, setShowTerms] = useState(false);
 
   useEffect(() => {
     fetch(`${API_BASE}/stops?searchable=true`)
@@ -1287,6 +1288,7 @@ export default function Dashboard() {
                     {showLogoutMenu && (
                       <ProfileDropdown
                         onSupportClick={(e) => { e.stopPropagation(); setShowLogoutMenu(false); setShowSupport(true); }}
+                        onTermsClick={() => { setShowTerms(true); }}
                         user={user}
                         isDark={isDark}
                         toggleDark={toggleDark}
@@ -1777,6 +1779,7 @@ export default function Dashboard() {
 
         </>
       )}
+      <TermsModal isOpen={showTerms} onClose={() => setShowTerms(false)} />
     </div>
   );
 }

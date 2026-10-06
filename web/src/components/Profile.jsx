@@ -183,12 +183,8 @@ export function ProfileSection({ user, onOpenAuth }) {
     .map((w) => w[0]?.toUpperCase() || "")
     .join("");
 
-  const userTypeLabel = {
-    student: "Student",
-    staff: "Faculty / Staff",
-    guest: "Guest",
-    admin: "Admin",
-  }[user.user_type] || user.user_type;
+  const isVerified = user.college_mail_id?.includes("iiitkottayam.ac.in") || user.roll_number?.includes("iiitkottayam.ac.in");
+  const userTypeLabel = isVerified ? "IIITK Verified Community" : "Guest";
 
   return (
     <div className="profile__wrap">
@@ -197,9 +193,10 @@ export function ProfileSection({ user, onOpenAuth }) {
         <div className="profile__avatar">{initials}</div>
         <div className="profile__info">
           <h2 className="profile__name">{user.full_name}</h2>
-          <span className="profile__roll">{user.roll_number}</span>
-          {user.college_mail_id && (
+          {user.college_mail_id ? (
             <span className="profile__mail">{user.college_mail_id}</span>
+          ) : (
+            <span className="profile__roll">{user.roll_number}</span>
           )}
           <div className="profile__meta-row">
             <span className="profile__badge profile__badge--type">{userTypeLabel}</span>

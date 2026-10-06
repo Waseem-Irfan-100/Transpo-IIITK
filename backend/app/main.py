@@ -398,6 +398,7 @@ class CompleteProfileRequest(BaseModel):
     temp_token: str
     full_name: str
     phone_number: str
+    user_type: str = "Guest"
 
 class UpdatePhoneRequest(BaseModel):
     phone: str
@@ -429,7 +430,8 @@ def complete_profile(req: CompleteProfileRequest, db: Session = Depends(database
         return existing_user
 
     domain = email.split('@')[-1] if '@' in email else ''
-    u_type = 'iiitk' if domain == 'iiitkottayam.ac.in' else 'guest'
+    # If the user selects a type, save it, else fallback
+    u_type = strip_html(req.user_type.strip())
 
     new_user = models.User(
         roll_number=email,

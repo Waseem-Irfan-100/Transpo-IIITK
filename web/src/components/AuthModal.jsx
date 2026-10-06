@@ -17,6 +17,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, message }) {
   const [otp, setOtp] = useState("");
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
+  const [userType, setUserType] = useState("");
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [tempToken, setTempToken] = useState("");
   const [showTerms, setShowTerms] = useState(false);
@@ -29,6 +30,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, message }) {
     setOtp("");
     setFullName("");
     setPhone("");
+    setUserType("");
     setTermsAccepted(false);
     setTempToken("");
     setErrorMsg("");
@@ -185,6 +187,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, message }) {
           temp_token: tempToken,
           full_name: fullName.trim(),
           phone_number: phone.trim() || "N/A",
+          user_type: userType || "Guest",
         }),
       });
 
@@ -240,6 +243,19 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, message }) {
             </>
           )}
           {step === 3 && (
+            <>
+              <div style={{ width: '100%', height: '25vh', minHeight: '180px', maxHeight: '250px', margin: '0 auto -10px', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                <DotLottieReact
+                  src="https://lottie.host/6ff3ed68-2155-45ff-af4e-e9a9b93755fd/M6GeVnzox5.lottie"
+                  loop
+                  autoplay
+                  style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                />
+              </div>
+              <p style={{ marginTop: '10px' }}>What suites you the most?</p>
+            </>
+          )}
+          {step === 4 && (
             <>
               <div style={{ width: '100%', height: '25vh', minHeight: '180px', maxHeight: '250px', margin: '0 auto -10px', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
                 <DotLottieReact
@@ -347,8 +363,30 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, message }) {
             </div>
           )}
 
-          {/* STEP 3: Profile Setup */}
+          {/* STEP 3: User Type */}
           {step === 3 && (
+            <div className="auth-step slide-in">
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+                {['Student', 'Staff', 'Guest'].map((type) => (
+                  <button
+                    key={type}
+                    type="button"
+                    className="auth-submit-btn"
+                    style={{ background: userType === type ? 'var(--primary)' : 'var(--surface-2)', color: userType === type ? '#fff' : 'var(--text-primary)', border: '1px solid var(--border)' }}
+                    onClick={() => {
+                      setUserType(type);
+                      setStep(4);
+                    }}
+                  >
+                    I am a {type}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* STEP 4: Profile Setup */}
+          {step === 4 && (
             <div className="auth-step slide-in">
               <form className="auth-form" onSubmit={handleCompleteProfile}>
                 <div className="auth-field">
