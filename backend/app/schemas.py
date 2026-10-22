@@ -2,14 +2,16 @@ from pydantic import BaseModel, Field
 from typing import List, Optional, Dict
 from datetime import datetime, date
 
+
 class PushSubscriptionCreate(BaseModel):
     endpoint: str
     p256dh: str
     auth: str
+
+
 # --- User & Auth Schemas ---
 class UserCreate(BaseModel):
     full_name:        str           = Field(..., max_length=100)
-    roll_number:      Optional[str] = Field(None, max_length=50)
     user_type:        Optional[str] = Field("student", max_length=20)
     password:         str           = Field(..., min_length=8, max_length=128)
     confirm_password: str           = Field(..., max_length=128)
@@ -17,12 +19,15 @@ class UserCreate(BaseModel):
     college_mail_id:  str           = Field(..., max_length=150)
     otp_code:         str           = Field(..., min_length=6, max_length=6)
 
+
 class UserLogin(BaseModel):
-    roll_number: str = Field(..., max_length=150)
-    password:    str = Field(..., max_length=128)
+    college_mail_id: str = Field(..., max_length=150)
+    password:        str = Field(..., max_length=128)
+
 
 class GoogleLoginRequest(BaseModel):
     credential: str
+
 
 class SendOTPRequest(BaseModel):
     college_mail_id: str           = Field(..., max_length=150)
@@ -35,12 +40,12 @@ class PasswordResetRequest(BaseModel):
     otp_code:        str = Field(..., min_length=6, max_length=6)
     new_password:    str = Field(..., min_length=8, max_length=128)
 
+
 class UserResponse(BaseModel):
     id: int
-    roll_number: str
+    college_mail_id: str
     full_name: str
     phone_number: Optional[str] = None
-    college_mail_id: Optional[str] = None
     score: int
     is_admin: bool
     user_type: str
@@ -50,13 +55,15 @@ class UserResponse(BaseModel):
     class Config:
         from_attributes = True
 
+
 # --- Feedback Schemas ---
 class FeedbackCreate(BaseModel):
     stop_from:    str            = Field(..., max_length=100)
     bus_time:     str            = Field(..., max_length=10)
     operator:     Optional[str] = Field(None, max_length=100)
     comment:      str            = Field(..., max_length=500)
-    submitted_by: Optional[str] = Field(None, max_length=150)
+    submitted_by: Optional[str] = Field(None, max_length=150)  # user email
+
 
 class FeedbackResponse(FeedbackCreate):
     id: int
@@ -66,16 +73,19 @@ class FeedbackResponse(FeedbackCreate):
     class Config:
         from_attributes = True
 
+
 # --- Auto Contact Schemas ---
 class AutoContactBase(BaseModel):
     name:           str            = Field(..., max_length=100)
     phone:          str            = Field(..., max_length=20)
     stand_location: str            = Field(..., max_length=100)
-    submitted_by:   Optional[str] = Field(None, max_length=150)
+    submitted_by:   Optional[str] = Field(None, max_length=150)  # user email
     has_whatsapp:   Optional[bool] = Field(True)
+
 
 class AutoContactCreate(AutoContactBase):
     is_verified: Optional[bool] = False
+
 
 class AutoContactResponse(AutoContactBase):
     id: int
@@ -84,6 +94,7 @@ class AutoContactResponse(AutoContactBase):
 
     class Config:
         from_attributes = True
+
 
 # --- Cab Driver Schemas ---
 class CabDriverBase(BaseModel):
@@ -94,8 +105,10 @@ class CabDriverBase(BaseModel):
     notes:         Optional[str] = Field(None, max_length=300)
     has_whatsapp:  Optional[bool] = Field(True)
 
+
 class CabDriverCreate(CabDriverBase):
     is_verified: Optional[bool] = True
+
 
 class CabDriverResponse(CabDriverBase):
     id: int
@@ -105,6 +118,7 @@ class CabDriverResponse(CabDriverBase):
     class Config:
         from_attributes = True
 
+
 # --- Admin Unified Queue Schema ---
 class AdminFeedbackGroup(BaseModel):
     bus_key: str
@@ -113,31 +127,37 @@ class AdminFeedbackGroup(BaseModel):
     operator: Optional[str]
     requests: List[FeedbackResponse] = []
 
+
 class AdminRequestList(BaseModel):
     feedbacks: List[FeedbackResponse] = []
     feedback_groups: List[AdminFeedbackGroup] = []
     autos:     List[AutoContactResponse] = []
 
+
 # --- Bus Star Schemas ---
 class BusStarToggle(BaseModel):
-    bus_key:     str = Field(..., max_length=200)  # "{stop}_{time}_{operator}"
-    roll_number: str = Field(..., max_length=150)
+    bus_key:    str            = Field(..., max_length=200)  # "{stop}_{time}_{operator}"
+    user_email: str            = Field(..., max_length=150)
     distance_km: Optional[float] = 0.0
 
+
 class BusStarResponse(BaseModel):
-    bus_key:     str
-    count:       int   # total stars for today
-    user_voted:  bool  # whether this user already voted today
+    bus_key:    str
+    count:      int   # total stars for today
+    user_voted: bool  # whether this user already voted today
+
 
 class BusStarCountMap(BaseModel):
-    date:   str
-    stars:  Dict[str, int]  # bus_key -> star count for today
+    date:  str
+    stars: Dict[str, int]  # bus_key -> star count for today
+
 
 # --- Issue Report Schemas ---
 class IssueCreate(BaseModel):
-    category:     str            = Field(..., max_length=50)   # 'Bug', 'Wrong Schedule', 'UI', 'Missing Route', 'Other'
+    category:     str            = Field(..., max_length=50)
     message:      str            = Field(..., max_length=1000)
-    submitted_by: Optional[str] = Field(None, max_length=150)
+    submitted_by: Optional[str] = Field(None, max_length=150)  # user email
+
 
 class IssueResponse(IssueCreate):
     id: int
@@ -147,6 +167,7 @@ class IssueResponse(IssueCreate):
     class Config:
         from_attributes = True
 
+
 # =============================================================================
 # POOLING / COMMUNITY SECTION SCHEMAS
 # =============================================================================
@@ -154,14 +175,16 @@ class IssueResponse(IssueCreate):
 class PoolChatCreate(BaseModel):
     message: str = Field(..., max_length=500)
 
+
 class PoolChatResponse(PoolChatCreate):
     id: int
     pool_id: int
-    user_roll: str
+    user_email: str   # was user_roll
     timestamp: datetime
 
     class Config:
         from_attributes = True
+
 
 class PoolRequestCreate(BaseModel):
     origin: str = Field(..., max_length=100)
@@ -174,9 +197,10 @@ class PoolRequestCreate(BaseModel):
     total_price: Optional[float] = 0.0
     driver_phone: Optional[str] = Field(None, max_length=20)
 
+
 class PoolInterestResponse(BaseModel):
     id: int
-    user_roll: str
+    user_email: str       # was user_roll
     user_name: Optional[str] = None
     user_phone: Optional[str] = None
     status: Optional[str] = "pending"
@@ -184,6 +208,7 @@ class PoolInterestResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
 
 class PoolRequestResponse(PoolRequestCreate):
     id: int
@@ -198,20 +223,22 @@ class PoolRequestResponse(PoolRequestCreate):
     class Config:
         from_attributes = True
 
+
 # --- Rewards ---
 class RewardCalculationRequest(BaseModel):
     pool_id: Optional[int] = None
-    mode: str # "shared_auto", "shared_cab", "bus"
+    mode: str  # "shared_auto", "shared_cab", "bus"
     baseline_mode: str
     baseline_distance: float
     actual_route_distance: float
     vehicle_type: str
     occupancy: int
 
+
 class TripRewardResponse(BaseModel):
     id: int
     pool_id: Optional[int]
-    user_roll: str
+    user_email: str    # was user_roll
     mode: str
     baseline_mode: str
     baseline_distance: float

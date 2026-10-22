@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { useBackClose } from "../navHistory";
 import { DotLottieReact } from '@lottiefiles/dotlottie-react';
 import "./CommunitySection.css";
 
@@ -121,15 +122,22 @@ export function CommunitySection({ user, onOpenAuth }) {
   const [showPrivacyConfirm, setShowPrivacyConfirm] = useState(false);
   const [pendingAction, setPendingAction] = useState(null);
   const [modalPhone, setModalPhone] = useState(user?.phone_number || "");
+  useBackClose(showPoolForm, () => setShowPoolForm(false));
+  useBackClose(showPrivacyConfirm, () => setShowPrivacyConfirm(false));
+
+  const userEmail = (user?.college_mail_id || user?.email || "").toLowerCase();
 
   const togglePoolInfo = (id) => setExpandedPools(prev => ({ ...prev, [id]: !prev[id] }));
 
   const processPendingAction = async () => {
-    if (modalPhone && user) {
+    if (modalPhone && user && userEmail) {
       try {
-        await fetch(`${API_BASE}/users/${user.roll_number}/phone`, {
+        await fetch(`${API_BASE}/users/${encodeURIComponent(userEmail)}/phone`, {
           method: "PUT",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            ...(user.token ? { "Authorization": `Bearer ${user.token}` } : {})
+          },
           body: JSON.stringify({ phone: modalPhone })
         });
       } catch (e) { }
@@ -151,7 +159,7 @@ export function CommunitySection({ user, onOpenAuth }) {
       const distance_km = await fetchDistance(poolForm.origin, poolForm.destination);
       const payload = { ...poolForm, distance_km };
 
-      const res = await fetch(`${API_BASE}/pools/?roll_number=${user.roll_number}`, {
+      const res = await fetch(`${API_BASE}/pools/?email=${encodeURIComponent(userEmail)}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
@@ -191,7 +199,7 @@ export function CommunitySection({ user, onOpenAuth }) {
   const handleStartJourney = async (poolId) => {
     if (!window.confirm("Confirm pool and start journey? This will award CO2 points and archive the request.")) return;
     try {
-      const res = await fetch(`${API_BASE}/pools/${poolId}/start?roll_number=${user.roll_number}`, { method: "POST" });
+      const res = await fetch(`${API_BASE}/pools/${poolId}/start?email=${encodeURIComponent(userEmail)}`, { method: "POST" });
       if (res.ok) {
         fetchPools();
         fetchStats();
@@ -206,7 +214,7 @@ export function CommunitySection({ user, onOpenAuth }) {
   const handleClosePool = async (id) => {
     if (!window.confirm("Are you sure you want to cancel this pool? No points will be awarded.")) return;
     try {
-      await fetch(`${API_BASE}/pools/${id}?roll_number=${user.roll_number}`, { method: "DELETE" });
+      await fetch(`${API_BASE}/pools/${id}?email=${encodeURIComponent(userEmail)}`, { method: "DELETE" });
       fetchPools();
     } catch {
       // ignore
@@ -235,7 +243,7 @@ export function CommunitySection({ user, onOpenAuth }) {
 
           // Check for new pools globally
           const newPools = data.filter(p => !prev.find(op => op.id === p.id));
-          const otherNewPools = newPools.filter(p => !user || p.creator.toLowerCase() !== user.roll_number.toLowerCase());
+          const otherNewPools = newPools.filter(p => !user || p.creator.toLowerCase() !== userEmail);
 
           if (otherNewPools.length > 0) {
             const p = otherNewPools[0];
@@ -245,8 +253,8 @@ export function CommunitySection({ user, onOpenAuth }) {
 
           // Check if someone joined my pool
           if (user) {
-            const myPrevPools = prev.filter(p => p.creator.toLowerCase() === user.roll_number.toLowerCase());
-            const myNewPools = data.filter(p => p.creator.toLowerCase() === user.roll_number.toLowerCase());
+            const myPrevPools = prev.filter(p => p.creator.toLowerCase() === userEmail);
+            const myNewPools = data.filter(p => p.creator.toLowerCase() === userEmail);
 
             myNewPools.forEach(np => {
               const op = myPrevPools.find(p => p.id === np.id);
@@ -278,21 +286,19 @@ export function CommunitySection({ user, onOpenAuth }) {
   }, []);
 
   const executeToggleInterest = async (poolId) => {
-    const roll = user.roll_number.toLowerCase();
-
     setPools(prev => prev.map(p => {
       if (p.id !== poolId) return p;
-      const hasInterest = p.interests.some(i => i.user_roll === roll);
+      const hasInterest = p.interests.some(i => (i.user_email || i.user_roll) === userEmail);
 
       const newInterests = hasInterest
-        ? p.interests.filter(i => i.user_roll !== roll)
-        : [...p.interests, { id: Date.now(), user_roll: roll, status: "pending", joined_at: new Date().toISOString() }];
+        ? p.interests.filter(i => (i.user_email || i.user_roll) !== userEmail)
+        : [...p.interests, { id: Date.now(), user_email: userEmail, status: "pending", joined_at: new Date().toISOString() }];
 
       return { ...p, interests: newInterests };
     }));
 
     try {
-      await fetch(`${API_BASE}/pools/${poolId}/interest?roll_number=${roll}`, {
+      await fetch(`${API_BASE}/pools/${poolId}/interest?email=${encodeURIComponent(userEmail)}`, {
         method: "POST"
       });
       fetchPools();
@@ -307,9 +313,8 @@ export function CommunitySection({ user, onOpenAuth }) {
       return;
     }
     const hasAccepted = localStorage.getItem("transpo_pool_privacy_accepted");
-    const roll = user.roll_number.toLowerCase();
     const pool = pools.find(p => p.id === poolId);
-    const hasInterest = pool && pool.interests.some(i => i.user_roll === roll);
+    const hasInterest = pool && pool.interests.some(i => (i.user_email || i.user_roll) === userEmail);
 
     if (!hasAccepted && !hasInterest) {
       setPendingAction({ type: 'join', poolId });
@@ -320,18 +325,18 @@ export function CommunitySection({ user, onOpenAuth }) {
     }
   };
 
-  const handleUpdateStatus = async (poolId, userRoll, status) => {
+  const handleUpdateStatus = async (poolId, targetUserEmail, status) => {
     try {
       // Optimistic update
       setPools(prev => prev.map(p => {
         if (p.id !== poolId) return p;
         return {
           ...p,
-          interests: p.interests.map(i => i.user_roll === userRoll ? { ...i, status } : i)
+          interests: p.interests.map(i => (i.user_email || i.user_roll) === targetUserEmail ? { ...i, status } : i)
         };
       }));
 
-      await fetch(`${API_BASE}/pools/${poolId}/interest/${userRoll}?roll_number=${user.roll_number}`, {
+      await fetch(`${API_BASE}/pools/${poolId}/interest/${encodeURIComponent(targetUserEmail)}?email=${encodeURIComponent(userEmail)}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status })
@@ -540,8 +545,12 @@ export function CommunitySection({ user, onOpenAuth }) {
       ) : (
         <ul className="pool-list">
           {pools.filter(p => destFilter === "All" || p.destination === destFilter).map(pool => {
-            const isCreator = user && user.roll_number.toLowerCase() === pool.creator.toLowerCase();
-            const myInterest = user ? pool.interests.find(i => i.user_roll === user.roll_number.toLowerCase()) : null;
+            const currentEmail = (user?.college_mail_id || user?.email || user?.roll_number || "").toLowerCase();
+            const isCreator = Boolean(currentEmail && pool.creator && currentEmail === pool.creator.toLowerCase());
+            const myInterest = currentEmail ? pool.interests.find(i => {
+              const iEmail = (i.user_email || i.user_roll || "").toLowerCase();
+              return iEmail && iEmail === currentEmail;
+            }) : null;
             const hasJoined = !!myInterest;
 
             // Safe Date Parser
@@ -653,26 +662,30 @@ export function CommunitySection({ user, onOpenAuth }) {
                         {pool.interests.length > 0 && (
                           <div className="interest-list">
                             <p className="interest-title">Interested Users:</p>
-                            {pool.interests.map(i => (
-                              <div key={i.user_roll} className="interest-item">
-                                <div className="interest-info">
-                                  <span className="interest-roll">{i.user_name || i.user_roll.toUpperCase()}</span>
-                                  {i.user_phone && (
-                                    <a href={`tel:${i.user_phone}`} className="call-btn" title="Call User" style={{ padding: '4px', borderRadius: '50%', width: '28px', height: '28px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--brand-muted)', color: 'var(--brand)' }}>📞</a>
-                                  )}
+                            {pool.interests.map((i, idx) => {
+                              const targetEmail = i.user_email || i.user_roll;
+                              const displayName = i.user_name || (targetEmail ? targetEmail.split('@')[0].toUpperCase() : 'PARTICIPANT');
+                              return (
+                                <div key={targetEmail || idx} className="interest-item">
+                                  <div className="interest-info">
+                                    <span className="interest-roll">{displayName}</span>
+                                    {i.user_phone && (
+                                      <a href={`tel:${i.user_phone}`} className="call-btn" title="Call User" style={{ padding: '4px', borderRadius: '50%', width: '28px', height: '28px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--brand-muted)', color: 'var(--brand)' }}>📞</a>
+                                    )}
+                                  </div>
+                                  <div className="interest-actions">
+                                    {(!i.status || i.status === "pending") && (
+                                      <>
+                                        <button className="status-btn accept-btn" onClick={() => handleUpdateStatus(pool.id, targetEmail, "accepted")}>Accept</button>
+                                        <button className="status-btn reject-btn" onClick={() => handleUpdateStatus(pool.id, targetEmail, "rejected")}>Reject</button>
+                                      </>
+                                    )}
+                                    {i.status === "accepted" && <span className="status-badge accepted">✓ Accepted</span>}
+                                    {i.status === "rejected" && <span className="status-badge rejected">✕ Rejected</span>}
+                                  </div>
                                 </div>
-                                <div className="interest-actions">
-                                  {(!i.status || i.status === "pending") && (
-                                    <>
-                                      <button className="status-btn accept-btn" onClick={() => handleUpdateStatus(pool.id, i.user_roll, "accepted")}>Accept</button>
-                                      <button className="status-btn reject-btn" onClick={() => handleUpdateStatus(pool.id, i.user_roll, "rejected")}>Reject</button>
-                                    </>
-                                  )}
-                                  {i.status === "accepted" && <span className="status-badge accepted">✓ Accepted</span>}
-                                  {i.status === "rejected" && <span className="status-badge rejected">✕ Rejected</span>}
-                                </div>
-                              </div>
-                            ))}
+                              );
+                            })}
                           </div>
                         )}
 

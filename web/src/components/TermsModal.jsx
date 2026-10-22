@@ -1,6 +1,8 @@
 import "./TermsModal.css";
+import { useBackClose } from "../navHistory";
 
 export default function TermsModal({ isOpen, onClose }) {
+  useBackClose(isOpen, onClose);
   if (!isOpen) return null;
 
   return (

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useBackClose, useHistoryState } from "../navHistory";
 import "./AutoCabSection.css";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "/api";
@@ -92,7 +93,7 @@ export function AutoSection({ user, onOpenAuth, onUserRefresh }) {
   const [pendingFeedbacks, setPendingFeedbacks] = useState(() => cachedPendingFeedbacks || []);
   const [pendingFeedbackGroups, setPendingFeedbackGroups] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [activeTab, setActiveTab] = useState("directory"); // 'directory' | 'suggest' | 'admin'
+  const [activeTab, setActiveTab] = useHistoryState("autoTab", "directory"); // 'directory' | 'suggest' | 'admin'
   const [standFilter, setStandFilter] = useState("All");
 
   // Suggest form state
@@ -168,7 +169,7 @@ export function AutoSection({ user, onOpenAuth, onUserRefresh }) {
           name: name.trim(),
           phone: phone.trim(),
           stand_location: stand,
-          submitted_by: user ? user.roll_number : null,
+          submitted_by: user ? (user.college_mail_id || user.email) : null,
         }),
       });
       if (res.ok) {
@@ -197,7 +198,7 @@ export function AutoSection({ user, onOpenAuth, onUserRefresh }) {
           name: name.trim(),
           phone: phone.trim(),
           stand_location: stand,
-          submitted_by: user ? user.roll_number : null,
+          submitted_by: user ? (user.college_mail_id || user.email) : null,
           is_verified: false,
         };
         setAutos((prev) => [localNew, ...prev]);
@@ -490,10 +491,13 @@ export function AutoSection({ user, onOpenAuth, onUserRefresh }) {
 export function CabSection({ user, onOpenAuth, onUserRefresh }) {
   const [cabs, setCabs] = useState(() => cachedCabs || FALLBACK_CABS.map(c => ({ ...c, is_verified: c.is_verified !== false })));
   const [loading, setLoading] = useState(false);
-  const [activeTab, setActiveTab] = useState("directory"); // 'directory' | 'suggest' | 'admin'
+  const [activeTab, setActiveTab] = useHistoryState("cabTab", "directory"); // 'directory' | 'suggest' | 'admin'
   const [vehicleFilter, setVehicleFilter] = useState("All");
   const [showFareDirectory, setShowFareDirectory] = useState(false);
   const [showFareForm, setShowFareForm] = useState(false);
+  // Form first: when both close together its entry (on top) must be dropped first.
+  useBackClose(showFareForm, () => setShowFareForm(false));
+  useBackClose(showFareDirectory, () => setShowFareDirectory(false));
 
   // Suggest Cab form state
   const [name, setName] = useState("");
@@ -553,7 +557,7 @@ export function CabSection({ user, onOpenAuth, onUserRefresh }) {
           vehicle_type: vehicleType,
           base_location: baseLocation,
           notes: notes.trim() || "Available for campus trips",
-          submitted_by: user ? user.roll_number : null,
+          submitted_by: user ? (user.college_mail_id || user.email) : null,
         }),
       });
       if (res.ok) {
@@ -576,7 +580,7 @@ export function CabSection({ user, onOpenAuth, onUserRefresh }) {
         vehicle_type: vehicleType,
         base_location: baseLocation,
         notes: notes.trim() || "Available for campus trips",
-        submitted_by: user ? user.roll_number : null,
+        submitted_by: user ? (user.college_mail_id || user.email) : null,
         is_verified: false,
       };
       setCabs((prev) => [localNew, ...prev]);
@@ -763,7 +767,7 @@ export function CabSection({ user, onOpenAuth, onUserRefresh }) {
                     await fetch(API_BASE + "/issues/", {
                       method: "POST",
                       headers: { "Content-Type": "application/json" },
-                      body: JSON.stringify({ category: "Other", message: msg, submitted_by: user.roll_number })
+                      body: JSON.stringify({ category: "Other", message: msg, submitted_by: user.college_mail_id || user.email })
                     });
                     setShowFareForm(false);
                     alert("Fare request submitted! An admin will review and accept it.");

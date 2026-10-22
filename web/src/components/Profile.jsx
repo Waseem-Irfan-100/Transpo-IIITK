@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { useHistoryState } from "../navHistory";
 import "./Profile.css";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "/api";
@@ -33,7 +34,7 @@ function ScoreBar({ score }) {
 }
 
 export function ProfileSection({ user, onOpenAuth }) {
-  const [activeTab, setActiveTab] = useState("overview"); // overview | submissions | report
+  const [activeTab, setActiveTab] = useHistoryState("profileTab", "overview"); // overview | submissions | report
   const [submissions, setSubmissions] = useState([]);
   const [loadingSubs, setLoadingSubs] = useState(false);
   const [issueForm, setIssueForm] = useState({ category: "Bug", message: "" });
@@ -47,11 +48,13 @@ export function ProfileSection({ user, onOpenAuth }) {
   const [pendingFeedbackGroups, setPendingFeedbackGroups] = useState([]);
   const [loadingAdmin, setLoadingAdmin] = useState(false);
 
+  const userIdentifier = user?.college_mail_id || user?.email || user?.roll_number;
+
   const fetchSubmissions = useCallback(async () => {
-    if (!user?.token || !user?.roll_number) return;
+    if (!user?.token || !userIdentifier) return;
     setLoadingSubs(true);
     try {
-      const res = await fetch(`${API_BASE}/users/${user.roll_number}/submissions/`, {
+      const res = await fetch(`${API_BASE}/users/${encodeURIComponent(userIdentifier)}/submissions/`, {
         headers: { Authorization: `Bearer ${user.token}` },
         signal: AbortSignal.timeout(4000),
       });
@@ -63,13 +66,13 @@ export function ProfileSection({ user, onOpenAuth }) {
     } finally {
       setLoadingSubs(false);
     }
-  }, [user]);
+  }, [user, userIdentifier]);
 
   const fetchPoolHistory = useCallback(async () => {
-    if (!user?.roll_number) return;
+    if (!userIdentifier) return;
     setLoadingPools(true);
     try {
-      const res = await fetch(`${API_BASE}/users/${user.roll_number}/pools/history`);
+      const res = await fetch(`${API_BASE}/users/${encodeURIComponent(userIdentifier)}/pools/history`);
       if (res.ok) {
         setPoolHistory(await res.json());
       }
@@ -78,7 +81,7 @@ export function ProfileSection({ user, onOpenAuth }) {
     } finally {
       setLoadingPools(false);
     }
-  }, [user]);
+  }, [userIdentifier]);
 
   const fetchAdminHub = useCallback(async () => {
     if (user?.type !== "admin" || !user?.token) return;
@@ -136,7 +139,7 @@ export function ProfileSection({ user, onOpenAuth }) {
         body: JSON.stringify({
           category: issueForm.category,
           message: issueForm.message.trim(),
-          submitted_by: user?.roll_number || null,
+          submitted_by: userIdentifier || null,
         }),
       });
       if (res.ok) {
@@ -183,7 +186,8 @@ export function ProfileSection({ user, onOpenAuth }) {
     .map((w) => w[0]?.toUpperCase() || "")
     .join("");
 
-  const isVerified = user.college_mail_id?.includes("iiitkottayam.ac.in") || user.roll_number?.includes("iiitkottayam.ac.in");
+  const userEmail = user.college_mail_id || user.email || user.roll_number || "";
+  const isVerified = userEmail.toLowerCase().includes("iiitkottayam.ac.in");
   const userTypeLabel = isVerified ? "IIITK Verified Community" : "Guest";
 
   return (
@@ -193,10 +197,8 @@ export function ProfileSection({ user, onOpenAuth }) {
         <div className="profile__avatar">{initials}</div>
         <div className="profile__info">
           <h2 className="profile__name">{user.full_name}</h2>
-          {user.college_mail_id ? (
-            <span className="profile__mail">{user.college_mail_id}</span>
-          ) : (
-            <span className="profile__roll">{user.roll_number}</span>
+          {userEmail && (
+            <span className="profile__mail">{userEmail}</span>
           )}
           <div className="profile__meta-row">
             <span className="profile__badge profile__badge--type">{userTypeLabel}</span>
@@ -321,7 +323,7 @@ export function ProfileSection({ user, onOpenAuth }) {
                       <strong>Vehicle:</strong> {pool.vehicle_type} • <strong>Date:</strong> {pool.departure_date} at {pool.departure_time}
                     </p>
                     <p style={{ fontSize: 13, color: "var(--text-secondary)" }}>
-                      <strong>Role:</strong> {pool.creator === user.roll_number.toLowerCase() ? "Creator" : "Participant"}
+                      <strong>Role:</strong> {pool.creator && userEmail && pool.creator.toLowerCase() === userEmail.toLowerCase() ? "Creator" : "Participant"}
                     </p>
                   </div>
                 </div>
@@ -385,7 +387,16 @@ export function ProfileSection({ user, onOpenAuth }) {
               </p>
             </div>
             <button 
-              onClick={() => window.open(`${API_BASE}/admin/export-feedback?roll=${user.roll_number}`, "_blank")}
+              onClick={async () => {
+                // The endpoint needs the admin's token, which window.open cannot send.
+                const res = await fetch(`${API_BASE}/admin/export-feedback`, { headers: { Authorization: `Bearer ${user.token}` } });
+                if (!res.ok) return alert("Export failed.");
+                const a = document.createElement("a");
+                a.href = URL.createObjectURL(await res.blob());
+                a.download = "feedback.csv";
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+              }}
               style={{ background: "#3b82f6", color: "white", padding: "8px 16px", borderRadius: "8px", border: "none", cursor: "pointer", fontWeight: "600", fontSize: "14px", display: "flex", alignItems: "center", gap: "8px" }}
             >
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>

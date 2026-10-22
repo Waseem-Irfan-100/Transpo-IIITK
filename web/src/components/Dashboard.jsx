@@ -12,6 +12,7 @@ import { ProfileSection } from "./Profile";
 import ReactAnimatedWeather from 'react-animated-weather';
 import "./Dashboard.css";
 import SupportModal from "./SupportModal";
+import { onBack, pushEntry, replaceEntry, useBackClose } from "../navHistory";
 
 const AnimatedWeather = ReactAnimatedWeather.default ? ReactAnimatedWeather.default : ReactAnimatedWeather;
 
@@ -204,7 +205,7 @@ function ProfileDropdown({ user, isDark, toggleDark, onLogout, onClose, onProfil
     <div className="untitled-dropdown-menu">
       <div className="untitled-dropdown-header">
         <p className="untitled-dropdown-title">{user?.is_admin ? "Admin Account" : "Campus Account"}</p>
-        <p className="untitled-dropdown-subtitle" style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", width: "100%" }}>{user?.email || `${user?.roll_number}@iiitkottayam.ac.in`}</p>
+        <p className="untitled-dropdown-subtitle" style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", width: "100%" }}>{user?.college_mail_id || user?.email}</p>
       </div>
 
       <div className="untitled-dropdown-section">
@@ -320,6 +321,7 @@ function FeedbackPanel({ dep, stopName, onClose, user, onUserRefresh }) {
   const [correctTime, setCorrectTime] = useState(dep.time || "");
   const [status, setStatus] = useState("idle");
   const [errorText, setErrorText] = useState("");
+  useBackClose(true, onClose);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -343,7 +345,7 @@ function FeedbackPanel({ dep, stopName, onClose, user, onUserRefresh }) {
           bus_time: dep.time,
           operator: dep.operator,
           comment: `Suggested correct time: ${correctTime}`,
-          submitted_by: user ? user.roll_number : null,
+          submitted_by: user ? (user.college_mail_id || user.email) : null,
         }),
       });
       if (!res.ok) throw new Error("Server error");
@@ -474,6 +476,8 @@ function BusCard({ dep, stopName, now, user, onOpenAuth, onUserRefresh, index, s
   const [showRouteMap, setShowRouteMap] = useState(false);
   const [routeMapData, setRouteMapData] = useState(null);
   const [routeMapLoading, setRouteMapLoading] = useState(false);
+  useBackClose(showStarPanel, () => setShowStarPanel(false));
+  useBackClose(showRouteMap, () => setShowRouteMap(false));
 
   const handleRouteMapClick = async () => {
     setShowRouteMap(true);
@@ -840,6 +844,7 @@ function weatherAlert(code, precipMm) {
 function CustomDropdown({ value, onChange, options, placeholder, disabled }) {
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState("");
+  useBackClose(isOpen, () => setIsOpen(false));
   const containerRef = useRef(null);
 
   useEffect(() => {
@@ -996,8 +1001,17 @@ export default function Dashboard() {
       const saved = localStorage.getItem("transpo_user");
       if (!saved) return null;
       const parsed = JSON.parse(saved);
+      // Logins saved before the switch to emails may only carry a roll number.
+      if (parsed && !parsed.college_mail_id && !parsed.email) {
+        if (!parsed.roll_number?.includes("@")) {
+          localStorage.removeItem("transpo_user");
+          return null; // no way to know their email: ask them to log in again
+        }
+        parsed.college_mail_id = parsed.roll_number.toLowerCase();
+        localStorage.setItem("transpo_user", JSON.stringify(parsed));
+      }
       if (parsed && parsed.full_name === "Student Contributor") {
-        parsed.full_name = parsed.username || parsed.roll_number || "Contributor";
+        parsed.full_name = parsed.username || parsed.college_mail_id || parsed.email || "Contributor";
         localStorage.setItem("transpo_user", JSON.stringify(parsed));
       }
       return parsed;
@@ -1007,11 +1021,18 @@ export default function Dashboard() {
   });
 
   const refreshUser = async () => {
-    if (!user || !user.roll_number || !user.token) return;
+    const userIdentifier = user?.college_mail_id || user?.email;
+    if (!user || !userIdentifier || !user.token) return;
     try {
-      const res = await fetch(`${API_BASE}/users/${user.roll_number}`, {
+      const res = await fetch(`${API_BASE}/users/${encodeURIComponent(userIdentifier)}`, {
         headers: { "Authorization": `Bearer ${user.token}` }
       });
+      if (res.status === 401) {
+        // Session expired or no longer recognised: log out so the user can sign in again.
+        localStorage.removeItem("transpo_user");
+        setUser(null);
+        return;
+      }
       if (res.ok) {
         const updated = await res.json();
         // Preserve the token from current session (not returned on profile fetch)
@@ -1028,7 +1049,7 @@ export default function Dashboard() {
     refreshUser();
     const poll = setInterval(refreshUser, 30000);
     return () => clearInterval(poll);
-  }, [user?.roll_number]);
+  }, [user?.college_mail_id, user?.email]);
 
   // Bus routing & view state
   const [busView, setBusView] = useState("base");
@@ -1121,7 +1142,7 @@ export default function Dashboard() {
       const res = await fetch(`${API_BASE}/bus-stars/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ bus_key: key, roll_number: user.roll_number }),
+        body: JSON.stringify({ bus_key: key, user_email: user.college_mail_id || user.email }),
         signal: AbortSignal.timeout(4000),
       });
       if (res.ok) {
@@ -1147,6 +1168,27 @@ export default function Dashboard() {
       .then(data => setActivePoolCount(data.length))
       .catch(() => { });
   }, []);
+
+  // ── Browser history: every section / bus view change gets its own entry so the
+  // phone's Back button returns to the previous page instead of closing the app.
+  // Tab and popup keys are dropped, so they start fresh on the new page.
+  useEffect(() => {
+    const entry = { transpo: true, section: activeSection, busView };
+    if (!window.history.state?.transpo) return replaceEntry(() => entry); // first load: seed the home entry
+    pushEntry((cur) => (cur.transpo && cur.section === activeSection && cur.busView === busView ? null : entry));
+  }, [activeSection, busView]);
+
+  useEffect(() => onBack((s) => {
+    setActiveSection(s.transpo ? s.section : "buses");
+    setBusView(s.transpo ? s.busView : "base");
+  }), []);
+
+  useBackClose(showLogoutMenu, () => setShowLogoutMenu(false));
+
+  const goBackToSearch = () => {
+    if (window.history.state?.transpo && window.history.state.busView === "list") window.history.back();
+    else setBusView("base");
+  };
 
   useEffect(() => {
     if (listRef.current) listRef.current.scrollTop = 0;
@@ -1533,7 +1575,7 @@ export default function Dashboard() {
               {busView === "list" && (
                 <div className="bus-list-page">
                   <div className="list-page-top" style={{ display: 'flex', flexWrap: 'nowrap', gap: '8px', overflow: 'hidden', alignItems: 'center' }}>
-                    <button className="back-to-search-btn" onClick={() => setBusView("base")} style={{ whiteSpace: 'nowrap', padding: '6px 10px', fontSize: '13px', flexShrink: 0, display: 'flex', alignItems: 'center', gap: '4px' }}>
+                    <button className="back-to-search-btn" onClick={goBackToSearch} style={{ whiteSpace: 'nowrap', padding: '6px 10px', fontSize: '13px', flexShrink: 0, display: 'flex', alignItems: 'center', gap: '4px' }}>
                       <CornerUpLeft size={16} /> Search
                     </button>
                     <div className="current-route-badge dash__board-count" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontSize: '13px', flexShrink: 1, minWidth: 0, padding: '4px 10px', background: 'var(--surface-2)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}>

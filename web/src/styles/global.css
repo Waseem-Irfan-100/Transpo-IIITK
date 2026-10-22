@@ -77,7 +77,22 @@ a {
   background: var(--border-strong);
 }
 
+/* Back button: the current screen fades out while the previous one slides in from the left
+   (driven by navHistory.js through the View Transitions API). */
+html[data-nav="back"]::view-transition-old(root) {
+  animation: nav-back-out 180ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+html[data-nav="back"]::view-transition-new(root) {
+  animation: nav-back-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes nav-back-out { to { opacity: 0; transform: translateX(16px); } }
+@keyframes nav-back-in { from { opacity: 0; transform: translateX(-24px); } }
+
 @media (prefers-reduced-motion: reduce) {
+  html[data-nav="back"]::view-transition-old(root),
+  html[data-nav="back"]::view-transition-new(root) {
+    animation: none;
+  }
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;

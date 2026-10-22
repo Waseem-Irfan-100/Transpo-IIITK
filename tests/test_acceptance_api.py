@@ -69,6 +69,12 @@ def test_response_fields_and_times_make_sense(client):
     assert h["duration_min"] > 0
 
 
+def test_duration_never_negative_even_past_midnight(client):
+    for d in client.get("/trips/destinations", params={"from_stop": "Pala"}).json():
+        for h in search(client, "Pala", d["name"]):
+            assert 0 <= h["duration_min"] < 1440, h
+
+
 def test_after_filter(client):
     assert all(h["departs"] >= "12:00" for h in search(client, "Pala", "Ramapuram", after="12:00"))
 

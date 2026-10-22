@@ -62,7 +62,7 @@ class TripSearchService:
                 results.append(BusResult(
                     trip_id=t.id, operator=t.operator, bus_class=t.bus_class,
                     from_stop=a.name, to_stop=target.name, departs=h.a_time, arrives=h.b_time,
-                    duration_min=hhmm_to_min(h.b_time) - hhmm_to_min(h.a_time),
+                    duration_min=(hhmm_to_min(h.b_time) - hhmm_to_min(h.a_time)) % 1440,  # overnight trips wrap
                     towards=term.get(t.id, target.name), nearby=nearby, runs_weekends=bool(t.runs_weekends),
                     fare=self.fares.lookup(a.id, target.id, t.bus_class),
                     from_confidence=h.a_conf, origin_confirmed=bool(t.origin_confirmed),

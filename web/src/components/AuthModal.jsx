@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import "./AuthModal.css";
 import TermsModal from "./TermsModal";
+import { useBackClose } from "../navHistory";
 import { GoogleOAuthProvider, GoogleLogin } from "@react-oauth/google";
 import { DotLottieReact } from "@lottiefiles/dotlottie-react";
 
@@ -21,6 +22,7 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, message }) {
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [tempToken, setTempToken] = useState("");
   const [showTerms, setShowTerms] = useState(false);
+  useBackClose(isOpen, onClose);
 
   if (!isOpen) return null;
 

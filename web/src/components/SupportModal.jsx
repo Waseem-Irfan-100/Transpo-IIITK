@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import SupportCarousel from "./SupportCarousel";
 import { useState } from "react";
 import "./Profile.css";
+import { useBackClose } from "../navHistory";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "/api";
 const ISSUE_CATEGORIES = ["Bug", "Wrong Schedule", "UI", "Missing Route", "Other"];
@@ -11,6 +12,7 @@ export default function SupportModal({ onClose, user }) {
   const [issueForm, setIssueForm] = useState({ category: "Bug", message: "" });
   const [issueStatus, setIssueStatus] = useState("idle");
   const [issueError, setIssueError] = useState("");
+  useBackClose(true, onClose);
 
   const handleIssueSubmit = async (e) => {
     e.preventDefault();
@@ -24,7 +26,7 @@ export default function SupportModal({ onClose, user }) {
         body: JSON.stringify({
           category: issueForm.category,
           message: issueForm.message.trim(),
-          submitted_by: user?.roll_number || null,
+          submitted_by: user?.college_mail_id || user?.email || null,
         }),
       });
       if (res.ok) {

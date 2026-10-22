@@ -1,6 +1,8 @@
 # Environment secrets — NEVER commit these
 backend/.env
 .env
+# Google OAuth client secret download (the app only needs the client ID)
+client_secret*.json
 
 # Python
 __pycache__/

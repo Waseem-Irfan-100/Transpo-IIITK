@@ -81,27 +81,44 @@ def create_access_token(data: dict) -> str:
 
 # ── JWT Auth Dependencies ─────────────────────────────────────────────────────
 def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme)):
-    """Decode JWT from Authorization header, return roll_number. Raises 401 on failure."""
+    """Decode JWT from Authorization header, return user email. Raises 401 on failure."""
     if not credentials or not credentials.credentials:
         raise HTTPException(status_code=401, detail="Authentication required")
     try:
         payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=[ALGORITHM])
-        roll: str = payload.get("sub")
-        if not roll:
+        email: str = payload.get("sub")
+        if not email:
             raise HTTPException(status_code=401, detail="Invalid token")
-        return roll
+        email = email.strip().lower()
+        if "@" not in email:
+            email = legacy_roll_to_email(email)
+        return email
     except jwt.ExpiredSignatureError:
         raise HTTPException(status_code=401, detail="Session expired. Please log in again.")
     except jwt.PyJWTError:
         raise HTTPException(status_code=401, detail="Invalid token")
 
-def require_admin(roll: str = Depends(get_current_user)):
+def legacy_roll_to_email(roll: str) -> str:
+    """Tokens issued before the switch to emails carry a roll number; map it via legacy_roll_map
+    (filled by scripts/migrate_roll_to_email_2026-10-22.py)."""
+    from . import database
+    db = database.SessionLocal()
+    try:
+        row = db.execute(text("SELECT college_mail_id FROM legacy_roll_map WHERE roll_number = :r"), {"r": roll}).first()
+    except Exception:
+        row = None  # table missing on databases that never had roll numbers
+    finally:
+        db.close()
+    if not row:
+        raise HTTPException(status_code=401, detail="Session expired. Please log in again.")
+    return row[0]
+
+def require_admin(email: str = Depends(get_current_user)):
     """Allow only users with is_admin=True. Raises 403 for non-admins."""
-    # Import here to avoid circular import
     from . import models, database
     db = database.SessionLocal()
     try:
-        user = db.query(models.User).filter(models.User.roll_number == roll).first()
+        user = db.query(models.User).filter(models.User.college_mail_id == email).first()
         if not user or not user.is_admin:
             raise HTTPException(status_code=403, detail="Admin access required")
         return user
@@ -119,8 +136,9 @@ from . import models, schemas, database, rewards
 from .database import engine
 
 # This creates the SQLite database tables if they don't exist yet
-from .db_migrate import ensure_schema
-ensure_schema(engine)   # renames legacy `routes`, creates stops/trips/stop_times/... 
+from .db_migrate import ensure_schema, migrate_remove_roll_number
+ensure_schema(engine)              # renames legacy `routes`, creates stops/trips/stop_times/...
+migrate_remove_roll_number(engine) # drops roll_number, renames user_roll -> user_email
 models.Base.metadata.create_all(bind=engine)
 
 # Automatically migrate schema columns and seed initial Data & Users
@@ -170,7 +188,7 @@ def seed_initial_data():
                 CREATE TABLE IF NOT EXISTS bus_stars (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     bus_key VARCHAR(200) NOT NULL,
-                    roll_number VARCHAR(150) NOT NULL,
+                    user_email VARCHAR(150) NOT NULL,
                     star_date DATE NOT NULL,
                     starred_at DATETIME DEFAULT CURRENT_TIMESTAMP
                 );
@@ -193,33 +211,31 @@ def seed_initial_data():
         db.commit()
 
         # ── Seed Default Users (Admin & Sample Student) ──
-        if db.query(models.User).filter_by(roll_number="admin").first() is None:
+        if db.query(models.User).filter_by(college_mail_id="admin@iiitkottayam.ac.in").first() is None:
             _seed_pass = os.getenv("ADMIN_SEED_PASSWORD", "")
             if not _seed_pass:
                 print("[SEED WARNING] ADMIN_SEED_PASSWORD not set. Skipping admin seed. Set it in backend/.env before first deployment.")
             else:
                 admin_user = models.User(
-                    roll_number="admin",
+                    college_mail_id="admin@iiitkottayam.ac.in",
                     password=hash_password(_seed_pass),
                     full_name="Transpo Campus Admin",
                     score=100,
                     is_admin=True,
                     user_type="staff",
                     phone_number="+91 90000 00000",
-                    college_mail_id="admin@iiitkottayam.ac.in"
                 )
                 db.add(admin_user)
 
-        if db.query(models.User).filter_by(roll_number="2023bcs0100").first() is None:
+        if db.query(models.User).filter_by(college_mail_id="rahul23@iiitkottayam.ac.in").first() is None:
             student_user = models.User(
-                roll_number="2023bcs0100",
+                college_mail_id="rahul23@iiitkottayam.ac.in",
                 password=hash_password("password"),
                 full_name="Rahul Nair",
                 score=20,
                 is_admin=False,
                 user_type="student",
                 phone_number="+91 98765 43210",
-                college_mail_id="rahul23@iiitkottayam.ac.in"
             )
             db.add(student_user)
 
@@ -388,7 +404,7 @@ def verify_otp_only(request: Request, req: OTPVerifyRequest, db: Session = Depen
     
     user = db.query(models.User).filter(models.User.college_mail_id == email).first()
     if user:
-        user.token = create_access_token({"sub": user.roll_number})
+        user.token = create_access_token({"sub": user.college_mail_id})
         return {"is_new": False, "user": user}
     else:
         temp_token = create_access_token({"sub": email, "type": "setup"})
@@ -403,9 +419,21 @@ class CompleteProfileRequest(BaseModel):
 class UpdatePhoneRequest(BaseModel):
     phone: str
 
-@app.put("/users/{roll_number}/phone")
-def update_user_phone(roll_number: str, req: UpdatePhoneRequest, db: Session = Depends(database.get_db)):
-    user = db.query(models.User).filter(models.User.roll_number == roll_number).first()
+@app.put("/users/{user_identifier}/phone")
+def update_user_phone(
+    user_identifier: str,
+    req: UpdatePhoneRequest,
+    current_user_email: str = Depends(get_current_user),
+    db: Session = Depends(database.get_db)
+):
+    clean_id = user_identifier.strip().lower()
+    # User can only update their own phone unless admin
+    if clean_id != current_user_email:
+        req_user = db.query(models.User).filter(models.User.college_mail_id == current_user_email).first()
+        if not req_user or not req_user.is_admin:
+            raise HTTPException(status_code=403, detail="Access denied")
+            
+    user = db.query(models.User).filter(models.User.college_mail_id == clean_id).first()
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
     user.phone_number = req.phone
@@ -426,19 +454,17 @@ def complete_profile(req: CompleteProfileRequest, db: Session = Depends(database
         
     existing_user = db.query(models.User).filter(models.User.college_mail_id == email).first()
     if existing_user:
-        existing_user.token = create_access_token({"sub": existing_user.roll_number})
+        existing_user.token = create_access_token({"sub": existing_user.college_mail_id})
         return existing_user
 
-    domain = email.split('@')[-1] if '@' in email else ''
     # If the user selects a type, save it, else fallback
     u_type = strip_html(req.user_type.strip())
 
     new_user = models.User(
-        roll_number=email,
+        college_mail_id=email,
         password=hash_password("PASSWORDLESS_AUTH"),
         full_name=strip_html(req.full_name.strip()),
         phone_number=req.phone_number.strip(),
-        college_mail_id=email,
         score=0,
         is_admin=False,
         user_type=u_type
@@ -446,7 +472,7 @@ def complete_profile(req: CompleteProfileRequest, db: Session = Depends(database
     db.add(new_user)
     db.commit()
     db.refresh(new_user)
-    new_user.token = create_access_token({"sub": new_user.roll_number})
+    new_user.token = create_access_token({"sub": new_user.college_mail_id})
     return new_user
 
 @app.post("/auth/signup/", response_model=schemas.UserResponse, status_code=201)
@@ -474,32 +500,16 @@ def signup(user_data: schemas.UserCreate, db: Session = Depends(database.get_db)
         raise HTTPException(status_code=400, detail="Invalid OTP code.")
     # Consume OTP so it cannot be reused
     _otp_store.pop(mail_id, None)
-    
-    # Determine identifier
-    if utype == "student":
-        if not user_data.roll_number:
-            raise HTTPException(status_code=400, detail="Roll number is required for students")
-        clean_roll = user_data.roll_number.strip().lower()
-    else:
-        # Use email prefix or email as roll number for staff/guest to satisfy DB constraints
-        clean_roll = mail_id
 
-    existing_user = db.query(models.User).filter(
-        (models.User.roll_number == clean_roll) | 
-        (models.User.college_mail_id == mail_id)
-    ).first()
+    existing_user = db.query(models.User).filter(models.User.college_mail_id == mail_id).first()
     if existing_user:
-        if existing_user.college_mail_id == mail_id:
-            raise HTTPException(status_code=400, detail="User is already registered with this email address.")
-        else:
-            raise HTTPException(status_code=400, detail="User is already registered with this roll number.")
+        raise HTTPException(status_code=400, detail="User is already registered with this email address.")
 
     db_user = models.User(
-        roll_number=clean_roll,
+        college_mail_id=mail_id,
         password=hash_password(user_data.password),
         full_name=strip_html(user_data.full_name.strip()),  # ← Sanitize against stored XSS
         phone_number=user_data.phone_number.strip(),
-        college_mail_id=mail_id,
         score=0,
         is_admin=False,
         user_type=utype
@@ -507,17 +517,17 @@ def signup(user_data: schemas.UserCreate, db: Session = Depends(database.get_db)
     db.add(db_user)
     db.commit()
     db.refresh(db_user)
-    db_user.token = create_access_token({"sub": db_user.roll_number})
+    db_user.token = create_access_token({"sub": db_user.college_mail_id})
     return db_user
 
 @app.post("/auth/login/", response_model=schemas.UserResponse)
 @limiter.limit("10/minute")
 def login(request: Request, creds: schemas.UserLogin, db: Session = Depends(database.get_db)):
-    clean_roll = creds.roll_number.strip().lower()
-    user = db.query(models.User).filter(models.User.roll_number == clean_roll).first()
+    clean_email = creds.college_mail_id.strip().lower()
+    user = db.query(models.User).filter(models.User.college_mail_id == clean_email).first()
     if not user or not verify_password(creds.password, user.password):
         raise HTTPException(status_code=401, detail="Invalid credentials")
-    user.token = create_access_token({"sub": user.roll_number})
+    user.token = create_access_token({"sub": user.college_mail_id})
     return user
 
 from google.oauth2 import id_token
@@ -541,26 +551,26 @@ def google_auth(request: Request, creds: schemas.GoogleLoginRequest, db: Session
         if not email:
             raise HTTPException(status_code=400, detail="Google token missing email")
             
-        clean_roll = email.strip().lower()
+        clean_email = email.strip().lower()
         
         # Check if user exists
-        user = db.query(models.User).filter(models.User.roll_number == clean_roll).first()
+        user = db.query(models.User).filter(models.User.college_mail_id == clean_email).first()
         
         if not user:
             # Generate a temporary token for profile completion
-            temp_token = create_access_token({"sub": clean_roll, "type": "setup", "name": name})
-            return {"is_new": True, "temp_token": temp_token, "email": clean_roll, "name": name}
+            temp_token = create_access_token({"sub": clean_email, "type": "setup", "name": name})
+            return {"is_new": True, "temp_token": temp_token, "email": clean_email, "name": name}
             
-        user.token = create_access_token({"sub": user.roll_number})
+        user.token = create_access_token({"sub": user.college_mail_id})
         return {"is_new": False, "user": user}
         
     except ValueError:
         raise HTTPException(status_code=401, detail="Invalid Google token")
 
-def send_push_notification(roll_number: str, title: str, body: str, db: Session):
+def send_push_notification(user_email: str, title: str, body: str, db: Session):
     if not VAPID_PRIVATE_KEY_PATH or not VAPID_CLAIMS_EMAIL:
         return
-    subs = db.query(models.PushSubscription).filter(models.PushSubscription.roll_number == roll_number).all()
+    subs = db.query(models.PushSubscription).filter(models.PushSubscription.user_email == user_email).all()
     if not subs:
         return
     for sub in subs:
@@ -584,12 +594,12 @@ def send_push_notification(roll_number: str, title: str, body: str, db: Session)
                 db.commit()
             print("WebPush Error:", repr(ex))
 
-def send_push_notification_to_all(title: str, body: str, db: Session, exclude_roll: str = None):
+def send_push_notification_to_all(title: str, body: str, db: Session, exclude_email: str = None):
     if not VAPID_PRIVATE_KEY_PATH or not VAPID_CLAIMS_EMAIL:
         return
     q = db.query(models.PushSubscription)
-    if exclude_roll:
-        q = q.filter(models.PushSubscription.roll_number != exclude_roll)
+    if exclude_email:
+        q = q.filter(models.PushSubscription.user_email != exclude_email)
     subs = q.all()
     for sub in subs:
         try:
@@ -615,21 +625,21 @@ def send_push_notification_to_all(title: str, body: str, db: Session, exclude_ro
 @app.post("/notifications/subscribe")
 def subscribe_push(
     sub: schemas.PushSubscriptionCreate,
-    roll: str = Depends(get_current_user),
+    user_email: str = Depends(get_current_user),
     db: Session = Depends(database.get_db)
 ):
     existing = db.query(models.PushSubscription).filter(models.PushSubscription.endpoint == sub.endpoint).first()
     if not existing:
         new_sub = models.PushSubscription(
-            roll_number=roll,
+            user_email=user_email,
             endpoint=sub.endpoint,
             p256dh=sub.p256dh,
             auth=sub.auth
         )
         db.add(new_sub)
         db.commit()
-    elif existing.roll_number != roll:
-        existing.roll_number = roll
+    elif existing.user_email != user_email:
+        existing.user_email = user_email
         db.commit()
     return {"status": "ok"}
 
@@ -762,18 +772,18 @@ def reset_password(request: Request, req: schemas.PasswordResetRequest, db: Sess
     db.commit()
     return {"status": "success", "message": "Password successfully updated."}
 
-@app.get("/users/{roll_number}", response_model=schemas.UserResponse)
+@app.get("/users/{user_identifier}", response_model=schemas.UserResponse)
 def get_user_profile(
-    roll_number: str,
+    user_identifier: str,
     db: Session = Depends(database.get_db),
-    current_user_roll: str = Depends(get_current_user)
+    current_user_email: str = Depends(get_current_user)
 ):
-    clean_roll = roll_number.strip().lower()
+    clean_id = user_identifier.strip().lower()
     # Only allow a user to view their own profile (or admin)
-    requesting_user = db.query(models.User).filter(models.User.roll_number == current_user_roll).first()
-    if clean_roll != current_user_roll and not (requesting_user and requesting_user.is_admin):
+    requesting_user = db.query(models.User).filter(models.User.college_mail_id == current_user_email).first()
+    if clean_id != current_user_email and not (requesting_user and requesting_user.is_admin):
         raise HTTPException(status_code=403, detail="Access denied")
-    user = db.query(models.User).filter(models.User.roll_number == clean_roll).first()
+    user = db.query(models.User).filter(models.User.college_mail_id == clean_id).first()
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
     return user
@@ -842,7 +852,7 @@ import csv
 
 @app.get("/admin/export-feedback")
 @limiter.limit("10/minute")
-def export_feedback_csv(request: Request, roll: str = Depends(require_admin), db: Session = Depends(database.get_db)):    
+def export_feedback_csv(request: Request, _admin: models.User = Depends(require_admin), db: Session = Depends(database.get_db)):    
     """Export all feedback as CSV."""
     feedbacks = db.query(models.Feedback).order_by(models.Feedback.submitted_at.desc()).all()
     
@@ -894,23 +904,22 @@ def submit_feedback(request: Request, feedback: schemas.FeedbackCreate, db: Sess
     db.refresh(db_feedback)
     return db_feedback
 
-@app.get("/users/{roll_number}/submissions/", response_model=List[schemas.FeedbackResponse])
+@app.get("/users/{user_identifier}/submissions/", response_model=List[schemas.FeedbackResponse])
 def get_user_submissions(
-    roll_number: str,
+    user_identifier: str,
     db: Session = Depends(database.get_db),
-    current_user_roll: str = Depends(get_current_user)
+    current_user_email: str = Depends(get_current_user)
 ):
     """Return all feedback/corrections submitted by a specific user. Users can only see their own."""
-    clean_roll = roll_number.strip().lower()
-    if clean_roll != current_user_roll:
+    clean_id = user_identifier.strip().lower()
+    if clean_id != current_user_email:
         # Allow admins to view others
-        from . import models as _m, database as _d
-        req_user = db.query(models.User).filter(models.User.roll_number == current_user_roll).first()
+        req_user = db.query(models.User).filter(models.User.college_mail_id == current_user_email).first()
         if not req_user or not req_user.is_admin:
             raise HTTPException(status_code=403, detail="Access denied")
     items = (
         db.query(models.Feedback)
-        .filter(models.Feedback.submitted_by == clean_roll)
+        .filter(models.Feedback.submitted_by == clean_id)
         .order_by(models.Feedback.submitted_at.desc())
         .limit(50)
         .all()
@@ -937,7 +946,7 @@ def verify_feedback(
         db_fb.is_verified = True
         # Award +10 points to submitting student if logged in
         if db_fb.submitted_by:
-            user = db.query(models.User).filter(models.User.roll_number == db_fb.submitted_by.strip().lower()).first()
+            user = db.query(models.User).filter(models.User.college_mail_id == db_fb.submitted_by.strip().lower()).first()
             if user:
                 user.score = (user.score or 0) + 10
         db.commit()
@@ -1034,7 +1043,7 @@ def verify_auto_contact(
         db_auto.is_verified = True
         # Award +10 points to contributing user if logged in
         if db_auto.submitted_by:
-            user = db.query(models.User).filter(models.User.roll_number == db_auto.submitted_by.strip().lower()).first()
+            user = db.query(models.User).filter(models.User.college_mail_id == db_auto.submitted_by.strip().lower()).first()
             if user:
                 user.score = (user.score or 0) + 10
         db.commit()
@@ -1150,20 +1159,20 @@ def toggle_bus_star(
     """
     today = date.today()
     bus_key = payload.bus_key.strip().lower()
-    roll = payload.roll_number.strip().lower()
+    email = payload.user_email.strip().lower()
 
     # Check if user already voted today
     existing_vote = (
         db.query(models.BusStar)
         .filter(
             models.BusStar.bus_key == bus_key,
-            models.BusStar.roll_number == roll,
+            models.BusStar.user_email == email,
             models.BusStar.star_date == today
         )
         .first()
     )
 
-    user = db.query(models.User).filter(models.User.roll_number == roll).first()
+    user = db.query(models.User).filter(models.User.college_mail_id == email).first()
     points = int((payload.distance_km or 0.0) * 192)
 
     if existing_vote:
@@ -1175,7 +1184,7 @@ def toggle_bus_star(
         user_voted = False
     else:
         # Toggle on - add the vote and points
-        new_star = models.BusStar(bus_key=bus_key, roll_number=roll, star_date=today)
+        new_star = models.BusStar(bus_key=bus_key, user_email=email, star_date=today)
         db.add(new_star)
         if user:
             user.score = (user.score or 0) + points
@@ -1211,6 +1220,7 @@ def get_todays_star_counts(request: Request, db: Session = Depends(database.get_
 def get_star_for_key(
     request: Request,
     bus_key: str,
+    user_email: Optional[str] = Query(None),
     roll_number: Optional[str] = Query(None),
     db: Session = Depends(database.get_db)
 ):
@@ -1223,12 +1233,13 @@ def get_star_for_key(
         .count()
     )
     user_voted = False
-    if roll_number:
+    target_email = (user_email or roll_number or "").strip().lower()
+    if target_email:
         user_voted = (
             db.query(models.BusStar)
             .filter(
                 models.BusStar.bus_key == key,
-                models.BusStar.roll_number == roll_number.strip().lower(),
+                models.BusStar.user_email == target_email,
                 models.BusStar.star_date == today
             )
             .first()
@@ -1307,39 +1318,6 @@ def get_community_score(request: Request, db: Session = Depends(database.get_db)
     total = db.query(func.sum(models.User.score)).scalar() or 0
     return {"total_score": int(total)}
 
-@app.put("/pools/{pool_id}/interest/{user_roll}")
-@limiter.limit("20/minute")
-def update_pool_interest_status(
-    request: Request,
-    pool_id: int,
-    user_roll: str,
-    status: str = Body(..., embed=True),
-    roll_number: str = Query(...),
-    db: Session = Depends(database.get_db)
-):
-    """Creator updates the status of an interested user (accepted/rejected)."""
-    pool = db.query(models.PoolRequest).filter(models.PoolRequest.id == pool_id).first()
-    if not pool:
-        raise HTTPException(status_code=404, detail="Pool not found")
-        
-    if pool.creator.lower() != roll_number.strip().lower():
-        raise HTTPException(status_code=403, detail="Only the creator can manage interests")
-        
-    interest = db.query(models.PoolInterest).filter(
-        models.PoolInterest.pool_id == pool_id,
-        models.PoolInterest.user_roll == user_roll.lower()
-    ).first()
-    
-    if not interest:
-        raise HTTPException(status_code=404, detail="Interest not found")
-        
-    if status not in ["pending", "accepted", "rejected"]:
-        raise HTTPException(status_code=400, detail="Invalid status")
-        
-    interest.status = status
-    db.commit()
-    return {"message": "Status updated"}
-
 # =============================================================================
 # POOLING / COMMUNITY SECTION
 # =============================================================================
@@ -1349,20 +1327,25 @@ def update_pool_interest_status(
 def create_pool(
     request: Request,
     pool: schemas.PoolRequestCreate,
-    roll_number: str = Query(...),
+    email: Optional[str] = Query(None),
+    roll_number: Optional[str] = Query(None),
     db: Session = Depends(database.get_db)
 ):
     """Create a new pool request."""
+    creator_email = (email or roll_number or "").strip().lower()
+    if not creator_email:
+        raise HTTPException(status_code=400, detail="User email is required")
+
     # Check if user already has an active pool
     existing_pool = db.query(models.PoolRequest).filter(
-        models.PoolRequest.creator == roll_number.strip().lower(),
+        models.PoolRequest.creator == creator_email,
         models.PoolRequest.is_active == True
     ).first()
     if existing_pool:
         raise HTTPException(status_code=400, detail="You already have an active pool. Please avoid creating colliding trip plans that create confusion.")
 
     db_pool = models.PoolRequest(
-        creator=roll_number.strip().lower(),
+        creator=creator_email,
         origin=pool.origin.strip(),
         destination=pool.destination.strip(),
         vehicle_type=pool.vehicle_type.strip(),
@@ -1382,7 +1365,7 @@ def create_pool(
         title="New Community Pool",
         body=f"Someone is traveling from {db_pool.origin} to {db_pool.destination}. Join them to save CO₂!",
         db=db,
-        exclude_roll=roll_number
+        exclude_email=creator_email
     )
 
     return db_pool
@@ -1412,7 +1395,7 @@ def get_pools(request: Request, db: Session = Depends(database.get_db)):
         except Exception:
             pass
 
-        creator_user = db.query(models.User).filter(models.User.roll_number == pool.creator).first()
+        creator_user = db.query(models.User).filter(models.User.college_mail_id == pool.creator).first()
         pool_dict = {
             "id": pool.id,
             "origin": pool.origin,
@@ -1422,6 +1405,7 @@ def get_pools(request: Request, db: Session = Depends(database.get_db)):
             "departure_date": pool.departure_date,
             "departure_time": pool.departure_time,
             "distance_km": pool.distance_km,
+            "total_price": pool.total_price,
             "driver_phone": pool.driver_phone,
             "created_at": pool.created_at,
             "is_active": pool.is_active,
@@ -1433,10 +1417,10 @@ def get_pools(request: Request, db: Session = Depends(database.get_db)):
         }
         
         for interest in pool.interests:
-            user = db.query(models.User).filter(models.User.roll_number == interest.user_roll).first()
+            user = db.query(models.User).filter(models.User.college_mail_id == interest.user_email).first()
             pool_dict["interests"].append({
                 "id": interest.id,
-                "user_roll": interest.user_roll,
+                "user_email": interest.user_email,
                 "status": interest.status,
                 "joined_at": interest.joined_at,
                 "user_name": user.full_name if user else None,
@@ -1452,7 +1436,8 @@ def get_pools(request: Request, db: Session = Depends(database.get_db)):
 def toggle_pool_interest(
     request: Request,
     pool_id: int,
-    roll_number: str = Query(...),
+    email: Optional[str] = Query(None),
+    roll_number: Optional[str] = Query(None),
     db: Session = Depends(database.get_db)
 ):
     """Toggle interest for a user in a specific pool."""
@@ -1460,27 +1445,29 @@ def toggle_pool_interest(
     if not pool:
         raise HTTPException(status_code=404, detail="Pool not found")
         
-    roll_norm = roll_number.strip().lower()
+    user_email = (email or roll_number or "").strip().lower()
+    if not user_email:
+        raise HTTPException(status_code=400, detail="User email is required")
+
     existing = db.query(models.PoolInterest).filter(
         models.PoolInterest.pool_id == pool_id,
-        models.PoolInterest.user_roll == roll_norm
+        models.PoolInterest.user_email == user_email
     ).first()
     
     if existing:
         db.delete(existing)
         db.commit()
-        # Return deleted dummy just to satisfy frontend or use 204
-        return schemas.PoolInterestResponse(id=existing.id, user_roll=roll_norm, joined_at=existing.joined_at)
+        return schemas.PoolInterestResponse(id=existing.id, user_email=user_email, joined_at=existing.joined_at)
         
-    interest = models.PoolInterest(pool_id=pool_id, user_roll=roll_norm)
+    interest = models.PoolInterest(pool_id=pool_id, user_email=user_email)
     db.add(interest)
     db.commit()
     db.refresh(interest)
     
     # Send targeted push notification to pool creator
-    if pool.creator and pool.creator != roll_norm:
-        requester_user = db.query(models.User).filter(models.User.roll_number == roll_norm).first()
-        req_name = requester_user.full_name if requester_user else roll_norm.upper()
+    if pool.creator and pool.creator != user_email:
+        requester_user = db.query(models.User).filter(models.User.college_mail_id == user_email).first()
+        req_name = requester_user.full_name if requester_user else user_email.split("@")[0].upper()
         send_push_notification(
             pool.creator,
             "New Pool Request",
@@ -1493,14 +1480,15 @@ def toggle_pool_interest(
 class PoolInterestUpdate(BaseModel):
     status: str
 
-@app.put("/pools/{pool_id}/interest/{target_roll}", response_model=schemas.PoolInterestResponse)
+@app.put("/pools/{pool_id}/interest/{target_email}", response_model=schemas.PoolInterestResponse)
 @limiter.limit("20/minute")
 def update_pool_interest_status(
     request: Request,
     pool_id: int,
-    target_roll: str,
+    target_email: str,
     update_data: PoolInterestUpdate,
-    roll_number: str = Query(...),
+    email: Optional[str] = Query(None),
+    roll_number: Optional[str] = Query(None),
     db: Session = Depends(database.get_db)
 ):
     """Creator accepts or rejects a user."""
@@ -1508,12 +1496,13 @@ def update_pool_interest_status(
     if not pool:
         raise HTTPException(status_code=404, detail="Pool not found")
         
-    if pool.creator != roll_number.strip().lower():
+    caller_email = (email or roll_number or "").strip().lower()
+    if pool.creator.lower() != caller_email:
         raise HTTPException(status_code=403, detail="Only the creator can manage interests")
         
     interest = db.query(models.PoolInterest).filter(
         models.PoolInterest.pool_id == pool_id,
-        models.PoolInterest.user_roll == target_roll.strip().lower()
+        models.PoolInterest.user_email == target_email.strip().lower()
     ).first()
     
     if not interest:
@@ -1528,10 +1517,10 @@ def update_pool_interest_status(
     
     if update_data.status == "accepted":
         # Send targeted push notification to accepted user
-        creator_user = db.query(models.User).filter(models.User.roll_number == pool.creator).first()
-        creator_name = creator_user.full_name if creator_user else pool.creator.upper()
+        creator_user = db.query(models.User).filter(models.User.college_mail_id == pool.creator).first()
+        creator_name = creator_user.full_name if creator_user else pool.creator.split("@")[0].upper()
         send_push_notification(
-            interest.user_roll,
+            interest.user_email,
             "Pool Request Accepted",
             f"{creator_name} accepted your request to join the trip to {pool.destination}!",
             db
@@ -1545,7 +1534,8 @@ def add_pool_chat(
     request: Request,
     pool_id: int,
     chat: schemas.PoolChatCreate,
-    roll_number: str = Query(...),
+    email: Optional[str] = Query(None),
+    roll_number: Optional[str] = Query(None),
     db: Session = Depends(database.get_db)
 ):
     """Add a chat message to a pool."""
@@ -1553,9 +1543,13 @@ def add_pool_chat(
     if not pool:
         raise HTTPException(status_code=404, detail="Pool not found")
         
+    user_email = (email or roll_number or "").strip().lower()
+    if not user_email:
+        raise HTTPException(status_code=400, detail="User email is required")
+
     db_chat = models.PoolChat(
         pool_id=pool_id,
-        user_roll=roll_number.strip().lower(),
+        user_email=user_email,
         message=chat.message.strip()
     )
     db.add(db_chat)
@@ -1568,7 +1562,8 @@ def add_pool_chat(
 def close_pool(
     request: Request,
     pool_id: int,
-    roll_number: str = Query(...),
+    email: Optional[str] = Query(None),
+    roll_number: Optional[str] = Query(None),
     db: Session = Depends(database.get_db)
 ):
     """Close or delete a pool. Only the creator can do this."""
@@ -1576,7 +1571,8 @@ def close_pool(
     if not pool:
         raise HTTPException(status_code=404, detail="Pool not found")
         
-    if pool.creator != roll_number.strip().lower():
+    caller_email = (email or roll_number or "").strip().lower()
+    if pool.creator.lower() != caller_email:
         raise HTTPException(status_code=403, detail="Only the creator can close this pool")
         
     pool.is_active = False
@@ -1588,7 +1584,8 @@ def close_pool(
 def start_pool_journey(
     request: Request,
     pool_id: int,
-    roll_number: str = Query(...),
+    email: Optional[str] = Query(None),
+    roll_number: Optional[str] = Query(None),
     db: Session = Depends(database.get_db)
 ):
     """Creator clicks Start Journey: awards CO2 points and archives pool."""
@@ -1596,7 +1593,8 @@ def start_pool_journey(
     if not pool:
         raise HTTPException(status_code=404, detail="Pool not found")
         
-    if pool.creator != roll_number.strip().lower():
+    caller_email = (email or roll_number or "").strip().lower()
+    if pool.creator.lower() != caller_email:
         raise HTTPException(status_code=403, detail="Only the creator can start this pool")
         
     if not pool.is_active:
@@ -1624,37 +1622,37 @@ def start_pool_journey(
     points = int(distance * co2_saved_per_person)
 
     if points > 0:
-        creator_user = db.query(models.User).filter(models.User.roll_number == pool.creator).first()
+        creator_user = db.query(models.User).filter(models.User.college_mail_id == pool.creator).first()
         if creator_user:
             creator_user.score = (creator_user.score or 0) + points
             
         for interest in accepted_interests:
-            participant = db.query(models.User).filter(models.User.roll_number == interest.user_roll).first()
+            participant = db.query(models.User).filter(models.User.college_mail_id == interest.user_email).first()
             if participant:
                 participant.score = (participant.score or 0) + points
                 
     db.commit()
     return {"message": "Journey started and CO2 points awarded", "points": points}
 
-@app.get("/users/{roll_number}/pools/history", response_model=List[schemas.PoolRequestResponse])
+@app.get("/users/{user_identifier}/pools/history", response_model=List[schemas.PoolRequestResponse])
 @limiter.limit("20/minute")
 def get_user_pool_history(
     request: Request,
-    roll_number: str,
+    user_identifier: str,
     db: Session = Depends(database.get_db)
 ):
     """Get inactive (archived) pools where the user was the creator or a participant."""
-    roll_norm = roll_number.strip().lower()
+    user_email = user_identifier.strip().lower()
     
     # Pools created by user
     created_pools = db.query(models.PoolRequest).filter(
-        models.PoolRequest.creator == roll_norm,
+        models.PoolRequest.creator == user_email,
         models.PoolRequest.is_active == False
     ).all()
     
     # Pools where user participated
     participated_interests = db.query(models.PoolInterest).filter(
-        models.PoolInterest.user_roll == roll_norm,
+        models.PoolInterest.user_email == user_email,
         models.PoolInterest.status == "accepted"
     ).all()
     
@@ -1663,7 +1661,7 @@ def get_user_pool_history(
     participated_pools = db.query(models.PoolRequest).filter(
         models.PoolRequest.id.in_(participated_pool_ids),
         models.PoolRequest.is_active == False,
-        models.PoolRequest.creator != roll_norm
+        models.PoolRequest.creator != user_email
     ).all()
     
     all_history = created_pools + participated_pools
@@ -1672,7 +1670,7 @@ def get_user_pool_history(
     # Construct identical dict response as get_pools
     history_pools = []
     for pool in all_history:
-        creator_user = db.query(models.User).filter(models.User.roll_number == pool.creator).first()
+        creator_user = db.query(models.User).filter(models.User.college_mail_id == pool.creator).first()
         pool_dict = {
             "id": pool.id,
             "origin": pool.origin,
@@ -1682,6 +1680,7 @@ def get_user_pool_history(
             "departure_date": pool.departure_date,
             "departure_time": pool.departure_time,
             "distance_km": pool.distance_km,
+            "total_price": pool.total_price,
             "driver_phone": pool.driver_phone,
             "created_at": pool.created_at,
             "is_active": pool.is_active,
@@ -1692,10 +1691,10 @@ def get_user_pool_history(
             "interests": []
         }
         for interest in pool.interests:
-            user = db.query(models.User).filter(models.User.roll_number == interest.user_roll).first()
+            user = db.query(models.User).filter(models.User.college_mail_id == interest.user_email).first()
             pool_dict["interests"].append({
                 "id": interest.id,
-                "user_roll": interest.user_roll,
+                "user_email": interest.user_email,
                 "status": interest.status,
                 "joined_at": interest.joined_at,
                 "user_name": user.full_name if user else None,
@@ -1752,7 +1751,7 @@ def calculate_trip_reward(
     # Create audit record
     reward_record = models.TripReward(
         pool_id=req.pool_id,
-        user_roll=current_user.roll_number,
+        user_email=current_user.college_mail_id,
         mode=req.mode,
         baseline_mode=req.baseline_mode,
         baseline_distance=req.baseline_distance,
@@ -1772,8 +1771,3 @@ def calculate_trip_reward(
     db.refresh(reward_record)
     
     return reward_record
-
-# ── Bus-timing engine: /stops /trips/* /routes /fares (data comes from SQLite) ──
-from .api import ALL_ROUTERS
-for _router in ALL_ROUTERS:
-    app.include_router(_router)

@@ -6,6 +6,7 @@ import "swiper/css";
 import "swiper/css/effect-coverflow";
 import "swiper/css/pagination";
 import "./SupportCarousel.css";
+import { useBackClose } from "../navHistory";
 
 const API = import.meta.env.VITE_API_BASE || "/api";
 
@@ -89,6 +90,7 @@ function ContactCard({ c, onPhone }) {
 
 /** Call / WhatsApp chooser, shown over the stage when a number is tapped */
 function PhonePicker({ c, onClose }) {
+  useBackClose(true, onClose);
   useEffect(() => {
     const onKey = (e) => { if (e.key === "Escape") { e.stopPropagation(); onClose(); } };
     document.addEventListener("keydown", onKey, true);

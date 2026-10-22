@@ -8,11 +8,10 @@ class User(Base):
     __tablename__ = "users"
 
     id = Column(Integer, primary_key=True, index=True)
-    roll_number = Column(String, unique=True, index=True)  # e.g. "2023bcs0100" or email for staff
+    college_mail_id = Column(String, unique=True, index=True, nullable=False)  # primary identifier (email)
     password = Column(String)                              # hashed password
     full_name = Column(String)
     phone_number = Column(String, nullable=True)
-    college_mail_id = Column(String, nullable=True)
     score = Column(Integer, default=0)                     # Community points earned from verified corrections
     is_admin = Column(Boolean, default=False)
     user_type = Column(String, default="student")          # 'student', 'staff', 'guest'
@@ -20,11 +19,12 @@ class User(Base):
 
     push_subscriptions = relationship("PushSubscription", back_populates="user", cascade="all, delete-orphan")
 
+
 class PushSubscription(Base):
     __tablename__ = "push_subscriptions"
 
     id = Column(Integer, primary_key=True, index=True)
-    roll_number = Column(String, ForeignKey("users.roll_number"))
+    user_email = Column(String, ForeignKey("users.college_mail_id"))
     endpoint = Column(String, unique=True, index=True)
     p256dh = Column(String)
     auth = Column(String)
@@ -42,7 +42,7 @@ class Feedback(Base):
     bus_time = Column(String, index=True)
     operator = Column(String, nullable=True)
     comment = Column(String)
-    submitted_by = Column(String, nullable=True)
+    submitted_by = Column(String, nullable=True)  # stores user email
     is_verified = Column(Boolean, default=False)
     submitted_at = Column(DateTime(timezone=True), server_default=func.now())
 
@@ -54,7 +54,7 @@ class AutoContact(Base):
     name = Column(String, index=True)
     phone = Column(String, index=True)
     stand_location = Column(String, index=True)
-    submitted_by = Column(String, nullable=True)
+    submitted_by = Column(String, nullable=True)  # stores user email
     is_verified = Column(Boolean, default=False)
     has_whatsapp = Column(Boolean, default=True)
     submitted_at = Column(DateTime(timezone=True), server_default=func.now())
@@ -85,7 +85,7 @@ class BusStar(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     bus_key = Column(String, index=True)        # e.g. "nechiphuzhoor_08:35_st. rocky's"
-    roll_number = Column(String, index=True)    # voter's roll number
+    user_email = Column(String, index=True)     # voter's email
     star_date = Column(Date, index=True)        # date of vote (daily reset)
     starred_at = Column(DateTime(timezone=True), server_default=func.now())
 
@@ -97,9 +97,10 @@ class IssueReport(Base):
     id = Column(Integer, primary_key=True, index=True)
     category = Column(String, index=True)       # 'Bug', 'Wrong Schedule', 'UI', 'Missing Route', 'Other'
     message = Column(String)
-    submitted_by = Column(String, nullable=True) # roll number (nullable for guests)
+    submitted_by = Column(String, nullable=True) # user email (nullable for guests)
     status = Column(String, default="open")      # 'open', 'in_review', 'resolved'
     submitted_at = Column(DateTime(timezone=True), server_default=func.now())
+
 
 # =============================================================================
 # POOLING / COMMUNITY SECTION
@@ -109,10 +110,10 @@ class PoolRequest(Base):
     __tablename__ = "pool_requests"
 
     id = Column(Integer, primary_key=True, index=True)
-    creator = Column(String, index=True) # roll number
+    creator = Column(String, index=True)  # user email
     origin = Column(String, index=True)
     destination = Column(String, index=True)
-    vehicle_type = Column(String) # Auto, Cab
+    vehicle_type = Column(String)  # Auto, Cab
     people_required = Column(Integer)
     departure_date = Column(String)
     departure_time = Column(String)
@@ -125,32 +126,35 @@ class PoolRequest(Base):
     interests = relationship("PoolInterest", backref="pool", cascade="all, delete-orphan")
     chats = relationship("PoolChat", backref="pool", cascade="all, delete-orphan")
 
+
 class PoolInterest(Base):
     __tablename__ = "pool_interests"
 
     id = Column(Integer, primary_key=True, index=True)
     pool_id = Column(Integer, ForeignKey("pool_requests.id"))
-    user_roll = Column(String, index=True)
-    status = Column(String, default="pending") # pending, accepted, rejected
+    user_email = Column(String, index=True)  # was user_roll
+    status = Column(String, default="pending")  # pending, accepted, rejected
     joined_at = Column(DateTime(timezone=True), server_default=func.now())
+
 
 class PoolChat(Base):
     __tablename__ = "pool_chats"
 
     id = Column(Integer, primary_key=True, index=True)
     pool_id = Column(Integer, ForeignKey("pool_requests.id"))
-    user_roll = Column(String)
+    user_email = Column(String)  # was user_roll
     message = Column(String)
     timestamp = Column(DateTime(timezone=True), server_default=func.now())
+
 
 class TripReward(Base):
     __tablename__ = "trip_rewards"
 
     id = Column(Integer, primary_key=True, index=True)
-    pool_id = Column(Integer, ForeignKey("pool_requests.id"), nullable=True) # Optional link to a pool
-    user_roll = Column(String, index=True)
-    mode = Column(String) # "shared_auto", "shared_cab", "bus"
-    baseline_mode = Column(String) # e.g., "solo_auto"
+    pool_id = Column(Integer, ForeignKey("pool_requests.id"), nullable=True)
+    user_email = Column(String, index=True)  # was user_roll
+    mode = Column(String)  # "shared_auto", "shared_cab", "bus"
+    baseline_mode = Column(String)  # e.g., "solo_auto"
     baseline_distance = Column(Float)
     actual_route_distance = Column(Float)
     vehicle_type = Column(String)
