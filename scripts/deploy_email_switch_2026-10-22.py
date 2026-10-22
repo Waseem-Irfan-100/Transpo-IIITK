@@ -30,7 +30,8 @@ MIGRATE = os.path.join(ROOT, "scripts", "migrate_roll_to_email_2026-10-22.py")
 REMOTE_MIGRATE = "/home/transpo/migrate_roll_to_email_2026-10-22.py"
 BACKEND_FILES = ["backend/app/main.py", "backend/app/models.py", "backend/app/schemas.py", "backend/app/db_migrate.py"]
 WEB_TREES = ["web/src", "web/public"]
-WEB_SINGLE = ["web/index.html", "web/vite.config.js", "web/package.json", "web/package-lock.json"]
+# package-lock.json is left alone: the build uses the server's existing node_modules.
+WEB_SINGLE = ["web/index.html", "web/vite.config.js", "web/package.json"]
 TEXT = (".js", ".jsx", ".css", ".html", ".json", ".svg", ".py", ".txt", ".md")
 stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
 
@@ -110,8 +111,8 @@ if server_only:
 if backend_other:
     sys.exit("Other backend files differ from local:\n  " + "\n  ".join(backend_other) +
              "\nNot deploying - send this output to Claude.")
-if any(r in changed for r in ("web/package.json", "web/package-lock.json")):
-    sys.exit("package.json / package-lock.json differ - the server's node_modules may not match. "
+if "web/package.json" in changed:
+    sys.exit("package.json differs - the server's node_modules may not match. "
              "Nothing changed - send this output to Claude.")
 
 # Dry run of the migration on a copy of the live database.
