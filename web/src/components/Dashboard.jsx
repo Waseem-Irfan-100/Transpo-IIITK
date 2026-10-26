@@ -1577,7 +1577,7 @@ export default function Dashboard() {
                       <div className="trip-planner__head">
                         <span className="trip-planner__head-icon" aria-hidden="true"><Search size={18} strokeWidth={2.4} /></span>
                         <div>
-                          <h3 className="trip-planner__title">Plan a trip</h3>
+                          <h3 className="trip-planner__title">Wanna go anywhere else?</h3>
                           <p className="trip-planner__subtitle">Any stop to any stop, today or a later date</p>
                         </div>
                       </div>
