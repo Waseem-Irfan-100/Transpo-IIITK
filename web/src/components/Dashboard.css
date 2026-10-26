@@ -846,45 +846,331 @@
   border-color: var(--border-strong);
 }
 
-/* ── Travel date ("When") in manual search ── */
-.search-date-row {
+/* ── Manual search: "Plan a trip" card ── */
+.trip-planner {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 14px;
 }
 
-.search-date-row label {
+.trip-planner__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.trip-planner__head-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--brand-light);
+  color: var(--brand);
+}
+
+.trip-planner__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.trip-planner__subtitle {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* From / To: one card, a dot-line-pin rail on the left, swap on the right. */
+.trip-planner__stops {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  padding: 6px 10px 6px 12px;
+  background: var(--surface-0);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  transition: border-color 0.2s var(--ease-std);
+}
+
+.trip-planner__stops:focus-within {
+  border-color: var(--brand);
+}
+
+.trip-planner__rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 0;
+}
+
+.trip-planner__dot,
+.trip-planner__pin {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.trip-planner__dot {
+  border: 2.5px solid var(--brand);
+  background: var(--surface-0);
+}
+
+.trip-planner__pin {
+  background: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-light);
+}
+
+.trip-planner__line {
+  flex: 1;
+  width: 0;
+  margin: 4px 0;
+  border-left: 2px dashed var(--border-strong);
+}
+
+.trip-planner__fields {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.trip-planner__field {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 0 2px;
+}
+
+.trip-planner__label {
   font-size: 11px;
   font-weight: 600;
   color: var(--text-muted);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
 }
 
-.search-date-options {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+.trip-planner__divider {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 0;
 }
 
-.search-date-input {
-  background: var(--surface-0);
+/* The stop pickers sit borderless inside the card. */
+.trip-planner .custom-dropdown__trigger,
+[data-theme="dark"] .trip-planner .custom-dropdown__trigger,
+[data-theme="dark"] .trip-planner .custom-dropdown__trigger:hover {
+  padding: 4px 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  font-size: 15px;
+}
+
+.trip-planner .custom-dropdown__input {
+  padding: 0;
+  font-weight: 600;
+}
+
+.trip-planner .custom-dropdown__input::placeholder {
   color: var(--text-primary);
+  opacity: 0.45;
+  font-weight: 400;
+}
+
+.trip-planner .custom-dropdown.is-disabled {
+  opacity: 0.55;
+}
+
+.trip-planner__swap {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  background: var(--surface-1);
+  color: var(--brand);
+  cursor: pointer;
+  box-shadow: var(--shadow-xs);
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.trip-planner__swap svg {
+  transition: transform 0.3s var(--ease-std);
+}
+
+.trip-planner__swap:hover:not(:disabled) {
+  border-color: var(--brand);
+  background: var(--brand-light);
+}
+
+.trip-planner__swap:disabled {
+  color: var(--text-muted);
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* When: segmented Now | Tomorrow | Pick date. */
+.trip-planner__when {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.25fr;
+  gap: 4px;
+  padding: 4px;
+  background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: var(--radius-xs);
-  padding: 4px 8px;
-  font-size: 12px;
+  border-radius: var(--radius-md);
+}
+
+.trip-planner__seg {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 8px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
   font-family: inherit;
-  min-height: 30px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.trip-planner__seg:hover:not(.is-active) {
+  color: var(--text-primary);
+}
+
+.trip-planner__seg.is-active {
+  background: var(--surface-0);
+  color: var(--brand);
+  box-shadow: var(--shadow-sm);
+}
+
+[data-theme="dark"] .trip-planner__seg.is-active {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.trip-planner__seg--date span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.trip-planner__date-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
   color-scheme: light dark;
 }
 
-.search-date-input.is-active {
-  background: var(--brand-light);
-  color: var(--brand);
-  border-color: var(--brand);
+.trip-planner__submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 46px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--brand);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  font-family: inherit;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  box-shadow: 0 6px 14px -6px var(--brand);
+  transition: background 0.2s var(--ease-std), transform 0.15s var(--ease-std), box-shadow 0.2s;
+}
+
+.trip-planner__submit:hover:not(:disabled) {
+  background: var(--brand-dark);
+  transform: translateY(-1px);
+}
+
+.trip-planner__submit:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.trip-planner__submit:disabled {
+  background: var(--surface-2);
+  color: var(--text-muted);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.trip-planner__recent {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.trip-planner__recent-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
   font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.trip-planner__recent-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.trip-planner__recent-chip {
+  max-width: 100%;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-0);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.trip-planner__recent-chip:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trip-planner__swap svg,
+  .trip-planner__submit {
+    transition: none;
+  }
 }
 
 .planned-date-note {

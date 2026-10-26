@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { DotLottieReact } from '@lottiefiles/dotlottie-react';
 import { DotLottie } from '@lottiefiles/dotlottie-web';
-import { User, HelpCircle, LogOut, Moon, Sun, Clock, AlertTriangle, ChevronDown, CornerUpLeft } from "lucide-react";
+import { User, HelpCircle, LogOut, Moon, Sun, Clock, AlertTriangle, ChevronDown, CornerUpLeft, Search, CalendarDays, ArrowUpDown, History } from "lucide-react";
 import { AutoSection, CabSection } from "./AutoCabSection";
 import { CommunitySection } from "./CommunitySection";
 import AuthModal from "./AuthModal";
@@ -1261,25 +1261,45 @@ export default function Dashboard() {
   const tomorrowStr = toDateStr(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
   const maxDateStr = toDateStr(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 60));
 
-  const handleCustomSearch = (e) => {
-    e.preventDefault();
-    if (!customOrigin || !customDest) return;   // never guess a stop
-    setFromStop(customOrigin);
-    setToStop(customDest);
+  // Last few manual searches on this device, offered as one-tap chips (a convenience only).
+  const RECENT_KEY = "transpo_recent_trips";
+  const [recentTrips, setRecentTrips] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(RECENT_KEY));
+      return Array.isArray(saved) ? saved.slice(0, 3) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const runSearch = (from, to) => {
+    if (!from || !to) return;   // never guess a stop
+    setFromStop(from);
+    setToStop(to);
     setBoardingFilter("All");
-    setRouteLabel(`${customOrigin} → ${customDest}`);
+    setRouteLabel(`${from} → ${to}`);
     setTravelDate(customDate > todayStr ? customDate : "");
     setBusView("list");
+    const next = [{ from, to }, ...recentTrips.filter((t) => t.from !== from || t.to !== to)].slice(0, 3);
+    setRecentTrips(next);
+    try { localStorage.setItem(RECENT_KEY, JSON.stringify(next)); } catch { /* storage unavailable */ }
+  };
+
+  const handleCustomSearch = (e) => {
+    e.preventDefault();
+    runSearch(customOrigin, customDest);
   };
 
   const originOptions = useMemo(() => {
     return STOPS.map(s => s.name).sort();
   }, [STOPS]);
 
+  const [swapTurns, setSwapTurns] = useState(0);   // rotates the swap icon half a turn per tap
   const handleSwap = () => {
     const temp = customOrigin;
     setCustomOrigin(customDest);
     setCustomDest(temp);
+    setSwapTurns((n) => n + 1);
   };
 
   // To-dropdown: only stops reachable AFTER the chosen From (server decides).
@@ -1553,63 +1573,105 @@ export default function Dashboard() {
                     )}
 
                     {/* Custom Departure & Destination Search Box */}
-                    <form className="custom-search-form" onSubmit={handleCustomSearch}>
-                      <div className="search-header">
-                        <span>Wanna go somewhere else?</span>
-                      </div>
-                      <div className="search-inputs-row">
-                        <div className="input-group">
-                          <label>From (Departure)</label>
-                          <CustomDropdown
-                            value={customOrigin}
-                            onChange={setCustomOrigin}
-                            options={originOptions}
-                            placeholder="Select departure stop..."
-                          />
-                        </div>
-
-                        <div className="swap-btn-wrap">
-                          <button type="button" className="swap-btn" onClick={handleSwap} title="Swap stops" aria-label="Swap departure and destination">
-                            ⇆
-                          </button>
-                        </div>
-
-                        <div className="input-group">
-                          <label>To (Destination)</label>
-                          <CustomDropdown
-                            value={customDest}
-                            onChange={setCustomDest}
-                            options={availableDestinations}
-                            placeholder="Select destination stop..."
-                            disabled={availableDestinations.length === 0}
-                          />
+                    <form className="trip-planner" onSubmit={handleCustomSearch}>
+                      <div className="trip-planner__head">
+                        <span className="trip-planner__head-icon" aria-hidden="true"><Search size={18} strokeWidth={2.4} /></span>
+                        <div>
+                          <h3 className="trip-planner__title">Plan a trip</h3>
+                          <p className="trip-planner__subtitle">Any stop to any stop, today or a later date</p>
                         </div>
                       </div>
 
-                      <div className="search-date-row">
-                        <label htmlFor="search-travel-date">When</label>
-                        <div className="search-date-options">
-                          <button type="button" className={`dash__pill-btn ${customDate <= todayStr ? "is-active" : ""}`} onClick={() => setCustomDate("")}>
-                            Now
-                          </button>
-                          <button type="button" className={`dash__pill-btn ${customDate === tomorrowStr ? "is-active" : ""}`} onClick={() => setCustomDate(tomorrowStr)}>
-                            Tomorrow
-                          </button>
+                      <div className="trip-planner__stops">
+                        <div className="trip-planner__rail" aria-hidden="true">
+                          <span className="trip-planner__dot" />
+                          <span className="trip-planner__line" />
+                          <span className="trip-planner__pin" />
+                        </div>
+                        <div className="trip-planner__fields">
+                          <div className="trip-planner__field">
+                            <span className="trip-planner__label">From</span>
+                            <CustomDropdown
+                              value={customOrigin}
+                              onChange={setCustomOrigin}
+                              options={originOptions}
+                              placeholder="Choose departure stop"
+                            />
+                          </div>
+                          <div className="trip-planner__divider" />
+                          <div className="trip-planner__field">
+                            <span className="trip-planner__label">To</span>
+                            <CustomDropdown
+                              value={customDest}
+                              onChange={setCustomDest}
+                              options={availableDestinations}
+                              placeholder={customOrigin ? "Choose destination stop" : "Choose a departure first"}
+                              disabled={availableDestinations.length === 0}
+                            />
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          className="trip-planner__swap"
+                          onClick={handleSwap}
+                          disabled={!customOrigin && !customDest}
+                          title="Swap stops"
+                          aria-label="Swap departure and destination"
+                        >
+                          <ArrowUpDown size={18} style={{ transform: `rotate(${swapTurns * 180}deg)` }} />
+                        </button>
+                      </div>
+
+                      <div className="trip-planner__when" role="radiogroup" aria-label="Travel date">
+                        <button type="button" role="radio" aria-checked={customDate <= todayStr}
+                          className={`trip-planner__seg ${customDate <= todayStr ? "is-active" : ""}`}
+                          onClick={() => setCustomDate("")}>
+                          Now
+                        </button>
+                        <button type="button" role="radio" aria-checked={customDate === tomorrowStr}
+                          className={`trip-planner__seg ${customDate === tomorrowStr ? "is-active" : ""}`}
+                          onClick={() => setCustomDate(tomorrowStr)}>
+                          Tomorrow
+                        </button>
+                        <label className={`trip-planner__seg trip-planner__seg--date ${customDate > tomorrowStr ? "is-active" : ""}`}>
+                          <CalendarDays size={15} aria-hidden="true" />
+                          <span>{customDate > tomorrowStr ? formatTravelDate(customDate) : "Pick date"}</span>
+                          {/* Invisible native date input over the segment, so tapping it opens the phone's date picker. */}
                           <input
-                            id="search-travel-date"
                             type="date"
-                            className={`search-date-input ${customDate > tomorrowStr ? "is-active" : ""}`}
+                            className="trip-planner__date-input"
+                            aria-label="Pick a travel date"
                             value={customDate > todayStr ? customDate : todayStr}
                             min={todayStr}
                             max={maxDateStr}
+                            onClick={(e) => { try { e.currentTarget.showPicker(); } catch { /* not supported */ } }}
                             onChange={(e) => setCustomDate(e.target.value > todayStr ? e.target.value : "")}
                           />
-                        </div>
+                        </label>
                       </div>
 
-                      <button type="submit" className="search-submit-btn">
-                        {customDate > todayStr ? `Search Bus Timings for ${formatTravelDate(customDate)}` : "Search Bus Timings"}
+                      <button type="submit" className="trip-planner__submit" disabled={!customOrigin || !customDest}>
+                        <Search size={17} strokeWidth={2.6} aria-hidden="true" />
+                        {customDate > todayStr ? `Search buses for ${formatTravelDate(customDate)}` : "Search buses"}
                       </button>
+
+                      {recentTrips.length > 0 && (
+                        <div className="trip-planner__recent">
+                          <span className="trip-planner__recent-label"><History size={13} aria-hidden="true" /> Recent</span>
+                          <div className="trip-planner__recent-list">
+                            {recentTrips.map((t) => (
+                              <button
+                                key={`${t.from}|${t.to}`}
+                                type="button"
+                                className="trip-planner__recent-chip"
+                                onClick={() => { setCustomOrigin(t.from); setCustomDest(t.to); runSearch(t.from, t.to); }}
+                              >
+                                {t.from} → {t.to}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                     </form>
 
                     {/* ── Student Welfare Initiative Disclaimer ── */}
