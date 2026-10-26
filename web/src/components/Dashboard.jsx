@@ -244,13 +244,23 @@ function getTicketPriceInfo(bus) {
   };
 }
 
+// Local "YYYY-MM-DD" (toISOString gives the UTC date, which is a day behind before 05:30 IST).
+function toDateStr(date) {
+  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+}
+
+function formatTravelDate(dateStr) {
+  return new Date(`${dateStr}T00:00`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+}
+
 // Maps one /trips/search result onto the card model. The server already decided WHICH buses run
 // from -> to and WHEN; this only converts "HH:MM" into a countdown (wrapping past midnight to tomorrow).
-function toCard(bus, now) {
+// With a travelDate (a future "YYYY-MM-DD") the bus is placed on that day as a planned time instead.
+function toCard(bus, now, travelDate) {
   const [h, m] = bus.departs.split(":").map(Number);
-  const depAt = new Date(now);
+  const depAt = travelDate ? new Date(`${travelDate}T00:00`) : new Date(now);
   depAt.setHours(h, m, 0, 0);
-  const isNextDay = depAt.getTime() < now.getTime() - (5 * 60000); // 5 min retention after scheduled departure
+  const isNextDay = !travelDate && depAt.getTime() < now.getTime() - (5 * 60000); // 5 min retention after scheduled departure
   if (isNextDay) depAt.setDate(depAt.getDate() + 1);
   const isSecondSaturday = depAt.getDay() === 6 && depAt.getDate() >= 8 && depAt.getDate() <= 14;
   const isNoServiceDay = depAt.getDay() === 0 || isSecondSaturday;
@@ -269,6 +279,7 @@ function toCard(bus, now) {
     depAt,
     msLeft: depAt.getTime() - now.getTime(),
     isNextDay,
+    plannedFor: travelDate || null,
     twinCityNotice: bus.nearby ? `Near by: ${bus.to_stop}` : null,
     isWeekendNoService: Boolean(!bus.runs_weekends && isNoServiceDay),
     searchDest: bus.to_stop,
@@ -507,6 +518,8 @@ function BusCard({ dep, stopName, now, user, onOpenAuth, onUserRefresh, index, s
 
   const isPassed = msLeft < 0 && !dep.isNextDay;
   const isNext = !isPassed && msLeft >= 0 && msLeft < 20 * 60000;
+  // Planned (future-date) cards show the date instead of a countdown that would read "in 40h".
+  const whenLabel = dep.plannedFor ? formatTravelDate(dep.plannedFor) : formatCountdown(msLeft);
 
   // Clean and clarify route titles and notes for Pala schedules
   const isPalaDest = dep.destination.toLowerCase().trim() === "pala";
@@ -661,7 +674,7 @@ function BusCard({ dep, stopName, now, user, onOpenAuth, onUserRefresh, index, s
                   <div className="card-flipper">
                     <div className="card-flip-front">
                       <span className={`bus-card__countdown bus-card__countdown--${status.tone}`}>
-                        {formatCountdown(msLeft)}
+                        {whenLabel}
                       </span>
                     </div>
                     <div className="card-flip-back">
@@ -673,7 +686,7 @@ function BusCard({ dep, stopName, now, user, onOpenAuth, onUserRefresh, index, s
                 </div>
               ) : (
                 <span className={`bus-card__countdown bus-card__countdown--${status.tone}`}>
-                  {formatCountdown(msLeft)}
+                  {whenLabel}
                 </span>
               )}
             </>
@@ -1064,6 +1077,9 @@ export default function Dashboard() {
   // Custom search inputs
   const [customOrigin, setCustomOrigin] = useState("");
   const [customDest, setCustomDest] = useState("");
+  // Travel date: "" means today (live countdowns); a future "YYYY-MM-DD" shows that day's planned timetable.
+  const [customDate, setCustomDate] = useState("");
+  const [travelDate, setTravelDate] = useState("");
 
   const listRef = useRef(null);
 
@@ -1175,7 +1191,12 @@ export default function Dashboard() {
   useEffect(() => {
     const entry = { transpo: true, section: activeSection, busView };
     if (!window.history.state?.transpo) return replaceEntry(() => entry); // first load: seed the home entry
-    pushEntry((cur) => (cur.transpo && cur.section === activeSection && cur.busView === busView ? null : entry));
+    pushEntry((cur) => {
+      if (cur.transpo && cur.section === activeSection && cur.busView === busView) return null;
+      // Remember when the list was opened from the search page, so its "Search" button can simply go back.
+      const fromSearch = busView === "list" && cur.section === "buses" && cur.busView === "base" && !(cur.overlays || []).length;
+      return fromSearch ? { ...entry, fromSearch } : entry;
+    });
   }, [activeSection, busView]);
 
   useEffect(() => onBack((s) => {
@@ -1185,8 +1206,11 @@ export default function Dashboard() {
 
   useBackClose(showLogoutMenu, () => setShowLogoutMenu(false));
 
+  // Going back is only right when the previous entry is the search page; the list can also be
+  // reached from another section (e.g. Autos -> Bus Timings), where back would leave Bus Timings.
   const goBackToSearch = () => {
-    if (window.history.state?.transpo && window.history.state.busView === "list") window.history.back();
+    const s = window.history.state;
+    if (s?.transpo && s.busView === "list" && s.fromSearch && !(s.overlays || []).length) window.history.back();
     else setBusView("base");
   };
 
@@ -1212,15 +1236,16 @@ export default function Dashboard() {
   }, [busView, fromStop, toStop]);
 
   const departures = useMemo(() => {
-    let deps = buses.map((b) => toCard(b, now)).sort((a, b) => a.msLeft - b.msLeft);
+    let deps = buses.map((b) => toCard(b, now, travelDate)).sort((a, b) => a.msLeft - b.msLeft);
     if (fromStop === "Pala" && boardingFilter !== "All") {
       // Only Private vs KSRTC can be told apart from the data.
       deps = deps.filter((d) => (boardingFilter === "KSRTC Depot" ? d.type === "ksrtc" : d.type === "private"));
     }
     return deps;
-  }, [buses, now, boardingFilter, fromStop]);
+  }, [buses, now, boardingFilter, fromStop, travelDate]);
 
-  const nextBus = departures.find((d) => d.msLeft >= -60000 && !d.isWeekendNoService);
+  // The live "next bus" banner only makes sense for today.
+  const nextBus = travelDate ? null : departures.find((d) => d.msLeft >= -60000 && !d.isWeekendNoService);
   const nextMsLeft = nextBus ? Math.max(0, nextBus.msLeft) : null;
 
   const selectQuickRoute = (from, to, label) => {
@@ -1228,8 +1253,13 @@ export default function Dashboard() {
     setToStop(to);
     setBoardingFilter("All");
     setRouteLabel(label);
+    setTravelDate("");   // quick routes are always "now"
     setBusView("list");
   };
+
+  const todayStr = toDateStr(now);
+  const tomorrowStr = toDateStr(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
+  const maxDateStr = toDateStr(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 60));
 
   const handleCustomSearch = (e) => {
     e.preventDefault();
@@ -1238,6 +1268,7 @@ export default function Dashboard() {
     setToStop(customDest);
     setBoardingFilter("All");
     setRouteLabel(`${customOrigin} → ${customDest}`);
+    setTravelDate(customDate > todayStr ? customDate : "");
     setBusView("list");
   };
 
@@ -1555,8 +1586,29 @@ export default function Dashboard() {
                         </div>
                       </div>
 
+                      <div className="search-date-row">
+                        <label htmlFor="search-travel-date">When</label>
+                        <div className="search-date-options">
+                          <button type="button" className={`dash__pill-btn ${customDate <= todayStr ? "is-active" : ""}`} onClick={() => setCustomDate("")}>
+                            Now
+                          </button>
+                          <button type="button" className={`dash__pill-btn ${customDate === tomorrowStr ? "is-active" : ""}`} onClick={() => setCustomDate(tomorrowStr)}>
+                            Tomorrow
+                          </button>
+                          <input
+                            id="search-travel-date"
+                            type="date"
+                            className={`search-date-input ${customDate > tomorrowStr ? "is-active" : ""}`}
+                            value={customDate > todayStr ? customDate : todayStr}
+                            min={todayStr}
+                            max={maxDateStr}
+                            onChange={(e) => setCustomDate(e.target.value > todayStr ? e.target.value : "")}
+                          />
+                        </div>
+                      </div>
+
                       <button type="submit" className="search-submit-btn">
-                        Search Bus Timings
+                        {customDate > todayStr ? `Search Bus Timings for ${formatTravelDate(customDate)}` : "Search Bus Timings"}
                       </button>
                     </form>
 
@@ -1580,10 +1632,21 @@ export default function Dashboard() {
                     </button>
                     <div className="current-route-badge dash__board-count" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontSize: '13px', flexShrink: 1, minWidth: 0, padding: '4px 10px', background: 'var(--surface-2)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}>
                       <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', display: 'block', fontWeight: 'bold' }}>
-                        {departures.filter(d => d.msLeft > -(5 * 60000)).length} buses today
+                        {travelDate
+                          ? `${departures.filter(d => !d.isWeekendNoService).length} buses on ${formatTravelDate(travelDate)}`
+                          : `${departures.filter(d => d.msLeft > -(5 * 60000)).length} buses today`}
                       </span>
                     </div>
                   </div>
+
+                  {travelDate && (
+                    <div className="planned-date-note">
+                      Timetable for <strong>{formatTravelDate(travelDate)}</strong>. These are scheduled times, not live.
+                      <button type="button" className="planned-date-note__today" onClick={() => setTravelDate("")}>
+                        Show today
+                      </button>
+                    </div>
+                  )}
 
                   {/* Next bus summary bar */}
                   {nextBus && (() => {
